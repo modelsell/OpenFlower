@@ -114,13 +114,13 @@ async function queryAllDrawList() {
 		rec: 1,
 		model: 'DALL-E2',
 	})
-	if (!res.success) return ms.error(res.message)
+	if (!res.success) return ms.error(res.message || '删除绘制记录失败，请重试')
 	allDrawList.value = formatFileInfo(res.data.rows)
 }
 
 function loadMore() {}
 
-function usePropmptDraw(str) {
+function usePropmptDraw(str: string) {
 	form.value.prompt = str
 }
 
@@ -154,7 +154,7 @@ function formatFileInfo(data: any) {
 		})
 	})
 
-	return res.filter((t) => t.fileInfo && t.fileInfo.width)
+	return res.filter((t: { fileInfo: { width?: number } }) => t.fileInfo?.width)
 }
 
 async function drawImage() {

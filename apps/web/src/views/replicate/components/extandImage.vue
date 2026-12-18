@@ -31,7 +31,7 @@ const createExtend = async () => {
     }
     await api({
         prompt:kt.prompt,
-        image:kt.image[0],
+        image:kt.image,
     }).then(res=>{
         console.log('res', res)
         $emit("extendCreate",res);
@@ -46,8 +46,8 @@ defineExpose({
 const imageUrl = route.query.imageUrl;
 
 onMounted(() => {
-  if (imageUrl) {
-    kt.image = [imageUrl]  // 正确的赋值方式
+  if (typeof imageUrl === 'string' && imageUrl) {
+    kt.image = imageUrl  // 正确的赋值方式
   }
 })
 </script>
@@ -75,7 +75,7 @@ onMounted(() => {
                 <div>图片</div>
             </div>
             <div class="flex" >
-                <WishUploadImgs :max="1" v-model:urlList="kt.image" />
+                <WishUploadImgs :max="1" v-model:url="kt.image" />
             </div>
         </div>
     </div>

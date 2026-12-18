@@ -18,7 +18,6 @@ import { SvgIcon } from '@/components/common'
 import {
 	canVisionModel,
 	GptUploader,
-	mlog,
 	upImg,
 	getFileFromClipboard,
 	isFileMp3,
@@ -28,9 +27,10 @@ import {
 	regCookie,
 } from '@/api'
 import { gptConfigStore, homeStore, useChatStore } from '@/store'
+import { useRoute } from 'vue-router'
+import { useImageChat } from './useImageChat'
 import { AutoCompleteOptions } from 'naive-ui/es/auto-complete/src/interface'
 import { RenderLabel } from 'naive-ui/es/_internal/select-menu/src/interface'
-import { useRoute } from 'vue-router'
 import aiModel from '@/views/mj/aiModel.vue'
 import AiMic from './aiMic.vue'
 import { useIconRender } from '@/hooks/useIconRender'
@@ -39,7 +39,6 @@ import PromptPresetSelect from '@/components/prompt/PromptPresetSelect.vue'
 
 const { iconRender } = useIconRender()
 //import FormData from 'form-data'
-const route = useRoute()
 const chatStore = useChatStore()
 
 const emit = defineEmits(['update:modelValue'])
@@ -69,9 +68,10 @@ const placeholder = computed(() => {
 	return t('chat.placeholder') //可输入说点什么，也可贴截图或拖拽文件
 })
 
-const { uuid } = route.params as { uuid: string }
 
-const dataSources = computed(() => [])
+const route = useRoute()
+const currentId = () => Number(route.params.uuid) || chatStore.active || 1002
+const { dataSources } = useImageChat(currentId)
 
 const handleSubmit = () => {
 	if (mvalue.value == '') return
@@ -110,13 +110,13 @@ const funt = async () => {
 	const d = await countTokens(
 		dataSources.value,
 		mvalue.value,
-		chatStore.active ?? 1002
+		currentId()
 	)
 	myToken.value = d
 	return d
 }
 watch(() => mvalue.value, funt)
-watch(() => dataSources.value, funt)
+watch([currentId, () => dataSources.value.length, () => dataSources.value.at(-1)?.loading], funt)
 watch(() => gptConfigStore.myData, funt, { deep: true })
 watch(() => homeStore.myData.isLoader, funt, { deep: true })
 funt()
@@ -124,7 +124,6 @@ funt()
 const upFile = (file: any) => {
 	if (!canVisionModel(gptConfigStore.myData.model)) {
 		if (isFileMp3(file.name)) {
-			mlog('mp3', file)
 			//  const formData = new FormData( );
 			// formData.append('file', file);
 			// formData.append('model', 'whisper-1');
@@ -208,7 +207,6 @@ const paste = (e: ClipboardEvent) => {
 }
 
 const sendMic = (e: any) => {
-	mlog('sendMic', e)
 	st.value.showMic = false
 	let du = 'whisper.wav' // (e.stat && e.stat.duration)?(e.stat.duration.toFixed(2)+'s'):'whisper.wav';
 	const file = new File([e.blob], du, { type: 'audio/wav' })

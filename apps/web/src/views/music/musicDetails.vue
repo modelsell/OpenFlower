@@ -11,8 +11,9 @@ import aiMusicApi from '@/api/aiMusic'
 const route = useRoute()
 const router = useRouter()
 const { isMobile, isSmallLg } = useBasicLayout()
-const details = ref()
-const musicVideoRef = ref()
+const message = useMessage()
+const details = ref<Tp.MusicInfo>()
+const musicVideoRef = ref<HTMLVideoElement>()
 // 音乐 总秒数
 const activeMusicSecond = ref(0)
 // 音乐字符串 时间长度
@@ -25,7 +26,9 @@ const activeMusicProgress = ref(0)
 const activeMusicStatus = ref(false)
 const getInfo = async () => {
 	try {
-		const res = await aiMusicApi.getMusicDetail({ id: route.query.id })
+		const id = Number(route.query.id)
+		if (!Number.isSafeInteger(id) || id <= 0) return
+		const res = await aiMusicApi.getMusicDetail({ id })
 		details.value = res.data
 	} catch (err) {}
 }
@@ -76,9 +79,11 @@ onMounted(() => {
 			if (musicVideoRef.value && activeMusicStatus.value)
 				musicVideoRef.value.play()
 		})
-		// 音乐结束后自动下一首
+		// 详情页只播放当前歌曲
 		musicVideoRef.value.addEventListener('ended', () => {
-			nextMusic()
+			activeMusicStatus.value = false
+			activeMusicProgress.value = 0
+			activeMusicPlayMin.value = '00:00'
 		})
 	}
 })
@@ -113,10 +118,8 @@ watch(
 watch(
 	() => details.value,
 	(v) => {
-		if (v && musicVideoRef.value) {
+		if (v?.musicUrl && musicVideoRef.value) {
 			musicVideoRef.value.src = v.musicUrl
-			if (details.value && musicVideoRef.value)
-				musicVideoRef.value.src = details.value.musicUrl
 		}
 	}
 )
@@ -203,9 +206,7 @@ watch(
 						:progress="activeMusicProgress"
 						:no="true"
 						@change-progress="changeProgress"
-						@change-music-status="activeMusicStatus = !activeMusicStatus"
-						@next-music="nextMusic"
-						@prev-music="prevMusic" />
+						@change-music-status="activeMusicStatus = !activeMusicStatus" />
 				</div>
 			</div>
 		</n-card>
@@ -277,8 +278,6 @@ watch(
 						:no="true"
 						@change-progress="changeProgress"
 						@change-music-status="activeMusicStatus = !activeMusicStatus"
-						@next-music="nextMusic"
-						@prev-music="prevMusic"
 						@show-lyric="onUpdateCurrentIndex(1)" />
 				</div>
 			</div>

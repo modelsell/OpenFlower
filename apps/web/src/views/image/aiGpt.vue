@@ -1,8 +1,8 @@
 <script setup lang='ts'>
-import { computed,   ref,watch  } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useChat } from '../chat/hooks/useChat'
-import {  homeStore, useChatStore } from '@/store'
+import { useImageChat } from './useImageChat'
+import { homeStore, useChatStore } from '@/store'
 import { getInitChat, mlog, subModel,getSystemMessage , localSaveAny, canVisionModel
     ,isTTS, subTTS, file2blob, whisperUpload, getHistoryMessage, checkDisableGpt4, chatSetting } from '@/api'
 //import { isNumber } from '@/utils/is'
@@ -10,11 +10,9 @@ import { useMessage  } from "naive-ui";
 import { t } from "@/locales";
 
 const emit = defineEmits(['finished']);
-const { addChat , updateChatSome } = useChat()
-const chatStore = useChatStore()
 const st=ref({uuid:'1002', index:-1 });
 const controller = ref<AbortController>( );;// new AbortController();
-const dataSources = computed(() => [])
+const { dataSources, addChat, updateChatSome } = useImageChat(() => Number(st.value.uuid))
 const ms= useMessage();
 const textRz= ref<string[]>([]);
 const goFinish= (  )=>{
@@ -43,7 +41,8 @@ watch( ()=>textRz.value, (n)=>{
     homeStore.setMyData({act:'scrollToBottomIfAtBottom'})
     //homeStore.setMyData({act:'scrollToBottom'})
 },{deep:true})
-const { uuid } = useRoute().params as { uuid: string }
+const route = useRoute()
+const chatStore = useChatStore()
 watch(()=>homeStore.myData.act, async (n)=>{
 
 
@@ -52,11 +51,10 @@ watch(()=>homeStore.myData.act, async (n)=>{
 
         const dd:any = homeStore.myData.actData;
 
-        let  uuid2 =  dd.uuid?? uuid;
+        let  uuid2 =  dd.uuid ?? (Number(route.params.uuid) || chatStore.active || 1002);
         st.value.uuid =  uuid2 ;
         const chatSet = new chatSetting(   +st.value.uuid  );
         const nGptStore =   chatSet.getGptConfig()  ;
-         mlog('gpt.submit', dd , dd.uuid,  nGptStore ) ;
         let model = nGptStore.model ;//gptConfigStore.myData.model
 
         if(checkDisableGpt4( model )){
@@ -70,7 +68,6 @@ watch(()=>homeStore.myData.act, async (n)=>{
 
             try{
                     let images= await localSaveAny( JSON.stringify( dd.fileBase64)  ) ;
-                    mlog('key', images );
                     promptMsg.opt= {images:[images]}
             }catch(e){
                 mlog('localSaveAny error',e);
@@ -82,7 +79,6 @@ watch(()=>homeStore.myData.act, async (n)=>{
                 let bb= await file2blob( dd.file );
                 // bb.blob
                 let lkey = await localSaveAny( bb   ) ;
-                mlog('key', lkey );
                 promptMsg.opt= { lkey  }
                 promptMsg.text='Loading...'
                 promptMsg.model='whisper-1';
@@ -102,7 +98,6 @@ watch(()=>homeStore.myData.act, async (n)=>{
                 formData.append('file',dd.file );
                 formData.append('model', 'whisper-1');
                 const whisper=  await whisperUpload( formData);
-                mlog('whisper 内容>> ', whisper );
                 let opt={duration:0,...promptMsg.opt };
                 opt.duration= dd.duration??0;
                 updateChatSome(  +uuid2, dataSources.value.length-1, {text:whisper.text,opt } );
@@ -122,7 +117,7 @@ watch(()=>homeStore.myData.act, async (n)=>{
 
 
 
-        let outMsg: Chat.Chat={
+        const outMsg: Chat.Chat & { logo?: string } = {
             dateTime: new Date().toLocaleString(),
             text: t('mj.thinking') ,//'思考中...',
             loading: true,
@@ -149,7 +144,6 @@ watch(()=>homeStore.myData.act, async (n)=>{
 
         homeStore.setMyData({act:'scrollToBottom'})
         let historyMesg=  await getMessage();
-        mlog('historyMesg', historyMesg );
         //return ;
         let message= [ {  "role": "system", "content": getSystemMessage(  +uuid2) },
                 ...historyMesg ];
@@ -191,18 +185,16 @@ watch(()=>homeStore.myData.act, async (n)=>{
         //     return false;
         // }
         const dd:any = homeStore.myData.actData;
-        let  uuid2 =  dd.uuid?? uuid;
+        let  uuid2 =  dd.uuid ?? (Number(route.params.uuid) || chatStore.active || 1002);
         st.value.uuid =  uuid2 ;
         st.value.index = +dd.index;
 
 
 
 
-        mlog('gpt.resubmit', dd  ) ;
         let historyMesg= await  getMessage( (+dd.index)-1,1  ); //
-        mlog('gpt.resubmit historyMesg', historyMesg );
         let nobj = dataSources.value[ dd.index ];
-        //mlog('gpt.resubmit model', nobj.model  );
+        if (!nobj) return
         let model = nobj.model
         if(!model) model= 'gpt-3.5-turbo';
         if(checkDisableGpt4(  model )){
@@ -223,7 +215,6 @@ watch(()=>homeStore.myData.act, async (n)=>{
 
     }else if(n=='gpt.ttsv2'){
         const actData:any = homeStore.myData.actData;
-        mlog('gpt.ttsv2',actData );
         st.value.index= actData.index;
         st.value.uuid= actData.uuid;
         ms.info( t('mj.ttsLoading'));
@@ -232,7 +223,6 @@ watch(()=>homeStore.myData.act, async (n)=>{
 
         subTTS({model:'tts-1',input: actData.text , voice:nGptStore.tts_voice }).then(d=>{
                 ms.success( t('mj.ttsSuccess'));
-                mlog('subTTS',d );
                 //d.player.play();
                 //textRz.value.push('ok');
                 updateChatSome( +st.value.uuid,  st.value.index
@@ -281,9 +271,7 @@ const submit= (model:string, message:any[] ,  opt?:any )=>{
         }
         else if( isTTS(model)){
             let text  = message[message.length-1].content;
-            mlog('whisper-tts',  message[message.length-1] , text  );
             subTTS({model,input: text, voice:nGptStore.tts_voice }).then(d=>{
-                mlog('subTTS',d );
                 //d.player.play();
                 //textRz.value.push('ok');
                 updateChatSome( +st.value.uuid,  st.value.index
@@ -307,7 +295,6 @@ const submit= (model:string, message:any[] ,  opt?:any )=>{
             subModel( {message,model
             ,uuid:st.value.uuid //当前会话
             ,onMessage:(d)=>{
-                mlog('🐞消息',d);
                 textRz.value.push(d.text);
             }
             ,onError:(e:any)=>{

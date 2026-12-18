@@ -34,6 +34,7 @@ const modelsCate = computed(() => {
     {
       id: -1,
       name: "全部",
+      icon: "",
     },
     ...clearUpAllModeDataCate(props.modelListData).allCate,
   ]

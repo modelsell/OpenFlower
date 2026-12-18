@@ -89,20 +89,10 @@ router.beforeEach(async (to, from, next) => {
         case "frontend":
           await routeStore.generateRoutesAtFront(asyncRoutes);
           break;
-        case "backend":
-          await routeStore.generateRoutesAtBack();
-          break;
         case "filesystem":
           await routeStore.generateRoutesAtFilesystem([...asyncRoutesByFilesystem]);
           // 文件系统生成的路由，需要手动生成导航数据
-          switch (settingsStore.settings.menu.baseOn) {
-            case "frontend":
-              await menuStore.generateMenusAtFront();
-              break;
-            case "backend":
-              await menuStore.generateMenusAtBack();
-              break;
-          }
+          await menuStore.generateMenusAtFront();
           break;
       }
       // 注册并记录路由数据

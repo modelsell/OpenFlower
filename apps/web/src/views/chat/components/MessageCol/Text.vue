@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import MarkdownIt from 'markdown-it'
 import mdKatex from '@traptitech/markdown-it-katex'
-import mila from 'markdown-it-link-attributes'
+import { externalLinks } from '@/utils/markdown'
 import hljs from 'highlight.js'
 import { NButton, NIcon } from 'naive-ui'
 import { Copy, Delete, Refresh } from '@icon-park/vue-next'
@@ -47,7 +47,7 @@ const mdi = new MarkdownIt({
 	},
 })
 
-mdi.use(mila, { attrs: { target: '_blank', rel: 'noopener' } })
+mdi.use(externalLinks)
 mdi.use(mdKatex, {
 	blockClass: 'katexmath-block primaryRadius p-[10px]',
 	errorColor: ' #cc0000',

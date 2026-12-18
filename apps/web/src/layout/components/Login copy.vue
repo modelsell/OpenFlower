@@ -1,9 +1,10 @@
 <script setup lang='ts'>
 import { NAlert, NButton, NIcon, NModal, NResult, NTabPane, NTabs } from 'naive-ui'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { CloseOutline } from '@vicons/ionicons5'
 import Phone from './Login/Phone.vue'
 import Email from './Login/Email.vue'
+import Agreement from '@/views/login/components/Login/Agreement.vue'
 import { useAuthStore } from '@/store'
 
 defineProps<Props>()
@@ -38,6 +39,7 @@ interface Props {
 
 const registerTips = computed(() => (`首次认证：赠送${registerSendModel3Count.value}积分基础模型 | ${registerSendModel4Count.value}积分高级模型 | ${registerSendDrawMjCount.value}积分绘画`))
 
+const isCheck = ref(false)
 </script>
 
 <template>
@@ -51,12 +53,13 @@ const registerTips = computed(() => (`首次认证：赠送${registerSendModel3C
       <!-- register -->
       <NTabs v-if="!disabledReg" type="line" animated>
         <NTabPane v-if="emailRegisterStatus" name="email" tab="邮箱号登录">
-          <Email />
+          <Email v-model:is-check="isCheck" />
         </NTabPane>
         <NTabPane v-if="phoneRegisterStatus" name="phone" tab="手机号登录">
-          <Phone />
+          <Phone v-model:is-check="isCheck" />
         </NTabPane>
       </NTabs>
+      <Agreement v-if="!disabledReg" v-model:is-check="isCheck" />
       <NAlert v-if="registerSendStatus && !disabledReg" type="success" :show-icon="false" class="mt-5">
         {{ registerTips }}
       </NAlert>

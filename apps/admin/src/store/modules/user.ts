@@ -79,7 +79,7 @@ const useUserStore = defineStore(
       password: string
       newpassword: string
     }) {
-      await apiUser.passwordEdit(data)
+      await apiUser.updatePassword({ oldPassword: data.password, password: data.newpassword })
     }
 
     return {

@@ -4,6 +4,7 @@ meta:
 </route>
 
 <script lang="ts" setup>
+import ConfigNumberInput from '@/components/ConfigNumberInput.vue'
 import { onMounted, reactive, ref } from "vue"
 import { ElMessage } from "element-plus"
 import type { FormInstance, FormRules } from "element-plus"
@@ -116,7 +117,7 @@ watchEffect(() => {
             <div class="flex flex-col">
               <el-input
                 v-model="formInline.sunoProxyUrl"
-                placeholder="sk-l0mBkOizVtdIuPP64**********74eF6B283E574EbCe1d70"
+                placeholder="请输入 API 地址"
                 clearable
               />
             </div>
@@ -129,7 +130,7 @@ watchEffect(() => {
             <div class="flex flex-col">
               <el-input
                 v-model="formInline.sunoProxyKey"
-                placeholder="sk-l0mBkOizVtdIuPP64**********74eF6B283E574EbCe1d70"
+                placeholder="请输入平台密钥"
                 clearable
               />
               <span class="text-gray-400 text-[12px]"
@@ -143,10 +144,10 @@ watchEffect(() => {
             label-width="150"
           >
             <div class="flex flex-col">
-              <el-input-number
+              <ConfigNumberInput
                 v-model="formInline.sunoPrice"
                 controls-position="right"
-                placeholder="sk-l0mBkOizVtdIuPP64**********74eF6B283E574EbCe1d70"
+                placeholder="请输入单次扣除积分"
                 clearable
               />
               <span class="text-gray-400 text-[12px]">为0时则不扣除</span>
@@ -158,9 +159,9 @@ watchEffect(() => {
             label-width="150"
           >
             <div class="flex flex-col">
-              <el-input-number
+              <ConfigNumberInput
                 controls-position="right"
-                placeholder="sk-l0mBkOizVtdIuPP64**********74eF6B283E574EbCe1d70"
+                placeholder="请输入任务数"
                 clearable
               />
               <span class="text-gray-400">为0则不限制</span>
@@ -174,7 +175,7 @@ watchEffect(() => {
             <div class="flex flex-col">
               <el-input
                 v-model="formInline.sunoProxyKey"
-                placeholder="sk-l0mBkOizVtdIuPP64**********74eF6B283E574EbCe1d70"
+                placeholder="请输入平台密钥"
                 clearable
               />
               <span class="text-gray-400"
@@ -188,9 +189,9 @@ watchEffect(() => {
             label-width="150"
           >
             <div class="flex flex-col">
-              <el-input-number
+              <ConfigNumberInput
                 controls-position="right"
-                placeholder="sk-l0mBkOizVtdIuPP64**********74eF6B283E574EbCe1d70"
+                placeholder="请输入平台密钥"
                 clearable
               />
               <span class="text-gray-400"

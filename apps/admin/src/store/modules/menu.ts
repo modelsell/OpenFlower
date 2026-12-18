@@ -3,7 +3,6 @@ import useSettingsStore from './settings'
 import useUserStore from './user'
 import useRouteStore from './route'
 import { resolveRoutePath } from '@/utils'
-import apiApp from '@/api/modules/app'
 import menu from '@/menu'
 import type { Menu } from '#/global'
 
@@ -145,21 +144,6 @@ const useMenuStore = defineStore(
       }
       menus.value = accessedMenus.filter(item => item.children.length !== 0)
     }
-    // 生成导航（后端生成）
-    async function generateMenusAtBack() {
-      await apiApp.menuList().then(async (res) => {
-        let accessedMenus: Menu.recordMainRaw[]
-        // 如果权限功能开启，则需要对导航数据进行筛选过滤
-        if (settingsStore.settings.app.enablePermission) {
-          const permissions = await userStore.getPermissions()
-          accessedMenus = filterAsyncMenus(res.data, permissions)
-        }
-        else {
-          accessedMenus = cloneDeep(res.data)
-        }
-        menus.value = accessedMenus.filter(item => item.children.length !== 0)
-      }).catch(() => {})
-    }
     // 切换主导航
     function setActived(data: number | string) {
       if (typeof data === 'number') {
@@ -183,7 +167,6 @@ const useMenuStore = defineStore(
       sidebarMenusFirstDeepestPath,
       defaultOpenedPaths,
       generateMenusAtFront,
-      generateMenusAtBack,
       setActived,
     }
   },

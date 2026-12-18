@@ -46,7 +46,7 @@ interface FileItem {
 
 const getSeed = (info: Tp.DrawImgInfo) => {
 	const seedInfo = info.messageInfo
-	if (typeof info.messageInfo == 'object') {
+	if (typeof info.messageInfo !== 'string') {
 		return seedInfo
 	} else {
 		try {

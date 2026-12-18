@@ -67,7 +67,6 @@ const theme = computed(() => {
   return settingsStore.settings.app.colorScheme;
 });
 
-function onChange(val) {}
 
 const uploadUrl = ref(`${import.meta.env.VITE_APP_API_BASEURL}/upload/file`);
 
@@ -111,7 +110,7 @@ onMounted(() => {
                 v-model="formInline.appNoticeInfo"
                 style="min-height: 50vh"
                 :theme="theme"
-                @on-change="onChange"
+
                 @on-upload-img="uploadEditorImages"
               /> -->
               <WishEditor v-model:html="formInline.appNoticeInfo" />

@@ -108,7 +108,7 @@ const systemRoutes: RouteRecordRaw[] = [
 ];
 
 // 动态路由（异步路由、导航栏路由）
-const asyncRoutes: Partial<Route.recordMainRaw>[] = [
+const asyncRoutes: Route.recordMainRaw[] = [
   {
     meta: {
       title: "管理后台",

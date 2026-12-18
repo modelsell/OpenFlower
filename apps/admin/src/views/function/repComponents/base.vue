@@ -4,6 +4,7 @@ meta:
 </route>
 
 <script lang="ts" setup>
+import ConfigNumberInput from '@/components/ConfigNumberInput.vue'
 import { onMounted, reactive, ref } from "vue"
 import { ElMessage } from "element-plus"
 import type { FormInstance, FormRules } from "element-plus"
@@ -112,13 +113,13 @@ onMounted(() => {
             label-width="120"
           >
             <div class="flex flex-col w-full">
-              <el-input-number
+              <ConfigNumberInput
                 v-model="formInline.replicate_timeout"
                 placeholder="请输入"
                 clearable
                 controls-position="right"
               >
-              </el-input-number>
+              </ConfigNumberInput>
               <span class="text-gray-400 text-[12px]"
                 >当任务生成超过时间后，会主动标记为失败任务</span
               >

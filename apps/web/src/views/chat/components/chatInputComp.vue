@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import { isModelsellSupplierSwitching } from '@/composables/useModelsellSuppliers'
-import { ref, computed, watch, onMounted, onUnmounted, defineProps, defineEmits, defineModel, h } from "vue"
+import { ref, computed, watch, onMounted, onUnmounted, h } from "vue"
 import { useBasicLayout } from "@/hooks/useBasicLayout"
 import { useUsingContext } from "../hooks/useUsingContext"
 import { useUsingNetwork } from "../hooks/useUsingNetwork"
-import WishScrollBar from "@/components/common/WishScrollBar.vue"
 import { NTooltip, useMessage } from "naive-ui"
 import WishUpload from "@/components/common/WishUpload.vue"
 import { SvgIcon } from '@/components/common'
 import { resolveLobeIconUrl } from '@/utils/lobeIcon'
 import ModelsellSupplierSelect from '@/components/creation/ModelsellSupplierSelect.vue'
 const message = useMessage()
-const { isMobile, isSmallLg } = useBasicLayout()
+const { isMobile } = useBasicLayout()
 const props = defineProps<{
   appDetail: Tp.oneQueryModelInfo | undefined
   modeMapsOpt: Tp.ModelLabelInfo[]
@@ -103,8 +102,8 @@ const uploadStatusLabel = computed(() => {
   if (["mp4","webm","mov","avi","mkv"].includes(ext)) return "视频已上传"
   return "文件已上传"
 })
-const { usingContext, toggleUsingContext, setUsingContext } = useUsingContext()
-const { usingNetwork, toggleUsingNetwork, setUsingNetwork } = useUsingNetwork()
+const { setUsingContext } = useUsingContext()
+const { setUsingNetwork } = useUsingNetwork()
 const selectedModelKey = ref(props.modelKey || '')
 watch(() => props.modelKey, val => {
   selectedModelKey.value = val || ''

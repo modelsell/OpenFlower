@@ -18,7 +18,7 @@ marked.setOptions({
 	pedantic: false,
 })
 const loading = ref(false)
-const userList = ref([])
+const userList = ref<Api.UserOption[]>([])
 
 const formRef = ref<FormInstance>()
 const total = ref(0)

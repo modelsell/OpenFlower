@@ -191,7 +191,7 @@ export const useChatStore = defineStore('chat-store', {
 		},
 
 		/* 添加一条虚拟的对话记录 */
-		addGroupChat(data) {
+		addGroupChat(data: Chat.Chat) {
 			this.chatList = [...this.chatList, data]
 		},
 

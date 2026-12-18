@@ -375,7 +375,7 @@ export function useYjsCollab(args: { currentCanvasId: { value: string | null }; 
     const impl = String((import.meta as any).env?.VITE_CANVAS_WS_PROVIDER || '').toLowerCase()
     const provider = impl === 'yws'
       ? new WebsocketProvider(wsUrl, room, doc, { params: { clientId: args.clientId.value } as any })
-      : new HocuspocusProvider({ url: wsUrl, name: room, document: doc, token: () => readStoredToken(), parameters: { clientId: args.clientId.value } as any })
+      : new HocuspocusProvider({ url: wsUrl, name: room, document: doc, token: () => readStoredToken() })
       ; (provider as any).awareness?.setLocalState?.({ user: { username: args.viewer?.username, avatar: args.viewer?.avatar }, cursor: null, cid: args.clientId.value })
     providerRef.value = provider
     docRef.value = doc

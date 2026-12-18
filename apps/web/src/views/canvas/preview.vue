@@ -7,8 +7,8 @@ import '@vue-flow/core/dist/theme-default.css'
 import '@vue-flow/node-resizer/dist/style.css'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/store'
-import { useMessage, NTag, NButton, NTooltip, NIcon } from 'naive-ui'
-import { RemoveOutline, AddOutline, ScanOutline } from '@vicons/ionicons5'
+import { useMessage, NButton, NTooltip, NIcon } from 'naive-ui'
+import { RemoveOutline, AddOutline } from '@vicons/ionicons5'
 import lightDarkLogo from '@/components/lightDarkLogo.vue'
 import { fetchCanvasPublicDetail, fetchCanvasClone } from '@/api/canvasProject'
 import { fetchCanvasTemplateDetail, useCanvasTemplate } from '@/api/canvasTemplate'
@@ -23,9 +23,6 @@ import LLMPanel from './components/panels/LLMPanel.vue'
 import ImagePanel from './components/panels/ImagePanel.vue'
 import VideoPanel from './components/panels/VideoPanel.vue'
 import CanvasBottomPanel from './components/panels/CanvasBottomPanel.vue'
-import { useLLM } from './composables/useLLM'
-import { useImageGen } from './composables/useImageGen'
-import { useVideoGen } from './composables/useVideoGen'
 import { useNodePropagation } from './composables/useNodePropagation'
 import { useVueFlow } from '@vue-flow/core'
 import { SvgIcon } from '@/components/common'
@@ -92,7 +89,6 @@ const llmActiveNodeId = ref<string | null>(null)
 const llmPanelPos = ref<{ x: number; y: number } | null>(null)
 const llmPrompt = ref('')
 const llmModel = ref('')
-const llmModelGroupOptions = ref<any[]>([])
 
 const imgActiveNodeId = ref<string | null>(null)
 const hideImagePanel = computed(() => {
@@ -250,20 +246,9 @@ function onResize() {
 const { onNodeClick, onPaneClick, findNode, zoomIn, zoomOut, fitView, viewport, zoomTo, updateNodeData } = useVueFlow()
 
 function isNodeLoading(id: string | null) { if (!id) return false; const node = findNode(id); return !!((node as any)?.data as any)?.isLoading }
-function setEdgesRunningFor(nodeId: string, running: boolean) {
-  edges.value = (edges.value as any[]).map((e: any) => {
-    const hit = String(e?.source||'')===String(nodeId) || String(e?.target||'')===String(nodeId)
-    if (!hit) return e
-    const cls = String(e.class || '')
-    const has = cls.split(' ').includes('edge-running')
-    const next = running ? (has ? cls : (cls ? cls + ' edge-running' : 'edge-running')) : (has ? cls.replace(/\bedge-running\b/g, '').trim() : cls)
-    return { ...e, class: next, animated: running }
-  }) as any
-}
 function safeSendCanvasCollabEvent(_type: string, _payload: any) {}
 function getConnectedImageRefs(nodeId: string) { try { const api = useNodePropagation({ findNode, updateNodeData, safeSendCanvasCollabEvent }); return api.getConnectedImageRefs(edges.value as any[], nodeId) } catch { return [] } }
 
-function cleanUrl(u: any) { return String(u || '').replace(/`/g, '').trim() }
 onMounted(() => {
   load()
   onNodeClick(({ node }) => {

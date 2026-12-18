@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick } from 'vue'
-import { NModal, NButton, NSpin, NDropdown } from 'naive-ui'
+import { NModal, NSpin, NDropdown } from 'naive-ui'
 import { VueCropper } from 'vue-cropper'
 import 'vue-cropper/dist/index.css'
 import { t } from '@/locales'

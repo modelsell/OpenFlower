@@ -9,7 +9,6 @@ import { normalizeVideoLastFrameUrl } from '@/views/video/videoLastFrame'
 import { getCanvasSeedanceDraftEligibility, getCanvasSeedanceFinalEligibility } from '../../composables/utils/seedanceDraftCanvas'
 const props = defineProps<{ id: string; data: any; selected: boolean; selectedCount?: number; editable: boolean; hidden?: boolean; currentUserId?: string; registerNodeEl?: (id: string, el: Element | null) => void; setVideoEl?: (el: HTMLVideoElement | null) => void }>()
 const emit = defineEmits<{ (e: 'start-edit-title'): void; (e: 'commit-edit-title', ev: FocusEvent): void; (e: 'upload-video', ev: Event): void; (e: 'loadedmetadata', ev?: Event): void; (e: 'mouseenter'): void; (e: 'mouseleave'): void; (e: 'click', ev: MouseEvent): void; (e: 'preview-video', payload: string | { id: string; url: string }): void; (e: 'connect-start'): void; (e: 'connect-start-left'): void; (e: 'add-to-assets'): void; (e: 'video-hd', resolution: '720P'|'1080P'): void; (e: 'seedance-final'): void; (e: 'seedance-final-retry'): void; (e: 'node-patch', patch: any): void; (e: 'delete-node'): void }>()
-const fileInput = ref<HTMLInputElement | null>(null)
 const rootEl = ref<HTMLElement | null>(null)
 const inView = ref(false)
 let io: IntersectionObserver | null = null
@@ -41,11 +40,6 @@ const videoLoaded = ref(false)
 const shouldPreload = ref(false)
 const mountedOnce = ref(false)
 const prevContent = ref('')
-const hdResolution = computed(() => {
-  const info = (props.data || {}).videoHdInfo || {}
-  const res = String(info.resolution || '').toUpperCase()
-  return res === '1080P' ? '1080P' : '720P'
-})
 const draftEligibility = computed(() => getCanvasSeedanceDraftEligibility(props.id, props.data, Date.now(), props.currentUserId))
 const isDraftResult = computed(() => props.data?.seedanceDraftTask?.draft === true)
 const isFinalResult = computed(() => props.data?.seedanceFinalSource?.nodeId === props.id)

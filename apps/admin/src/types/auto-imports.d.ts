@@ -71,6 +71,7 @@ declare global {
   const unref: typeof import('vue').unref
   const useAttrs: typeof import('vue').useAttrs
   const useAuth: typeof import('../utils/composables/useAuth').default
+  const useConfigNumber: typeof import('../utils/composables/useConfigNumber').useConfigNumber
   const useCssModule: typeof import('vue').useCssModule
   const useCssVars: typeof import('vue').useCssVars
   const useGlobalProperties: typeof import('../utils/composables/useGlobalProperties').default

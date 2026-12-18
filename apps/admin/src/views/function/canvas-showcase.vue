@@ -225,6 +225,7 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column prop="sortOrder" label="排序" width="80" />
+        <!-- @vue-generic {CanvasShowcase.info} -->
         <el-table-column prop="status" label="状态" width="100">
           <template #default="{ row }">
             <el-switch
@@ -241,6 +242,7 @@ onMounted(() => {
             {{ utcToShanghaiTime(row.updatedAt, 'YYYY-MM-DD hh:mm:ss') }}
           </template>
         </el-table-column>
+        <!-- @vue-generic {CanvasShowcase.info} -->
         <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" link size="small" @click="editAc(row)">编辑</el-button>

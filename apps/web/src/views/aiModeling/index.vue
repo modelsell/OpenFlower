@@ -11,7 +11,6 @@ import HotToast from "@/views/image/components/HotToast.vue"
 import CreationStudioShell from '@/components/creation/CreationStudioShell.vue'
 import CreationFieldSelect from '@/components/creation/CreationFieldSelect.vue'
 import CreationModelSelect, { type CreationModelOption } from '@/components/creation/CreationModelSelect.vue'
-// @ts-ignore
 import { vue3dLoader } from "vue-3d-loader";
 
 
@@ -26,7 +25,7 @@ const highVersionProp = [
   'pbr',
 ]
 
-let version: Modeling.Tripo3dVersion[] = [
+const versions: NonNullable<Modeling.Tripo3dVersion>[] = [
   'v1.4-20240625',
   'v1.3-20240522',
   'v2.0-20240919',
@@ -85,6 +84,7 @@ const publicData = reactive<Modeling.PublicProps>({
   model_seed: null,
 })
 const activeTab = ref<Modeling.Tripo3dType>('text_to_model')
+const version = computed(() => activeTab.value === 'multiview_to_model' ? versions.slice(0, 1) : versions)
 // 私有参数
 const itemData = reactive<Modeling.BaseProps>(defaultFormData)
 const initData = (val?: Modeling.Tripo3dType) => {
@@ -99,11 +99,6 @@ const initData = (val?: Modeling.Tripo3dType) => {
 
   publicData.model_seed = null
   publicData.model_version = 'v1.4-20240625'
-
-  if (val === 'multiview_to_model')
-    version = ['v1.4-20240625']
-  else
-    version = ['v1.4-20240625', 'v1.3-20240522', 'v2.0-20240919']
 }
 
 const changeTab = (val: Modeling.Tripo3dType) => {
@@ -176,7 +171,6 @@ const createTask = async () => {
 
   const resData = {
     mode: 'tripo3d',
-    type,
     ...itemData[type],
     ...publicData,
   }
@@ -184,7 +178,7 @@ const createTask = async () => {
 
   // 如果是文本到模型，检查 negative_prompt 是否为空
   if (type === "text_to_model" && !itemData.text_to_model.negative_prompt) {
-    delete resData.negative_prompt;
+    Reflect.deleteProperty(resData, 'negative_prompt')
   }
 
   // 如果不是高版本要删除高版本属性
@@ -547,7 +541,7 @@ onMounted(() => {
               <div>版本</div>
               <div />
             </div>
-            <CreationFieldSelect :value="publicData.model_version" :options="version.map(value => ({ label: value, value }))" @update:value="value => publicData.model_version = value as Modeling.Tripo3dVersion" />
+            <CreationFieldSelect :value="publicData.model_version ?? null" :options="version.map(value => ({ label: value, value }))" @update:value="value => publicData.model_version = value as Modeling.Tripo3dVersion" />
           </div>
           <div class="flex justify-between font-[600] items-start">
             <div class="flex items-center gap-[5px]">

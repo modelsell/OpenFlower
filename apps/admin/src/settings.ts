@@ -19,7 +19,6 @@ const globalSettings: Settings.all = {
   menu: {
     enableSubMenuCollapseButton: true,
     enableHotkeys: true,
-    baseOn: 'frontend',
     menuMode: 'single',
     switchMainMenuAndPageJump: false,
     subMenuUniqueOpened: true,

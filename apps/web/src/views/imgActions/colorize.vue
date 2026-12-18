@@ -42,7 +42,7 @@ const createTask = async () => {
 const imageUrl = route.query.imageUrl;
 
 onMounted(() => {
-  if (imageUrl) {
+  if (typeof imageUrl === 'string' && imageUrl) {
     fileUrl.value = imageUrl  // 正确的赋值方式
   }
 })

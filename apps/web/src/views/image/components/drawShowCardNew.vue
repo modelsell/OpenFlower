@@ -13,8 +13,6 @@ import {
   NGrid,
   NButton,
   NGridItem,
-  NRadioGroup,
-  NRadioButton
 } from 'naive-ui'
 import { copyText } from '@/utils/format'
 import CanvasMask from '@/components/common/CanvasMask/index.vue'
@@ -24,10 +22,6 @@ import { removeImgUrl, removeSrefCref } from '@/utils/wishCommon'
 import WishGridCard from '@/components/common/WishGridCard.vue'
 import { useAuthStore } from '@/store'
 import useModelWidth from '@/useHooks/useModelWidth'
-import {
-  sliderNumProvideKey,
-  defaultSliderNum,
-} from '@/views/imgActions/provideKeys'
 import useLoading from '@/useHooks/useLoading'
 import drawerPriview from './drawerPriview.vue'
 import {
@@ -37,7 +31,6 @@ import {
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
-const sliderNum = inject(sliderNumProvideKey, defaultSliderNum)
 const authStore = useAuthStore()
 const globalConfig = computed(() => authStore.globalConfig)
 const width = document.documentElement.clientWidth - 50 //获取屏幕宽度
@@ -63,7 +56,7 @@ const $emits = defineEmits<{
 async function handleDeleteDraw(item?: Tp.DrawImgInfo) {
 	const { id } = item || props.info
 	const res: ResData = await fetchDownloadImg({ id })
-	if (!res.success) return ms.error(res.message)
+	if (!res.success) return ms.error(res.message || '删除绘制记录失败，请重试')
 	ms.success('删除绘制记录成功！')
 	$emits('queryData')
 }
@@ -109,10 +102,6 @@ const primaryImg = computed(() => {
 	return imageUrls.value[0] || fileImg.value
 })
 
-// 是否有多张图片
-const hasMultipleImages = computed(() => {
-	return imageUrls.value.length > 1
-})
 const isGetImg = computed(() => {
 	return Boolean(primaryImg.value)
 })
@@ -196,9 +185,6 @@ const computedCateMenus = computed(() => {
     }
 	})
 	return menu
-})
-const isHasCateMenus = computed(() => {
-	return computedCateMenus.value.length > 0
 })
 // 渲染按钮
 interface cateBtn {
@@ -421,7 +407,6 @@ const resetDraw = async (info: Tp.Button | null) => {
     action: info.customId,
     model:props.info.model
 	}
-	console.log('data', data)
 	await drawReImg(data)
 	$emits('queryData')
 	ms.success('操作成功!')
@@ -468,11 +453,6 @@ const getDrawSeed = async (id: string | undefined, text?: string) => {
 const sendGetSeed = async () => {
 	copyText(props.info.seed_id || '')
   if (speedCode.value || props.info.seed_id) {
-    console.log(
-			'speedCode.value || props.info.seed_id',
-      speedCode.value,
-      props.info.seed_id
-		)
     copyText({
       text: speedCode.value || props.info.seed_id,
 		})
@@ -629,7 +609,6 @@ const activeComputedCateMenus = computed(() => {
     activeImgSeedInfo.value?.buttons || [],
 		drawState.info?.channelType == 'fast'
 	)
-	console.log('d.unknowArr', d)
 	return d.menu
 })
 const touchImg = (info: Tp.DrawImgInfo) => {
@@ -682,7 +661,7 @@ const editImgBtnGroup = (url: string) => {
 
 
 // 编辑操作
-const editImgBtn = (url: string, type: string,tab: string) => {
+const editImgBtn = (url: string, type: string, tab?: string) => {
   const query = {
     imageUrl: url,
     tab: tab
@@ -692,48 +671,6 @@ const editImgBtn = (url: string, type: string,tab: string) => {
     path: type,
     query: query
   });
-}
-
-// 垫图操作
-const addImgBtnGroup = (url: string) => {
-  if (!url) {
-    console.error("错误：未提供有效的图片URL");
-    return h('div', {}, '错误：未提供有效的图片URL');
-  }
-
-  const createButton = (label: string, type: string) => {
-    return h(NButton, {
-      secondary: true,
-      onClick: () => addImgBtn(url, type),
-    }, label);
-  };
-
-  return h(
-    'div',
-    { class: 'flex flex-col space-y-2 p-4' },
-    [
-      // 标题部分
-      h('div', { class: 'flex items-center text-[12px] font-bold' }, [
-        h('div', {}, `使用该图片进行`)
-      ]),
-      // 按钮组
-      h('div', { class: 'grid grid-cols-2 items-center gap-2' }, [
-        createButton('普通垫图', 'moldPlanImgs'),
-        createButton('角色一致性', 'refList'),
-        createButton('风格一致性', 'roleRefList')
-      ]),
-    ]
-  );
-}
-
-
-
-
-// 垫图操作
-const addImgBtn = (url: string, type: string) => {
-  // 可以在这里使用 selectedSong 参数
-  $emits('imgUrlOptions', [type, url]);
-  drawState.show = false;
 }
 
 const addReferenceImage = (url: string) => {
@@ -912,22 +849,7 @@ const addReferenceImage = (url: string) => {
 
 
 
-<!--
-          <n-dropdown trigger="click"
-          :options="[
-            {
-              key: 'render',
-              type: 'render',
-              render: () => addImgBtnGroup(fileImg)
-            }
-            ]">
-            <n-button secondary class="flex !w-full font-bold">
-              <div class="flex">
-                <SvgIcon icon="mage:image" class="text-[18px] mr-1" />
-                <span>垫图</span>
-              </div>
-            </n-button>
-          </n-dropdown> -->
+
 
           <n-dropdown trigger="click"
           :options="[

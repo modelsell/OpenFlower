@@ -5,9 +5,9 @@ meta:
 
 <script lang="ts" setup>
 import { onMounted, reactive, ref } from "vue";
-import type { FormInstance, FormRules } from "element-plus";
+import type { FormInstance, FormRules, UploadFile } from "element-plus";
 import { ElMessage, ElMessageBox } from "element-plus";
-import ApiUsre from "@/api/modules/user";
+import ApiUsre, { type BatchGenerateResult } from "@/api/modules/user";
 import ApiPackage from "@/api/modules/package";
 import type { UserStatus } from "@/constants/index";
 import {
@@ -67,7 +67,7 @@ interface UserItem {
   lastLoginIp: string;
   role: string;
   sign: string;
-  status: 1 | 2 | 3;
+  status: UserStatus;
   username: string;
   createdAt: Date;
   updatedAt: Date;
@@ -168,7 +168,7 @@ const importLoading = ref(false);
 const importRef = ref<FormInstance>();
 const uploadRef = ref();
 const formImport = reactive({
-  file: null,
+  file: null as File | null,
   packageId: null as number | null,
 });
 const importRules = reactive<FormRules>({
@@ -198,15 +198,15 @@ const generateRules = reactive<FormRules>({
 });
 
 const visibleGenerateResult = ref(false);
-const generateResult = ref({
+const generateResult = ref<BatchGenerateResult>({
   successCount: 0,
   failCount: 0,
   generated: [],
   errors: [],
 });
 
-function handleFileChange(uploadFile) {
-  formImport.file = uploadFile.raw;
+function handleFileChange(uploadFile: UploadFile) {
+  formImport.file = uploadFile.raw ?? null;
 }
 
 function handleFileRemove() {
@@ -325,9 +325,12 @@ async function handlerSubmitGenerate() {
     if (valid) {
       generateLoading.value = true;
       try {
-        const res: any = await ApiUsre.batchGenerateUsers({ ...formGenerate });
+        const res = await ApiUsre.batchGenerateUsers({
+          ...formGenerate,
+          packageId: formGenerate.packageId ?? undefined,
+        });
         visibleGenerate.value = false;
-        generateResult.value = res.data || res;
+        generateResult.value = "data" in res ? res.data : res;
         visibleGenerateResult.value = true;
         queryAllUserList();
       } catch (error) {
@@ -342,7 +345,7 @@ async function handlerSubmitGenerate() {
 function downloadGenerateResult() {
   const header = "账号名,邮箱,密码\n";
   const rows = generateResult.value.generated
-    .map((user: any) => `${user.username},${user.email},${user.password}`)
+    .map((user) => `${user.username},${user.email},${user.password}`)
     .join("\n");
   const blob = new Blob(["\uFEFF" + header + rows], {
     type: "text/csv;charset=utf-8;",
@@ -448,13 +451,14 @@ onMounted(() => {
             {{ scope.row?.phone || "未绑定手机号" }}
           </template>
         </el-table-column>
+        <!-- @vue-generic {UserItem} -->
         <el-table-column
           prop="status"
           label="用户状态"
           width="120"
           align="center"
         >
-          <template #default="{ row }: { row: { status: UserStatus } }">
+          <template #default="{ row }">
             <el-tag :type="USER_STATUS_TYPE_MAP[row.status]">
               {{ USER_STATUS_MAP[row.status] }}
             </el-tag>
@@ -477,9 +481,9 @@ onMounted(() => {
           label="绘画余额"
           width="120"
           align="center"
-        />expirationTime
+        />
         <el-table-column
-          prop="balanceInfo.drawMjCount"
+          prop="balanceInfo.expirationTime"
           label="会员到期时间"
           width="170"
           align="center"
@@ -489,7 +493,7 @@ onMounted(() => {
               {{
                 scope.row?.balanceInfo?.expirationTime
                   ? utcToShanghaiTime(
-                      new Date(scope.row?.balanceInfo?.expirationTime),
+                      scope.row.balanceInfo.expirationTime,
                     )
                   : "非会员"
               }}
@@ -559,6 +563,7 @@ onMounted(() => {
             {{ utcToShanghaiTime(scope.row.createdAt, "YYYY-MM-DD hh:mm:ss") }}
           </template>
         </el-table-column>
+        <!-- @vue-generic {UserItem} -->
         <el-table-column fixed="right" label="操作" width="250" align="center">
           <template #default="scope">
             <el-button

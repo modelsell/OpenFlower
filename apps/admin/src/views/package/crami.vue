@@ -82,7 +82,7 @@ async function queryAllCramiList() {
 	}
 }
 
-async function handlerSearchUser(val: UserItem) {
+async function handlerSearchUser(val: string) {
 	const res = await ApiUsre.queryAllUser({ size: 30, username: val })
 	userList.value = res.data.rows
 }

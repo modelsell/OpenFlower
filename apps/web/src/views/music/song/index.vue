@@ -21,7 +21,6 @@ import useLoading from "@/useHooks/useLoading"
 import { translateChina } from "@/api"
 
 const message = useMessage()
-const tabComponents = ref()
 const authStore = useAuthStore()
 const globalConfig = computed(() => authStore.globalConfig)
 type musicTabType = "affatus" | "major"

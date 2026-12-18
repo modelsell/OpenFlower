@@ -42,7 +42,8 @@ test('containers use fixed official major images and non-root users', () => {
 
 test('CI runs install, checks, tests, typecheck, build, and security scan', () => {
   const ci = read('.github/workflows/ci.yml');
-  for (const command of ['--frozen-lockfile', 'pnpm check', 'pnpm test', 'pnpm --filter @openflower/api typecheck', 'pnpm test:runtime', 'pnpm build', 'pnpm security:check']) {
+  assert.doesNotMatch(ci, /typecheck\s+continue-on-error:\s*true/);
+  for (const command of ['--frozen-lockfile', 'pnpm check', 'pnpm test', 'pnpm --filter @openflower/web test:canvas', 'pnpm typecheck', 'pnpm audit --audit-level low', 'pnpm test:runtime', 'pnpm build', 'pnpm security:check']) {
     assert.ok(ci.includes(command), `missing CI command: ${command}`);
   }
 });

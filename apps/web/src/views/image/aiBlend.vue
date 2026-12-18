@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useMessage, NButton, NImage, NSelect } from 'naive-ui'
-import { drawReImg, upImg } from '@/api'
-import { homeStore } from '@/store'
-import { SvgIcon } from '@/components/common'
+import { useMessage, NSelect } from 'naive-ui'
+import { drawReImg } from '@/api'
 import config from './draw.json'
 import { t } from '@/locales'
 import HotToast from './components/HotToast.vue'
@@ -13,40 +11,7 @@ defineProps<{
 	mjDrawConfig: Tp.mjDrawConfig
 }>()
 const ms = useMessage()
-const fsRef = ref()
-const st = ref({ status: '', isGo: false, dimensions: 'SQUARE' })
-const base64Array = ref<string[]>([])
-const selectFile = (input: any) => {
-	upImg(input.target.files[0])
-		.then((d) => {
-			fsRef.value.value = ''
-			const index = base64Array.value.findIndex((item) => item == d)
-			if (index > -1) {
-				ms.error(t('mjchat.no2add'))
-				return
-			}
-			base64Array.value.push(d)
-			if (base64Array.value.length > 1) st.value.isGo = true
-			//if(st)
-		})
-		.catch((e) => ms.error(e))
-}
-const send = () => {
-	if (base64Array.value.length < 2) {
-		ms.error(t('mjchat.add2more'))
-		return
-	}
-	let obj = {
-		action: 'blend',
-		data: {
-			base64Array: base64Array.value,
-			botType: 'MID_JOURNEY',
-			dimensions: st.value.dimensions ? st.value.dimensions : 'SQUARE',
-		},
-	}
-	homeStore.setMyData({ act: 'draw', actData: obj })
-	st.value.isGo = false
-}
+const st = ref({ dimensions: 'SQUARE' })
 const drawlocalized = computed(() => {
 	let localizedConfig: any = {}
 	Object.keys(config).forEach((key) => {
@@ -71,8 +36,7 @@ const createImg = async (type: Tp.speedType) => {
 		operation: 'blend',
 		model:"MJ"
 	}
-	const resp = await drawReImg(data)
-	console.log('aiBlend.vue createImg resp:', resp)
+	await drawReImg(data)
 	$emit('drawCreate', data)
 	ms.success('操作成功!')
 }

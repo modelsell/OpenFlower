@@ -11,8 +11,8 @@ type HistoryDeps = {
 }
 
 export function useCanvasHistory(deps: HistoryDeps) {
-  const historyPast = ref<Snapshot[]>([])
-  const historyFuture = ref<Snapshot[]>([])
+  const historyPast: Ref<Snapshot[]> = ref([])
+  const historyFuture: Ref<Snapshot[]> = ref([])
   const applyingHistory = ref(false)
   const lastSnapshotHash = ref('')
 

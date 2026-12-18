@@ -52,10 +52,6 @@ function selectModel(val: number) {
 // Parameter Options
 const styleOptions = computed(() => styleMode.map(s => ({ label: s.title, value: s.title })))
 const moodOptions = computed(() => songMoodList.map(m => ({ label: m.title, value: m.engTitle })))
-const instrumentalOptions = [
-  { label: t('canvas.nodes.withLyrics'), value: false },
-  { label: t('canvas.nodes.instrumental'), value: true }
-]
 
 function sendIfValid() {
   const title = String(props.title || '').trim()

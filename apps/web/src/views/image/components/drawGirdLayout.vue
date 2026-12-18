@@ -1,24 +1,9 @@
 <script setup lang="ts">
-import {} from 'vue'
 import WishGridLayout from '@/components/common/WishGridLayout.vue'
 import WishGridCard from '@/components/common/WishGridCard.vue'
 defineProps<{
 	items: Tp.DrawImgInfo[]
 }>()
-type cateBtnName = '变幻' | '扩展' | '平移' | '放大' | '微调' | '未知' | '重绘'
-const cateBtnNames: cateBtnName[] = [
-	'变幻',
-	'扩展',
-	'平移',
-	'放大',
-	'微调',
-	'重绘',
-	'未知',
-]
-
-const computedCateMenus = () => {
-	return []
-}
 </script>
 <template>
 	<WishGridLayout :items="items">

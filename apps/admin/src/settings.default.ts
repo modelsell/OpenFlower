@@ -21,7 +21,6 @@ const globalSettingsDefault: RecursiveRequired<Settings.all> = {
     enableMobileAdaptation: false,
   },
   menu: {
-    baseOn: 'frontend',
     menuMode: 'side',
     switchMainMenuAndPageJump: false,
     subMenuUniqueOpened: true,

@@ -15,9 +15,10 @@ const formState = reactive<{
 })
 
 const createCloth = async ()=>{
+    if (!formState.face_image || !formState.commerce_image) return ms.error('请上传两张图片')
     await getClothApi({
-        face_image:formState.face_image[0],
-        commerce_image:formState.commerce_image[0],
+        face_image:formState.face_image,
+        commerce_image:formState.commerce_image,
     }).then(res=>{
         console.log('res', res)
         $emit("clothCreate");
@@ -36,7 +37,7 @@ defineExpose({
                         <div>脸部图</div>
                     </div>
                     <div class="flex" >
-                        <WishUploadImgs  v-model:url-list="formState.face_image" />
+                        <WishUploadImgs  v-model:url="formState.face_image" />
                     </div>
                 </div>
             </div>
@@ -46,7 +47,7 @@ defineExpose({
                         <div>全身图</div>
                     </div>
                    <div class="flex" >
-                        <WishUploadImgs  v-model:url-list="formState.commerce_image" />
+                        <WishUploadImgs  v-model:url="formState.commerce_image" />
                     </div>
                 </div>
             </div>

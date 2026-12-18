@@ -1,4 +1,5 @@
 interface Window {
+  theme?: import('@/store/modules/app/helper').Theme;
   SpeechRecognition: any;
   $loadingBar?: import('naive-ui').LoadingBarProviderInst;
   $dialog?: import('naive-ui').DialogProviderInst;

@@ -4,7 +4,7 @@ import { SvgIcon, HoverButton } from '@/components/common'
 import { useBasicLayout } from '@/hooks/useBasicLayout'
 const { isMobile } = useBasicLayout()
 import { NAvatar, NTooltip } from 'naive-ui'
-import { homeStore, useUserStore, useChatStore } from '@/store'
+import { homeStore, useAuthStore, useChatStore } from '@/store'
 const chatStore = useChatStore()
 import defaultAvatar from '@/assets/avatar.jpg'
 
@@ -13,13 +13,12 @@ import defaultAvatar from '@/assets/avatar.jpg'
 const Setting = defineAsyncComponent(
 	() => import('@/components/common/Setting/index.vue')
 )
-const userStore = useUserStore()
+const userStore = useAuthStore()
 
 const st = ref({ show: false, showImg: false, menu: [], active: 'chat' })
 
 const userInfo = computed(() => userStore.userInfo)
 import { router } from '@/router'
-import { mlog } from '@/api'
 
 const goHome = computed(() => {
 	//router.push('/')

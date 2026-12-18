@@ -73,7 +73,7 @@ async function recommendDrawImg(id: number) {
 	queryDrawList()
 }
 
-async function handleDelChatLog(id) {
+async function handleDelChatLog(id: number) {
 	const res = await MusicApi.delChatLog({ id })
 	ElMessage.success(res.data)
 	queryDrawList()
@@ -235,7 +235,7 @@ onMounted(() => {
 							}音乐吗！`"
 							width="260"
 							icon-color="red"
-							@confirm="recommendDrawImg(scope.row.id, scope.row.rec)">
+							@confirm="recommendDrawImg(scope.row.id)">
 							<template #reference>
 								<el-button
 									:type="scope.row.rec === 1 ? 'warning' : 'primary'"

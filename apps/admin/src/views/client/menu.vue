@@ -159,7 +159,7 @@ async function handleConfirmUpdateIcon() {
     queryMenu();
     visibleIcon.value = false;
 }
-const menuCates = ref<MenuCateT.MenuCateInfo[]>([]);
+const menuCates = ref<Api.MenuCategory[]>([]);
 const getMenuCateName = (id: number) => {
   const cate = menuCates.value.find((item) => item.id === id);
   return cate ? cate.name : "还没有选择呢~";
@@ -234,7 +234,7 @@ onMounted(async () => {
                     <template #default="scope">
                         <el-switch
                             v-model="scope.row.isToolbox"
-                            @click="changeMenu(scope.row, 'isToolbox')"
+                            @click="changeMenu(scope.row)"
                             :active-value="true"
                             :inactive-value="false"
                         >
@@ -249,7 +249,7 @@ onMounted(async () => {
                     <template #default="scope">
                         <el-switch
                             v-model="scope.row.isToolTop"
-                            @click="changeMenu(scope.row, 'isToolTop')"
+                            @click="changeMenu(scope.row)"
                             :active-value="true"
                             :inactive-value="false"
                         >

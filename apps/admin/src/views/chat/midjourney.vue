@@ -14,7 +14,7 @@ import { DRAW_MJ_STATUS_LIST, RECOMMEND_STATUS_OPTIONS } from '@/constants/index
 const loading = ref(false)
 const formRef = ref<FormInstance>()
 const total = ref(0)
-const userList = ref([])
+const userList = ref<Api.UserOption[]>([])
 
 const formInline = reactive({
   userId: '',

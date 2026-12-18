@@ -14,7 +14,6 @@ import {
 	NTag,
 	useMessage,
 } from 'naive-ui'
-import { useRouter } from 'vue-router'
 import { computed, h, onMounted, reactive, ref } from 'vue'
 import { CloseOutline, ShareOutline } from '@vicons/ionicons5'
 import DrawMoneyDialog from './components/drawMoneyDialog.vue'
@@ -109,7 +108,6 @@ const salesSeniorRatio = computed(() =>
 		? Number(globalConfig.value?.salesSeniorRatio)
 		: 10
 )
-const tabRef = ref<HTMLDivElement | null>(null)
 const tabValue = ref('rec')
 
 interface InviteRecord {
@@ -135,10 +133,7 @@ const inviteUrl = computed(() =>
 
 const ms = useMessage()
 const selectable = ref<HTMLElement | null>(null)
-const router = useRouter()
-const data = ref([])
-const numberAnimationInstRef = ref(null)
-const pagination = ref({ pageSize: 23 })
+const numberAnimationInstRef = ref<import('naive-ui').NumberAnimationInst | null>(null)
 const inviteData = ref<any>([])
 const recLoading = ref(false)
 const drawOrderLoading = ref(false)
@@ -263,7 +258,7 @@ function handleChangeTabDrawMoney() {
 /* 申请邀请码 */
 async function genMyInviteCode() {
 	const res: ResData = await fetchGenInviteCodeAPI()
-	if (!res.data) return ms.error(res.message)
+	if (!res.data) return ms.error(res.message || '加载分享信息失败，请重试')
 	ms.success('生成邀请码成功')
 	authStore.getUserInfo()
 }
@@ -683,7 +678,6 @@ const actualRatio = computed(() => {
 			</div>
 			<div class="mt-5 bg-[#fff] p-5 dark:bg-[#24272e]">
 				<NTabs
-					ref="tabRef"
 					v-model:value="tabValue"
 					:bar-width="338"
 					animated
@@ -961,7 +955,6 @@ const actualRatio = computed(() => {
 					<!-- 推荐记录 -->
 					<div class="mt-5 bg-[#fff] p-5 dark:bg-[#24272e]">
 						<NTabs
-							ref="tabRef"
 							v-model:value="tabValue"
 							:bar-width="338"
 							animated

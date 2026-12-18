@@ -74,10 +74,6 @@ const customChatCredentialReady = ref<boolean | null>(null)
 // const chatPreRef = ref(null)
 // const isShowChatPre = ref(false)
 
-const globaelConfig = computed(() => authStore.globalConfig)
-const isSetBeian = computed(
-	() => globaelConfig.value?.companyName && globaelConfig.value?.filingNumber
-)
 const { addGroupChat, updateGroupChat, updateGroupChatSome } = useChat()
 const tradeStatus = computed(() => route.query.trade_status as string)
 const token = computed(() => route.query.token as string)
@@ -85,7 +81,8 @@ useCopyCode()
 
 const isLogin = computed(() => authStore.isLogin)
 const { isMobile } = useBasicLayout()
-const { scrollRef, scrollToBottom, scrollToBottomIfAtBottom } = useScroll()
+const scroll = useScroll()
+const { scrollToBottom, scrollToBottomIfAtBottom } = scroll
 const { usingContext, toggleUsingContext, setUsingContext } = useUsingContext()
 const { usingNetwork, setUsingNetwork } = useUsingNetwork()
 const dataSources = computed(() => chatStore.chatList)
@@ -922,8 +919,7 @@ const formState = reactive({
 })
 /* 当前的对话组id */
 const chatGroupId = computed(() => chatStore.active)
-watch(chatGroupId, (val) => {
-	console.log('chatGroupId', val)
+watch(chatGroupId, () => {
 	const info = chatStore.getChatByGroupInfo() as any
 	if (info) {
 		formState.title = info.title
@@ -951,7 +947,6 @@ const upModeCall = async (val: string) => {
 	modeActive.value = val
 	if (!find) return
 	const { parentInfo, childInfo } = find
-	console.log('upModeCall', find)
 	const { maxModelTokens, maxResponseTokens, systemMessage, topN, rounds } =
 		activeConfig.value.modelInfo
 	if (!parentInfo || !childInfo)
@@ -1029,7 +1024,7 @@ onUnmounted(() => {
 		<main class="chat-conversation__main flex-1 overflow-hidden w-full">
 			<div
 				id="scrollRef"
-				ref="scrollRef"
+				:ref="scroll.scrollRef"
 				class="relative overflow-hidden overflow-y-auto scroll-smooth h-full">
 				<div
 					id="image-wrapper"
@@ -1114,9 +1109,9 @@ onUnmounted(() => {
 			@handleEnter="handleEnter"
 			@upModeCall="upModeCall"
 			@changeAppId="changeAppId"
-            @handle-mention-select="(item) => emit('handleMentionSelect', item)"
-            @handle-reference-confirm="(payload) => emit('handleReferenceConfirm', payload)"
-            @remove-reference="(index) => emit('removeReference', index)"
+            @handle-mention-select="emit('handleMentionSelect', $event)"
+            @handle-reference-confirm="emit('handleReferenceConfirm', $event)"
+            @remove-reference="emit('removeReference', $event)"
         />
 		<NModal
 			v-model:show="showCustomApiSetup"

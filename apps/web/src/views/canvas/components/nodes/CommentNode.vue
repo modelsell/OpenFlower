@@ -24,7 +24,6 @@ const latestAvatar = computed(() => {
   return String(props?.data?.avatar || '')
 })
 const count = computed(() => Number(thread.value?.commentsCount || comments.value.length || props.data?.count || 0))
-const resolved = computed(() => !!(thread.value?.resolved || props.data?.resolved))
 
 const teamMembers = ref<Array<{ userId: number; user?: { id: number; username?: string; avatar?: string } }>>([])
 const showMention = ref(false)

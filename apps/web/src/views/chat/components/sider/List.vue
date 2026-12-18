@@ -4,7 +4,7 @@ import { NScrollbar } from 'naive-ui'
 import { useRoute, useRouter } from 'vue-router'
 import ListItem from './ListItem.vue'
 import { SvgIcon } from '@/components/common'
-import { useAppStore, useChatStore, useAuthStore } from '@/store'
+import { useAppStore, useChatStore } from '@/store'
 import { useBasicLayout } from '@/hooks/useBasicLayout'
 
 const { isMobile } = useBasicLayout()
@@ -12,7 +12,6 @@ const router = useRouter()
 const route = useRoute()
 const appStore = useAppStore()
 const chatStore = useChatStore()
-const authStore = useAuthStore()
 
 const customKeyId = ref(100)
 
@@ -20,7 +19,6 @@ const dataSources = computed(() => chatStore.groupList)
 const groupKeyWord = computed(() => chatStore.groupKeyWord)
 watch(dataSources, () => (customKeyId.value = customKeyId.value + 1))
 watch(groupKeyWord, () => (customKeyId.value = customKeyId.value + 1))
-const isLogin = computed(() => authStore.isLogin)
 
 // utc格式转换
 function formatUtcTime(utcTime: Date | string) {
@@ -34,29 +32,22 @@ const today = new Date().setHours(0, 0, 0, 0)
 const renderList = computed(() =>
 	groupKeyWord.value
 		? dataSources.value.filter(
-				(item) => item.title.includes(groupKeyWord.value) && !item.appId
+				(item) => item.title.includes(groupKeyWord.value ?? '') && !item.appId
 		  )
 		: dataSources.value.filter((item) => !item.appId)
 )
 const stickyList = computed(() => {
 	return dataSources.value.filter((item) =>
 		groupKeyWord.value
-			? item.title.includes(groupKeyWord.value) && item.isSticky && !item.appId
+			? item.title.includes(groupKeyWord.value ?? '') && item.isSticky && !item.appId
 			: item.isSticky && !item.appId
 	)
 })
-const appList = computed(() =>
-	dataSources.value.filter((item) =>
-		groupKeyWord.value
-			? item.title.includes(groupKeyWord.value) && !item.isSticky && item.appId
-			: !item.isSticky && item.appId
-	)
-)
 const todayList = computed(() =>
 	dataSources.value.filter((item: any) => {
 		if (groupKeyWord.value)
 			return (
-				item.title.includes(groupKeyWord.value) &&
+				item.title.includes(groupKeyWord.value ?? '') &&
 				!item.isSticky &&
 				!item.appId &&
 				formatUtcTime(item.createdAt) >= today
@@ -71,7 +62,7 @@ const otherList = computed(() =>
 	dataSources.value.filter((item: any) => {
 		if (groupKeyWord.value)
 			return (
-				item.title.includes(groupKeyWord.value) &&
+				item.title.includes(groupKeyWord.value ?? '') &&
 				!item.isSticky &&
 				!item.appId &&
 				formatUtcTime(item.createdAt) < today

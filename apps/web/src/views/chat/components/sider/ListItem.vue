@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useChatStore } from '@/store'
 import { debounce } from '@/utils/functions/debounce'
 import ListItemInfo from './ListItemInfo.vue'
 
@@ -24,7 +23,6 @@ watch(
 	}
 )
 
-const chatStore = useChatStore()
 
 async function handleSelect(group: Chat.History) {
 	emit('select', group)
@@ -41,25 +39,6 @@ async function handleDelete(
 
 const handleDeleteDebounce = debounce(handleDelete, 600)
 
-/* 修改对话组title */
-async function updateGroupInfo(params: Chat.History) {
-	const { uuid, title } = params
-	params.isEdit = false
-	await chatStore.updateGroupInfo({ groupId: uuid, title })
-	await chatStore.queryMyGroup()
-}
-
-/* 修改对话组信息 */
-async function handleEnter(params: Chat.History, event: KeyboardEvent) {
-	event?.stopPropagation()
-	if (event.key === 'Enter') updateGroupInfo(params)
-}
-
-/* 保存修改的对话信息 */
-function handleSave(params: Chat.History, event: KeyboardEvent) {
-	event?.stopPropagation()
-	updateGroupInfo(params)
-}
 </script>
 
 <template>

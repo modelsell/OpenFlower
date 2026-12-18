@@ -32,7 +32,7 @@ interface DrawImageInfo {
 
 interface DrawRecordSource {
 	id: number
-	status: number
+	status: keyof typeof DRAW_STATUS_MAP
 	userId: number
 	createdAt: Date
 	updatedAt: Date
@@ -182,10 +182,7 @@ const activeId = ref()
 const activeCateId = ref()
 const allLexiconCate = ref<Tp.LexiconCate[]>([])
 async function onOk() {
-	await ApiChat.recMjDrawImg({
-		id: activeId.value,
-		category_id: activeCateId.value,
-	})
+	await ApiChat.recMjDrawImg({ id: activeId.value })
 	await ApiChat.recommedMjDrawImg({
 		id: activeId.value,
 		category_id: activeCateId.value,
@@ -261,6 +258,7 @@ async function onOk() {
 		<page-main style="width: 100%;">
 			<el-table v-loading="loading" border :data="tableData" style="width: 100%;" size="large">
 				<el-table-column prop="id" align="center" label="ID" width="70" />
+				<!-- @vue-generic {DrawRecord} -->
 				<el-table-column align="center" label="绘图结果" min-width="220">
 					<template #default="{ row }">
 						<div
@@ -307,15 +305,16 @@ async function onOk() {
 				</el-table-column>
 				<el-table-column prop="fileInfo.cosUrl" align="center" label="推荐状态" width="90">
 					<template #default="scope">
-						<el-tag :type="scope.row.rec === 1 ? 'success' : ''">
+						<el-tag :type="scope.row.rec === 1 ? 'success' : 'primary'">
 							{{ scope.row.rec === 1 ? '已推荐' : '未推荐' }}
 						</el-tag>
 					</template>
 				</el-table-column>
 
+				<!-- @vue-generic {DrawRecord} -->
 				<el-table-column prop="status" align="center" label="绘图状态" width="105">
 					<template #default="scope">
-						<el-tag :type="scope.row.status === 100 ? 'success' : ''">
+						<el-tag :type="scope.row.status === 3 ? 'success' : 'primary'">
 							{{ DRAW_STATUS_MAP[scope.row.status] }}
 						</el-tag>
 					</template>

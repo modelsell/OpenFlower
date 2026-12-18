@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import {} from "vue"
 import WishLayoutSilder from "@/components/common/WishLayoutSilder.vue"
 import { useAuthStore } from "@/store"
 import { useRoute } from "vue-router"
@@ -12,7 +11,6 @@ import { downloadFileSimple } from "@/utils/wishCommon"
 import { useToRefsAppStore } from "@/store/wishAppStore"
 import { sliderNumProvideKey, defaultSliderNum } from "../provideKeys"
 import WishsliderTemplate from "@/components/WishsliderTemplate.vue"
-import type { PosterExample } from '@/types'
 
 provide(sliderNumProvideKey, defaultSliderNum)
 
@@ -26,7 +24,7 @@ defineProps<{
 }>()
 
 type pageArrayTp = {
-  path?: ImgActions.actionsTypes
+  path: ImgActions.actionsTypes | "background-removal" | "style" | "upscale"
   text?: string
   hostMsg?: string
 }
@@ -100,36 +98,25 @@ const pageArray: pageArrayTp[] = [
   },
 ]
 
-const pageInfo = computed(
-  (): pageArrayTp & {
-    isShow: boolean
-    img: string | undefined
-    name: string | undefined
-  } => {
-    const find = globalMenus.value.find((item) =>
-      item.menuPath.includes(route.path)
-    )
-    let isShow = false
-    if (find) {
-      isShow = find.isToolbox
-    }
-    const findSlider = pageArray.find(
-      (item) =>
-        item.path?.includes(route.path) ||
-        route.path.includes(item.path || "") ||
-        item.path == route.path
-    )
+function historyType(path?: pageArrayTp["path"]): ImgActions.actionsTypes | undefined {
+  if (path === "background-removal") return "segmentation"
+  if (path === "upscale") return "scale"
+  if (path === "style") return "imgStyle"
+  if (path === "colorization") return "colorize"
+  return path
+}
 
-    const o = {
-      ...findSlider,
-      isShow,
-      img: find?.menuImg,
-      name: find?.menuTipText,
-      text: find?.menuTipText + findSlider?.text
-    }
-    return o
+const pageInfo = computed(() => {
+  const menu = globalMenus.value.find(item => item.menuPath.includes(route.path))
+  const page = pageArray.find(item => route.path.split('/').includes(item.path))
+  return {
+    ...page,
+    isShow: menu?.isToolbox ?? false,
+    img: menu?.menuImg,
+    name: menu?.menuTipText,
+    text: (menu?.menuTipText ?? "") + (page?.text ?? ""),
   }
-)
+})
 
 const listArr = ref<WishRsp.Matting[]>([])
 const page = ref(1)
@@ -144,7 +131,7 @@ const findList = async (isLoading: boolean = true) => {
         await ImgActionsApi.list({
           page: page.value,
           size: pageSize.value,
-          type: pageInfo.value.path,
+          type: historyType(pageInfo.value.path),
         })
       ).data
       const { count, rows } = resp
@@ -191,12 +178,11 @@ onUnmounted(() => {
 const $emits = defineEmits<{
   (e: "createTask"): () => void
 }>()
-defineExpose({
-  findList,
-})
+
 
 // 没有数据选中新手教程
 const demoTab = ref("demo")
+defineExpose({ findList, demoTab })
 const manuallySelected = ref(false)
 
 watch(listArr, (newVal) => {
@@ -212,7 +198,7 @@ const demoChangeTab = (e: string) => {
   demoTab.value = e
 }
 
-const posterExamples = ref<PosterExample[]>([
+const posterExamples = ref([
   {
     id: 1,
     imageUrl: 'https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/8949386271/p849338.png',
@@ -282,7 +268,7 @@ const posterExamples = ref<PosterExample[]>([
       <n-tabs
         type="line"
         animated
-        tabs-padding=10
+        :tabs-padding="10"
         tab-style="padding: 12px 15px;"
         pane-style="overflow:scroll; height:100%;"
         v-bind:value="demoTab"

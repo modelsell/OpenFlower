@@ -196,7 +196,6 @@ export const whisperUpload = ( FormData:FormData )=>{
 }
 
 export const subGPT= async (data:any, chat:Chat.Chat )=>{
-   let d:any;
    let action= data.action;
    //chat.myid=  `${Date.now()}`;
    if(  action=='gpt.dall-e-3' ){ //执行变化

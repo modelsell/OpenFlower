@@ -5,7 +5,7 @@ import { resolveLobeIconUrl } from '@/utils/lobeIcon'
 import { t } from '@/locales'
 import ModelsellSupplierSelect from './ModelsellSupplierSelect.vue'
 
-export interface CreationModelOption {
+export type CreationModelOption = {
   label: string
   value: string | number
   description?: string

@@ -13,6 +13,7 @@ import {NInput} from 'naive-ui'
 const props= withDefaults(
 	defineProps<{
 		modelValue?: string | null
+		autosize?: boolean
 	}>(),
 	{}
 )

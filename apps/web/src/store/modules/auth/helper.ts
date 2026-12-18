@@ -15,6 +15,10 @@ export function removeToken() {
 }
 
 export interface UserBalance {
+	usesLeft?: number;
+	paintCount?: number;
+	balance?: number;
+	useTokens?: number;
 	isMember: boolean;
 	model3Count: number;
 	model4Count: number;
@@ -44,20 +48,22 @@ export interface AuthState {
 	loginDialog: boolean;
 	globalConfigLoading: boolean;
 	loadInit: boolean;
-	userInfo: {
-		username: string;
-		email: string;
-		role: string;
-		id: number;
-		avatar?: string;
-		sign?: string;
-		inviteCode: string;
-		canUseWechatJsapiPay?: boolean;
-		consecutiveDays: number;
-		phone: number | null
-		status: number;
-		pwdIsNull: boolean;
-	};
-	userBalance: UserBalance;
+	userInfo: Partial<UserInfo>;
+	userBalance: Partial<UserBalance>;
 	globalConfig: GlobalConfig;
+}
+
+export interface UserInfo {
+	username: string;
+	email: string;
+	role: string;
+	id: number;
+	avatar?: string;
+	sign?: string;
+	inviteCode: string;
+	canUseWechatJsapiPay?: boolean;
+	consecutiveDays: number;
+	phone: number | null
+	status: number;
+	pwdIsNull: boolean;
 }

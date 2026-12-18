@@ -9,12 +9,13 @@ pnpm install --frozen-lockfile
 pnpm check
 pnpm security:check
 pnpm test
-pnpm --filter @openflower/api typecheck
+pnpm --filter @openflower/web test:canvas
+pnpm typecheck
 pnpm build
-pnpm audit --audit-level high
+pnpm audit --audit-level low
 ```
 
-Changes to runtime or database behavior also require `pnpm test:runtime` or `pnpm test:database`; both use disposable Docker services. Run `pnpm typecheck` to review all application diagnostics. Web/Admin full type checks currently have unresolved errors and CI reports them separately; do not describe them as passing or silence new errors to conceal a regression.
+Changes to runtime or database behavior also require `pnpm test:runtime` or `pnpm test:database`; both use disposable Docker services. CI requires type checks for Web, Admin and API to pass. Fix the underlying issue and keep strict checking enabled.
 
 ## Structure and release hygiene
 

@@ -2,7 +2,7 @@
 import { NInput, NButton, useMessage,NSwitch} from "naive-ui"
 
 import {gptServerStore} from '@/store'
-import { mlog, myTrim,blurClean} from "@/api";
+import { blurClean} from "@/api";
 import { t } from '@/locales'
 
 const emit= defineEmits(['close']);

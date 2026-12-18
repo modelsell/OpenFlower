@@ -40,7 +40,7 @@ async function updateUserInfo(options: {
 		btnDisabled.value = true
 		const res: ResData = await fetchUpdateInfoAPI(options)
 		btnDisabled.value = false
-		if (!res.success) return ms.error(res.message)
+		if (!res.success) return ms.error(res.message || '操作失败，请重试')
 		ms.success(t('userCenter.updateSuccess'))
 		authStore.getUserInfo()
 	} catch (error) {
@@ -156,7 +156,7 @@ const phoneConsent = ref(true)
 async function bindVerifiedPhone(phone: string, phoneCode: string) {
  if (!currentPassword.value) { ms.error(t('userCenter.enterOldPassword')); return }
  const res = await updateUserPhone({ phone, phoneCode, oldPassword: currentPassword.value }) as unknown as ResData
- if (!res.success) { ms.error(res.message); return }
+ if (!res.success) { ms.error(res.message || '操作失败，请重试'); return }
  currentPassword.value = ''
  ms.success(t('userCenter.modifySuccess'))
  authStore.updatePasswordSuccess()
@@ -174,7 +174,7 @@ async function verifyLocalEmail() {
    verifyingEmail.value = false
    ms.success('请在此浏览器打开验证邮件，完成后使用新密码重新登录')
  }
- else ms.error(res.message)
+ else ms.error(res.message || '操作失败，请重试')
 }
 </script>
 <template>

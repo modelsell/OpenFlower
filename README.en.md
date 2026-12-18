@@ -71,14 +71,14 @@ Stop the applications with `Ctrl-C`. Run `pnpm dev:services:stop` to stop MySQL 
 | `pnpm security:check` | Run the repository security rules separately; shares the implementation used by `check` |
 | `pnpm test` | Run repository and application tests |
 | `pnpm --filter @openflower/api typecheck` | Run the full API type check |
-| `pnpm typecheck` | Type-check all applications; frontend issues remain unresolved |
+| `pnpm typecheck` | Type-check Web, Admin and API |
 | `pnpm build` | Build API, Web, Admin, and Landing |
 | `pnpm test:runtime` | Verify the full API, authentication, and queues using temporary MySQL / Redis services |
 | `pnpm test:database` | Verify legacy table cleanup, refusal conditions, and restoration using temporary MySQL |
-| `pnpm audit --audit-level high` | Check known security advisories for locked dependencies |
+| `pnpm audit --audit-level low` | Check known security advisories for locked dependencies |
 | `pnpm deploy:build` | Load the local deployment configuration and build the release package in `build/openflower/` |
 
-Docker integration tests do not read application `.env` files or connect to existing business databases. Full Web / Admin type checks still have unresolved errors, which CI reports separately. API type checking, tests, and builds must pass. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Docker integration tests do not read application `.env` files or connect to existing business databases. CI requires type checks for all applications, tests, builds and the dependency audit to pass. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Seedream 5.5
 

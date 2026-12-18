@@ -1,14 +1,14 @@
 import { get, post } from '@/utils/request'
 
 /* query sales account */
-export function fetchSalesAccountAPI<T>(): Promise<T> {
+export function fetchSalesAccountAPI<T>() {
   return get<T>({
     url: '/sales/mineAccount',
   })
 }
 
 /* query sales records */
-export function fetchSalesRecordsAPI<T>(data: { page?: number; size?: number }): Promise<T> {
+export function fetchSalesRecordsAPI<T>(data: { page?: number; size?: number }) {
   return get<T>({
     url: '/sales/mineRecords',
     data,
@@ -16,7 +16,7 @@ export function fetchSalesRecordsAPI<T>(data: { page?: number; size?: number }):
 }
 
 /* query sales order */
-export function fetchSalesOrderAPI<T>(data: { page?: number; size?: number }): Promise<T> {
+export function fetchSalesOrderAPI<T>(data: { page?: number; size?: number }) {
   return get<T>({
     url: '/sales/drawMoneyOrder',
     data,
@@ -29,7 +29,7 @@ export function fetchAppforMoneyAPI<T>(data: {
   withdrawalChannels: number | null
   contactInformation: string
   remark?: string
-}): Promise<T> {
+}) {
   return post<T>({
     url: '/sales/appForMoney',
     data,

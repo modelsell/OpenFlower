@@ -3,8 +3,6 @@ import { computed, nextTick, ref } from 'vue'
 import {
 	NButton,
 	NPopover,
-	NPopselect,
-	NSlider,
 	NTooltip,
 	NSpin,
 	useMessage,
@@ -16,10 +14,8 @@ import {
 	useAppStore,
 	useChatStore,
 	useGlobalStoreWithOut,
-	useAuthStore,
 } from '@/store'
 import { useBasicLayout } from '@/hooks/useBasicLayout'
-const authStore = useAuthStore()
 
 import type { Theme } from '@/store/modules/app/helper'
 defineProps<Props>()
@@ -44,15 +40,6 @@ interface Emit {
     (ev: 'close'): void
 }
 const ms = useMessage()
-const marks = ref({
-	0: '死板',
-	0.1: '专业',
-	0.2: '准确',
-	0.8: '平衡',
-	1: '创造性',
-	1.3: '离谱',
-	1.6: '荒谬',
-})
 const themeOptions: { label: string; key: Theme; icon: string }[] = [
 	{
 		label: 'Auto',
@@ -82,20 +69,10 @@ const appStore = useAppStore()
 const chatStore = useChatStore()
 const useGlobalStore = useGlobalStoreWithOut()
 
-const collapsed = computed(() => appStore.siderCollapsed)
-const currentChatHistory = computed(() => chatStore.getChatByGroupInfo())
+const currentChatHistory = computed(() => chatStore.groupList.find(item => item.uuid === chatStore.active))
 
 const { isMobile } = useBasicLayout()
 const theme = computed(() => appStore.theme)
-
-const historyOptions = computed(() => {
-	return chatStore.groupList.map((item) => {
-		return {
-			label: item.title,
-			value: item.uuid,
-		}
-	})
-})
 
 const showHistory = ref(false)
 const switchingHistory = ref<number | null>(null)
@@ -109,14 +86,6 @@ const handleHistoryClick = async (uuid: number) => {
 	} finally {
 		switchingHistory.value = null
 	}
-}
-
-const handleHistorySelect = (val: number) => {
-	chatStore.setActiveGroup(val)
-}
-
-function handleUpdateCollapsed() {
-	appStore.setSiderCollapsed(!collapsed.value)
 }
 
 function onScrollToTop() {
@@ -142,7 +111,6 @@ function handleOpenModelDialog() {
 	}
 	useGlobalStore.updateModelDialog(true)
 }
-const isLogin = computed(() => authStore.isLogin)
 
 /* 删除对话组 */
 async function handleDelete(params: Chat.History) {

@@ -1,14 +1,11 @@
 <script lang="ts" setup>
-import { NSkeleton, NSpace, NTabPane, NTabs, useMessage } from 'naive-ui'
+import { NSkeleton, NSpace, NTabPane, NTabs } from 'naive-ui'
 import { computed, onMounted, ref } from 'vue'
 import payCard from './payCard.vue'
-import { TitleBar } from '@/components/base'
 import { useBasicLayout } from '@/hooks/useBasicLayout'
 import { fetchGetPackageAPI } from '@/api/crami'
-import { useWechatPackagePayment } from '@/views/pay/wechatPayment'
-import { SvgIcon } from '@/components/common'
 import type { ResData } from '@/api/types'
-import { useAppStore, useAuthStore, useGlobalStoreWithOut } from '@/store'
+import { useAppStore, useAuthStore } from '@/store'
 
 
 
@@ -16,8 +13,6 @@ const appStore = useAppStore()
 const theme = computed(() => appStore.theme)
 const authStore = useAuthStore()
 const { isMobile, isSmallLg } = useBasicLayout()
-const message = useMessage()
-const useGlobalStore = useGlobalStoreWithOut()
 const globalConfig = computed(() => authStore.globalConfig)
 
 
@@ -35,35 +30,6 @@ interface Pkg {
 	createdAt: Date
 	price: number
 }
-
-const payPlatform = computed(() => {
-	const { payHupiStatus, payEpayStatus, payMpayStatus, payWechatStatus } =
-		authStore.globalConfig
-
-	if (Number(payWechatStatus) === 1) return 'wechat'
-
-	if (Number(payMpayStatus) === 1) return 'mpay'
-
-	if (Number(payHupiStatus) === 1) return 'hupi'
-
-	if (Number(payEpayStatus) === 1) return 'epay'
-	return null
-})
-
-const payChannel = computed(() => {
-	const { payEpayChannel, payMpayChannel } = authStore.globalConfig
-	if (payPlatform.value === 'wechat') return ['wxpay']
-
-	if (payPlatform.value === 'epay')
-		return payEpayChannel ? JSON.parse(payEpayChannel) : []
-
-	if (payPlatform.value === 'mpay')
-		return payMpayChannel ? JSON.parse(payMpayChannel) : []
-
-	if (payPlatform.value === 'hupi') return ['wxpay']
-
-	return []
-})
 
 const packageList = ref<Pkg[]>([])
 const pkgType = ref(1)
@@ -84,32 +50,10 @@ async function queryPkg() {
 	}
 }
 
-const tips = computed(() => {
-	return isMobile.value
-		? '尽情探索，欢迎光临我们的在线商店！'
-		: '尽情探索，欢迎光临我们的在线商店、感谢您选择我们、让我们一同开启愉悦的购物之旅！'
-})
-
 function updateTabs(val: number) {
 	pkgType.value = val
 	queryPkg()
 }
-
-async function handlePayPkg(pkg: Pkg) {
-	if (!payChannel.value.length) message.warning('管理员还未开启支付！')
-	handleBuyGoods(pkg)
-}
-
-const tryWechatPayment = useWechatPackagePayment()
-async function handleBuyGoods(pkg: Pkg) {
-	if (await tryWechatPayment(pkg.id, payPlatform.value)) return
-
-	/* 其他场景打开支付窗口 */
-	useGlobalStore.updateOrderInfo({ pkgInfo: pkg })
-	useGlobalStore.updateGoodsDialog(false)
-	useGlobalStore.updatePayDialog(true)
-}
-
 
 onMounted(() => {
 	queryPkg()

@@ -53,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from 'vue'
+import { ref, computed, watch } from 'vue'
 import type { FocusSegment } from '../../composables/useFocusEdit'
 
 const props = defineProps<{

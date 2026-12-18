@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import ConfigNumberInput from '@/components/ConfigNumberInput.vue'
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -419,7 +420,6 @@ async function queryAllconfig() {
 function handlerUpdateConfig() {
 	formRef.value?.validate(async (valid) => {
 		if (valid) {
-			console.log(formInline)
 			try {
 				await apiConfig.setConfig({ settings: fotmatSetting(formInline) })
 				ElMessage.success('变更配置信息成功')
@@ -672,7 +672,7 @@ const runwayHandleStatus = (isCheck: boolean, val: string) => {
 								prop="lumaPrice"
 								label-width="150">
 								<div class="flex flex-col">
-									<el-input-number
+									<ConfigNumberInput
 										v-model="formInline.lumaPrice"
 										placeholder="请输入"
 										clearable
@@ -731,7 +731,7 @@ const runwayHandleStatus = (isCheck: boolean, val: string) => {
 								label="消费艺术积分"
 								label-width="150">
 								<div class="flex flex-col">
-									<el-input-number
+									<ConfigNumberInput
 										v-model="formInline.lumaBigModelPrice"
 										placeholder="请输入"
 										clearable
@@ -880,7 +880,7 @@ const runwayHandleStatus = (isCheck: boolean, val: string) => {
 								label="消费艺术积分(5秒)"
 								label-width="150">
 								<div class="flex flex-col">
-									<el-input-number
+									<ConfigNumberInput
 										v-model="formInline.lumaRunwayModelPrice5"
 										placeholder="请输入"
 										clearable
@@ -894,7 +894,7 @@ const runwayHandleStatus = (isCheck: boolean, val: string) => {
 								label="消费艺术积分(10秒)"
 								label-width="150">
 								<div class="flex flex-col">
-									<el-input-number
+									<ConfigNumberInput
 										v-model="formInline.lumaRunwayModelPrice10"
 										placeholder="请输入"
 										clearable
@@ -938,7 +938,7 @@ const runwayHandleStatus = (isCheck: boolean, val: string) => {
 						</el-form-item>
 						<el-form-item label="消费艺术积分" label-width="150">
 							<div class="flex flex-col">
-								<el-input-number
+								<ConfigNumberInput
 									v-model="formInline.lumaPikaModelPrice"
 									placeholder="请输入"
 									clearable
@@ -1171,7 +1171,7 @@ const runwayHandleStatus = (isCheck: boolean, val: string) => {
 							</el-form-item>
 							<el-form-item label="消费艺术积分" label-width="150">
 								<div class="flex flex-col">
-									<el-input-number v-model="formInline.sora2Price" placeholder="请输入" clearable controls-position="right" />
+									<ConfigNumberInput v-model="formInline.sora2Price" placeholder="请输入" clearable controls-position="right" />
 								</div>
 							</el-form-item>
         </el-collapse-item>
@@ -1182,8 +1182,8 @@ const runwayHandleStatus = (isCheck: boolean, val: string) => {
             <div class="flex flex-col"><el-input class="!w-[300px]" v-model="formInline.grokUrl" clearable /><span class="text-gray-400 text-[12px]">平台默认地址</span></div>
           </el-form-item>
           <el-form-item label="Token" label-width="150"><el-input class="!w-[300px]" v-model="formInline.grokToken" clearable /></el-form-item>
-          <el-form-item label="6秒消费艺术积分" label-width="150"><el-input-number v-model="formInline.grokPrice6" controls-position="right" /></el-form-item>
-          <el-form-item label="10秒消费艺术积分" label-width="150"><el-input-number v-model="formInline.grokPrice10" controls-position="right" /></el-form-item>
+          <el-form-item label="6秒消费艺术积分" label-width="150"><ConfigNumberInput v-model="formInline.grokPrice6" controls-position="right" /></el-form-item>
+          <el-form-item label="10秒消费艺术积分" label-width="150"><ConfigNumberInput v-model="formInline.grokPrice10" controls-position="right" /></el-form-item>
         </el-collapse-item>
         <el-collapse-item name="9">
           <template #title>
@@ -1205,36 +1205,36 @@ const runwayHandleStatus = (isCheck: boolean, val: string) => {
             </div>
           </el-form-item>
           <div class="grid grid-cols-2 gap-2">
-            <el-form-item label="Wan2.2（5s/480P）" label-width="150"><el-input-number v-model="formInline.wan22Price_5_480P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.2（5s/720P）" label-width="150"><el-input-number v-model="formInline.wan22Price_5_720P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.2（5s/1080P）" label-width="150"><el-input-number v-model="formInline.wan22Price_5_1080P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.2（10s/480P）" label-width="150"><el-input-number v-model="formInline.wan22Price_10_480P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.2（10s/720P）" label-width="150"><el-input-number v-model="formInline.wan22Price_10_720P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.2（10s/1080P）" label-width="150"><el-input-number v-model="formInline.wan22Price_10_1080P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.5（5s/480P）" label-width="150"><el-input-number v-model="formInline.wan25Price_5_480P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.5（5s/720P）" label-width="150"><el-input-number v-model="formInline.wan25Price_5_720P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.5（5s/1080P）" label-width="150"><el-input-number v-model="formInline.wan25Price_5_1080P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.5（10s/480P）" label-width="150"><el-input-number v-model="formInline.wan25Price_10_480P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.5（10s/720P）" label-width="150"><el-input-number v-model="formInline.wan25Price_10_720P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.5（10s/1080P）" label-width="150"><el-input-number v-model="formInline.wan25Price_10_1080P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.6（5s/720P）" label-width="150"><el-input-number v-model="formInline.wan26Price_5_720P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.6（5s/1080P）" label-width="150"><el-input-number v-model="formInline.wan26Price_5_1080P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.6（10s/720P）" label-width="150"><el-input-number v-model="formInline.wan26Price_10_720P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.6（10s/1080P）" label-width="150"><el-input-number v-model="formInline.wan26Price_10_1080P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.6（15s/720P）" label-width="150"><el-input-number v-model="formInline.wan26Price_15_720P" controls-position="right"/></el-form-item>
-            <el-form-item label="Wan2.6（15s/1080P）" label-width="150"><el-input-number v-model="formInline.wan26Price_15_1080P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.2（5s/480P）" label-width="150"><ConfigNumberInput v-model="formInline.wan22Price_5_480P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.2（5s/720P）" label-width="150"><ConfigNumberInput v-model="formInline.wan22Price_5_720P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.2（5s/1080P）" label-width="150"><ConfigNumberInput v-model="formInline.wan22Price_5_1080P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.2（10s/480P）" label-width="150"><ConfigNumberInput v-model="formInline.wan22Price_10_480P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.2（10s/720P）" label-width="150"><ConfigNumberInput v-model="formInline.wan22Price_10_720P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.2（10s/1080P）" label-width="150"><ConfigNumberInput v-model="formInline.wan22Price_10_1080P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.5（5s/480P）" label-width="150"><ConfigNumberInput v-model="formInline.wan25Price_5_480P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.5（5s/720P）" label-width="150"><ConfigNumberInput v-model="formInline.wan25Price_5_720P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.5（5s/1080P）" label-width="150"><ConfigNumberInput v-model="formInline.wan25Price_5_1080P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.5（10s/480P）" label-width="150"><ConfigNumberInput v-model="formInline.wan25Price_10_480P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.5（10s/720P）" label-width="150"><ConfigNumberInput v-model="formInline.wan25Price_10_720P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.5（10s/1080P）" label-width="150"><ConfigNumberInput v-model="formInline.wan25Price_10_1080P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.6（5s/720P）" label-width="150"><ConfigNumberInput v-model="formInline.wan26Price_5_720P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.6（5s/1080P）" label-width="150"><ConfigNumberInput v-model="formInline.wan26Price_5_1080P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.6（10s/720P）" label-width="150"><ConfigNumberInput v-model="formInline.wan26Price_10_720P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.6（10s/1080P）" label-width="150"><ConfigNumberInput v-model="formInline.wan26Price_10_1080P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.6（15s/720P）" label-width="150"><ConfigNumberInput v-model="formInline.wan26Price_15_720P" controls-position="right"/></el-form-item>
+            <el-form-item label="Wan2.6（15s/1080P）" label-width="150"><ConfigNumberInput v-model="formInline.wan26Price_15_1080P" controls-position="right"/></el-form-item>
           </div>
           <el-divider content-position="left">Wan2.7 按次计费参数</el-divider>
           <div class="grid grid-cols-2 gap-2">
-            <el-form-item label="2.7 基础算力（1080P/2s）" label-width="180"><el-input-number v-model="formInline.wan27Base1080P" controls-position="right" :min="0" placeholder="默认20"/></el-form-item>
-            <el-form-item label="2.7 每秒步长（1080P）" label-width="180"><el-input-number v-model="formInline.wan27Step1080P" controls-position="right" :min="0" placeholder="默认10"/></el-form-item>
-            <el-form-item label="2.7 基础算力（720P/2s）" label-width="180"><el-input-number v-model="formInline.wan27Base720P" controls-position="right" :min="0" placeholder="默认12"/></el-form-item>
-            <el-form-item label="2.7 每秒步长（720P）" label-width="180"><el-input-number v-model="formInline.wan27Step720P" controls-position="right" :min="0" placeholder="默认6"/></el-form-item>
+            <el-form-item label="2.7 基础算力（1080P/2s）" label-width="180"><ConfigNumberInput v-model="formInline.wan27Base1080P" controls-position="right" :min="0" placeholder="默认20"/></el-form-item>
+            <el-form-item label="2.7 每秒步长（1080P）" label-width="180"><ConfigNumberInput v-model="formInline.wan27Step1080P" controls-position="right" :min="0" placeholder="默认10"/></el-form-item>
+            <el-form-item label="2.7 基础算力（720P/2s）" label-width="180"><ConfigNumberInput v-model="formInline.wan27Base720P" controls-position="right" :min="0" placeholder="默认12"/></el-form-item>
+            <el-form-item label="2.7 每秒步长（720P）" label-width="180"><ConfigNumberInput v-model="formInline.wan27Step720P" controls-position="right" :min="0" placeholder="默认6"/></el-form-item>
           </div>
           <el-divider content-position="left">HappyHorse 1.0 按秒计费参数</el-divider>
           <div class="grid grid-cols-2 gap-2">
-            <el-form-item label="HH 每秒算力（720P）" label-width="180"><el-input-number v-model="formInline.happyhorseRate720P" controls-position="right" :min="1" placeholder="默认9"/></el-form-item>
-            <el-form-item label="HH 每秒算力（1080P）" label-width="180"><el-input-number v-model="formInline.happyhorseRate1080P" controls-position="right" :min="1" placeholder="默认16"/></el-form-item>
+            <el-form-item label="HH 每秒算力（720P）" label-width="180"><ConfigNumberInput v-model="formInline.happyhorseRate720P" controls-position="right" :min="1" placeholder="默认9"/></el-form-item>
+            <el-form-item label="HH 每秒算力（1080P）" label-width="180"><ConfigNumberInput v-model="formInline.happyhorseRate1080P" controls-position="right" :min="1" placeholder="默认16"/></el-form-item>
           </div>
         </el-collapse-item>
         <el-collapse-item name="8">
@@ -1256,27 +1256,27 @@ const runwayHandleStatus = (isCheck: boolean, val: string) => {
               <el-input class="!w-[300px]" v-model="formInline.seedanceToken" placeholder="请输入" clearable />
             </div>
           </el-form-item>
-          <el-form-item label="Lite价格（5s/480p）" label-width="150"><el-input-number v-model="formInline.seedanceLitePrice_5_480p" controls-position="right"/></el-form-item>
-          <el-form-item label="Lite价格（5s/720p）" label-width="150"><el-input-number v-model="formInline.seedanceLitePrice_5_720p" controls-position="right"/></el-form-item>
-          <el-form-item label="Lite价格（5s/1080p）" label-width="150"><el-input-number v-model="formInline.seedanceLitePrice_5_1080p" controls-position="right"/></el-form-item>
-          <el-form-item label="Lite价格（10s/480p）" label-width="150"><el-input-number v-model="formInline.seedanceLitePrice_10_480p" controls-position="right"/></el-form-item>
-          <el-form-item label="Lite价格（10s/720p）" label-width="150"><el-input-number v-model="formInline.seedanceLitePrice_10_720p" controls-position="right"/></el-form-item>
-          <el-form-item label="Lite价格（10s/1080p）" label-width="150"><el-input-number v-model="formInline.seedanceLitePrice_10_1080p" controls-position="right"/></el-form-item>
-          <el-form-item label="Pro价格（5s/480p）" label-width="150"><el-input-number v-model="formInline.seedanceProPrice_5_480p" controls-position="right"/></el-form-item>
-          <el-form-item label="Pro价格（5s/720p）" label-width="150"><el-input-number v-model="formInline.seedanceProPrice_5_720p" controls-position="right"/></el-form-item>
-          <el-form-item label="Pro价格（5s/1080p）" label-width="150"><el-input-number v-model="formInline.seedanceProPrice_5_1080p" controls-position="right"/></el-form-item>
-          <el-form-item label="Pro价格（10s/480p）" label-width="150"><el-input-number v-model="formInline.seedanceProPrice_10_480p" controls-position="right"/></el-form-item>
-          <el-form-item label="Pro价格（10s/720p）" label-width="150"><el-input-number v-model="formInline.seedanceProPrice_10_720p" controls-position="right"/></el-form-item>
-          <el-form-item label="Pro价格（10s/1080p）" label-width="150"><el-input-number v-model="formInline.seedanceProPrice_10_1080p" controls-position="right"/></el-form-item>
-          <el-form-item label="2.0价格（5s/480p）" label-width="150"><el-input-number v-model="formInline.seedance20Price_5_480p" controls-position="right"/></el-form-item>
-          <el-form-item label="2.0价格（5s/720p）" label-width="150"><el-input-number v-model="formInline.seedance20Price_5_720p" controls-position="right"/></el-form-item>
-          <el-form-item label="2.0价格（5s/1080p）" label-width="150"><el-input-number v-model="formInline.seedance20Price_5_1080p" controls-position="right"/></el-form-item>
-          <el-form-item label="2.0价格（10s/480p）" label-width="150"><el-input-number v-model="formInline.seedance20Price_10_480p" controls-position="right"/></el-form-item>
-          <el-form-item label="2.0价格（10s/720p）" label-width="150"><el-input-number v-model="formInline.seedance20Price_10_720p" controls-position="right"/></el-form-item>
-          <el-form-item label="2.0价格（10s/1080p）" label-width="150"><el-input-number v-model="formInline.seedance20Price_10_1080p" controls-position="right"/></el-form-item>
+          <el-form-item label="Lite价格（5s/480p）" label-width="150"><ConfigNumberInput v-model="formInline.seedanceLitePrice_5_480p" controls-position="right"/></el-form-item>
+          <el-form-item label="Lite价格（5s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.seedanceLitePrice_5_720p" controls-position="right"/></el-form-item>
+          <el-form-item label="Lite价格（5s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.seedanceLitePrice_5_1080p" controls-position="right"/></el-form-item>
+          <el-form-item label="Lite价格（10s/480p）" label-width="150"><ConfigNumberInput v-model="formInline.seedanceLitePrice_10_480p" controls-position="right"/></el-form-item>
+          <el-form-item label="Lite价格（10s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.seedanceLitePrice_10_720p" controls-position="right"/></el-form-item>
+          <el-form-item label="Lite价格（10s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.seedanceLitePrice_10_1080p" controls-position="right"/></el-form-item>
+          <el-form-item label="Pro价格（5s/480p）" label-width="150"><ConfigNumberInput v-model="formInline.seedanceProPrice_5_480p" controls-position="right"/></el-form-item>
+          <el-form-item label="Pro价格（5s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.seedanceProPrice_5_720p" controls-position="right"/></el-form-item>
+          <el-form-item label="Pro价格（5s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.seedanceProPrice_5_1080p" controls-position="right"/></el-form-item>
+          <el-form-item label="Pro价格（10s/480p）" label-width="150"><ConfigNumberInput v-model="formInline.seedanceProPrice_10_480p" controls-position="right"/></el-form-item>
+          <el-form-item label="Pro价格（10s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.seedanceProPrice_10_720p" controls-position="right"/></el-form-item>
+          <el-form-item label="Pro价格（10s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.seedanceProPrice_10_1080p" controls-position="right"/></el-form-item>
+          <el-form-item label="2.0价格（5s/480p）" label-width="150"><ConfigNumberInput v-model="formInline.seedance20Price_5_480p" controls-position="right"/></el-form-item>
+          <el-form-item label="2.0价格（5s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.seedance20Price_5_720p" controls-position="right"/></el-form-item>
+          <el-form-item label="2.0价格（5s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.seedance20Price_5_1080p" controls-position="right"/></el-form-item>
+          <el-form-item label="2.0价格（10s/480p）" label-width="150"><ConfigNumberInput v-model="formInline.seedance20Price_10_480p" controls-position="right"/></el-form-item>
+          <el-form-item label="2.0价格（10s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.seedance20Price_10_720p" controls-position="right"/></el-form-item>
+          <el-form-item label="2.0价格（10s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.seedance20Price_10_1080p" controls-position="right"/></el-form-item>
           <el-divider content-position="left">Token 计费参数</el-divider>
-          <el-form-item label="Token基准（Token/算力）" label-width="180"><el-input-number v-model="formInline.seedance20TokenBase" controls-position="right" :min="1" placeholder="默认2000"/></el-form-item>
-          <el-form-item label="浮动比率（%）" label-width="180"><el-input-number v-model="formInline.seedance20FloatingRatio" controls-position="right" :min="0" :max="100" placeholder="默认0，涨价10%填10"/></el-form-item>
+          <el-form-item label="Token基准（Token/算力）" label-width="180"><ConfigNumberInput v-model="formInline.seedance20TokenBase" controls-position="right" :min="1" placeholder="默认2000"/></el-form-item>
+          <el-form-item label="浮动比率（%）" label-width="180"><ConfigNumberInput v-model="formInline.seedance20FloatingRatio" controls-position="right" :min="0" :max="100" placeholder="默认0，涨价10%填10"/></el-form-item>
         </el-collapse-item>
         <el-collapse-item name="7">
           <template #title>
@@ -1301,17 +1301,17 @@ const runwayHandleStatus = (isCheck: boolean, val: string) => {
           </el-form-item>
           <el-form-item label="消费艺术积分（veo3.1）" label-width="150">
             <div class="flex flex-col">
-              <el-input-number v-model="formInline.veo31Price" placeholder="请输入" clearable controls-position="right" />
+              <ConfigNumberInput v-model="formInline.veo31Price" placeholder="请输入" clearable controls-position="right" />
             </div>
           </el-form-item>
           <el-form-item label="消费艺术积分（veo3.1-pro）" label-width="150">
             <div class="flex flex-col">
-              <el-input-number v-model="formInline.veo31ProPrice" placeholder="请输入" clearable controls-position="right" />
+              <ConfigNumberInput v-model="formInline.veo31ProPrice" placeholder="请输入" clearable controls-position="right" />
             </div>
           </el-form-item>
           <el-form-item label="消费艺术积分（veo3.1-components）" label-width="150">
             <div class="flex flex-col">
-              <el-input-number v-model="formInline.veo31ComponentsPrice" placeholder="请输入" clearable controls-position="right" />
+              <ConfigNumberInput v-model="formInline.veo31ComponentsPrice" placeholder="请输入" clearable controls-position="right" />
             </div>
           </el-form-item>
         </el-collapse-item>
@@ -1335,36 +1335,36 @@ const runwayHandleStatus = (isCheck: boolean, val: string) => {
             </div>
           </el-form-item>
           <div class="grid grid-cols-2 gap-2">
-            <el-form-item label="Q2（5s/540p）" label-width="150"><el-input-number v-model="formInline.viduQ2Price_5_540p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2（5s/720p）" label-width="150"><el-input-number v-model="formInline.viduQ2Price_5_720p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2（5s/1080p）" label-width="150"><el-input-number v-model="formInline.viduQ2Price_5_1080p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2（10s/540p）" label-width="150"><el-input-number v-model="formInline.viduQ2Price_10_540p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2（10s/720p）" label-width="150"><el-input-number v-model="formInline.viduQ2Price_10_720p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2（10s/1080p）" label-width="150"><el-input-number v-model="formInline.viduQ2Price_10_1080p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2 Pro（5s/540p）" label-width="150"><el-input-number v-model="formInline.viduQ2ProPrice_5_540p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2 Pro（5s/720p）" label-width="150"><el-input-number v-model="formInline.viduQ2ProPrice_5_720p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2 Pro（5s/1080p）" label-width="150"><el-input-number v-model="formInline.viduQ2ProPrice_5_1080p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2 Pro（10s/540p）" label-width="150"><el-input-number v-model="formInline.viduQ2ProPrice_10_540p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2 Pro（10s/720p）" label-width="150"><el-input-number v-model="formInline.viduQ2ProPrice_10_720p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2 Pro（10s/1080p）" label-width="150"><el-input-number v-model="formInline.viduQ2ProPrice_10_1080p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2 Turbo（5s/540p）" label-width="150"><el-input-number v-model="formInline.viduQ2TurboPrice_5_540p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2 Turbo（5s/720p）" label-width="150"><el-input-number v-model="formInline.viduQ2TurboPrice_5_720p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2 Turbo（5s/1080p）" label-width="150"><el-input-number v-model="formInline.viduQ2TurboPrice_5_1080p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2 Turbo（10s/540p）" label-width="150"><el-input-number v-model="formInline.viduQ2TurboPrice_10_540p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2 Turbo（10s/720p）" label-width="150"><el-input-number v-model="formInline.viduQ2TurboPrice_10_720p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q2 Turbo（10s/1080p）" label-width="150"><el-input-number v-model="formInline.viduQ2TurboPrice_10_1080p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q3 Pro（5s/540p）" label-width="150"><el-input-number v-model="formInline.viduQ3ProPrice_5_540p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q3 Pro（5s/720p）" label-width="150"><el-input-number v-model="formInline.viduQ3ProPrice_5_720p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q3 Pro（5s/1080p）" label-width="150"><el-input-number v-model="formInline.viduQ3ProPrice_5_1080p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q3 Pro（10s/540p）" label-width="150"><el-input-number v-model="formInline.viduQ3ProPrice_10_540p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q3 Pro（10s/720p）" label-width="150"><el-input-number v-model="formInline.viduQ3ProPrice_10_720p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q3 Pro（10s/1080p）" label-width="150"><el-input-number v-model="formInline.viduQ3ProPrice_10_1080p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q3 Turbo（5s/540p）" label-width="150"><el-input-number v-model="formInline.viduQ3TurboPrice_5_540p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q3 Turbo（5s/720p）" label-width="150"><el-input-number v-model="formInline.viduQ3TurboPrice_5_720p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q3 Turbo（5s/1080p）" label-width="150"><el-input-number v-model="formInline.viduQ3TurboPrice_5_1080p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q3 Turbo（10s/540p）" label-width="150"><el-input-number v-model="formInline.viduQ3TurboPrice_10_540p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q3 Turbo（10s/720p）" label-width="150"><el-input-number v-model="formInline.viduQ3TurboPrice_10_720p" controls-position="right"/></el-form-item>
-            <el-form-item label="Q3 Turbo（10s/1080p）" label-width="150"><el-input-number v-model="formInline.viduQ3TurboPrice_10_1080p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2（5s/540p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2Price_5_540p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2（5s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2Price_5_720p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2（5s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2Price_5_1080p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2（10s/540p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2Price_10_540p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2（10s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2Price_10_720p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2（10s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2Price_10_1080p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2 Pro（5s/540p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2ProPrice_5_540p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2 Pro（5s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2ProPrice_5_720p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2 Pro（5s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2ProPrice_5_1080p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2 Pro（10s/540p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2ProPrice_10_540p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2 Pro（10s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2ProPrice_10_720p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2 Pro（10s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2ProPrice_10_1080p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2 Turbo（5s/540p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2TurboPrice_5_540p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2 Turbo（5s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2TurboPrice_5_720p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2 Turbo（5s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2TurboPrice_5_1080p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2 Turbo（10s/540p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2TurboPrice_10_540p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2 Turbo（10s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2TurboPrice_10_720p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q2 Turbo（10s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ2TurboPrice_10_1080p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q3 Pro（5s/540p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ3ProPrice_5_540p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q3 Pro（5s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ3ProPrice_5_720p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q3 Pro（5s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ3ProPrice_5_1080p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q3 Pro（10s/540p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ3ProPrice_10_540p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q3 Pro（10s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ3ProPrice_10_720p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q3 Pro（10s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ3ProPrice_10_1080p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q3 Turbo（5s/540p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ3TurboPrice_5_540p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q3 Turbo（5s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ3TurboPrice_5_720p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q3 Turbo（5s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ3TurboPrice_5_1080p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q3 Turbo（10s/540p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ3TurboPrice_10_540p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q3 Turbo（10s/720p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ3TurboPrice_10_720p" controls-position="right"/></el-form-item>
+            <el-form-item label="Q3 Turbo（10s/1080p）" label-width="150"><ConfigNumberInput v-model="formInline.viduQ3TurboPrice_10_1080p" controls-position="right"/></el-form-item>
           </div>
         </el-collapse-item>
         <el-collapse-item name="11">
@@ -1387,15 +1387,15 @@ const runwayHandleStatus = (isCheck: boolean, val: string) => {
             </div>
           </el-form-item>
           <div class="grid grid-cols-2 gap-2">
-            <el-form-item label="Hailuo-2.3 (6s/768P)" label-width="150"><el-input-number v-model="formInline.minimaxHailuo23Price768P6" controls-position="right"/></el-form-item>
-            <el-form-item label="Hailuo-2.3 (6s/1080P)" label-width="150"><el-input-number v-model="formInline.minimaxHailuo23Price1080P6" controls-position="right"/></el-form-item>
-            <el-form-item label="Hailuo-2.3 (10s/768P)" label-width="150"><el-input-number v-model="formInline.minimaxHailuo23Price768P10" controls-position="right"/></el-form-item>
-            <el-form-item label="Hailuo-2.3 (10s/1080P)" label-width="150"><el-input-number v-model="formInline.minimaxHailuo23Price1080P10" controls-position="right"/></el-form-item>
-            <el-form-item label="Hailuo-2.3-Fast (6s/768P)" label-width="150"><el-input-number v-model="formInline.minimaxHailuo23FastPrice768P6" controls-position="right"/></el-form-item>
-            <el-form-item label="Hailuo-2.3-Fast (6s/1080P)" label-width="150"><el-input-number v-model="formInline.minimaxHailuo23FastPrice1080P6" controls-position="right"/></el-form-item>
-            <el-form-item label="Hailuo-2.3-Fast (10s/768P)" label-width="150"><el-input-number v-model="formInline.minimaxHailuo23FastPrice768P10" controls-position="right"/></el-form-item>
-            <el-form-item label="Hailuo-2.3-Fast (10s/1080P)" label-width="150"><el-input-number v-model="formInline.minimaxHailuo23FastPrice1080P10" controls-position="right"/></el-form-item>
-            <el-form-item label="S2V-01 (固定价格)" label-width="150"><el-input-number v-model="formInline.minimaxS2V01Price" controls-position="right"/></el-form-item>
+            <el-form-item label="Hailuo-2.3 (6s/768P)" label-width="150"><ConfigNumberInput v-model="formInline.minimaxHailuo23Price768P6" controls-position="right"/></el-form-item>
+            <el-form-item label="Hailuo-2.3 (6s/1080P)" label-width="150"><ConfigNumberInput v-model="formInline.minimaxHailuo23Price1080P6" controls-position="right"/></el-form-item>
+            <el-form-item label="Hailuo-2.3 (10s/768P)" label-width="150"><ConfigNumberInput v-model="formInline.minimaxHailuo23Price768P10" controls-position="right"/></el-form-item>
+            <el-form-item label="Hailuo-2.3 (10s/1080P)" label-width="150"><ConfigNumberInput v-model="formInline.minimaxHailuo23Price1080P10" controls-position="right"/></el-form-item>
+            <el-form-item label="Hailuo-2.3-Fast (6s/768P)" label-width="150"><ConfigNumberInput v-model="formInline.minimaxHailuo23FastPrice768P6" controls-position="right"/></el-form-item>
+            <el-form-item label="Hailuo-2.3-Fast (6s/1080P)" label-width="150"><ConfigNumberInput v-model="formInline.minimaxHailuo23FastPrice1080P6" controls-position="right"/></el-form-item>
+            <el-form-item label="Hailuo-2.3-Fast (10s/768P)" label-width="150"><ConfigNumberInput v-model="formInline.minimaxHailuo23FastPrice768P10" controls-position="right"/></el-form-item>
+            <el-form-item label="Hailuo-2.3-Fast (10s/1080P)" label-width="150"><ConfigNumberInput v-model="formInline.minimaxHailuo23FastPrice1080P10" controls-position="right"/></el-form-item>
+            <el-form-item label="S2V-01 (固定价格)" label-width="150"><ConfigNumberInput v-model="formInline.minimaxS2V01Price" controls-position="right"/></el-form-item>
           </div>
         </el-collapse-item>
 					</el-collapse>

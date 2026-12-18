@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useBasicLayout } from '@/hooks/useBasicLayout'
-import { NImage, NButton, NModal, useMessage } from 'naive-ui'
+import { NImage, NButton } from 'naive-ui'
 import { computed, ref, watch } from 'vue'
 import { localGet, mlog, url2base64 } from '@/api'
 import { homeStore } from '@/store'
@@ -34,7 +34,7 @@ const load = async () => {
 				base64 = ubase64.base64
 				mlog('图片已保存>>', ubase64.key)
 			}
-			st.value.uri_base64 = base64
+			st.value.uri_base64 = typeof base64 === 'string' ? base64 : ''
 		}
 	} catch (error) {
 		mlog('图片保存失败', error)

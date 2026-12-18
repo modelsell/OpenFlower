@@ -7,7 +7,16 @@ autoInstallPeers: true
 injectWorkspacePackages: true
 
 overrides:
-  'workbox-build@7.4.1>glob': '14.0.2'
+  # flat-cache 4 removes rimraf 3, which requires the old glob callback API.
+  'flat-cache@3.2.0': '4.0.1'
+  'terser@<5.51.3': '5.51.3'
+  'glob@<14.0.6': '14.0.6'
+  'minimatch@>=7 <11.0.10': '11.0.10'
+  'css-what@>=2 <8.1.0': '8.1.0'
+  'i18next@<26.3.4': '26.3.4'
+  'semver@<5.7.3': '5.7.3'
+  'semver@>=6 <6.3.2': '6.3.2'
+  'semver@>=7 <7.8.6': '7.8.6'
   '@rollup/plugin-terser@1.0.0>serialize-javascript': '7.1.3'
   '@types/node@>=24': 24.13.3
   'tar@<7.5.21': 7.5.21
@@ -34,7 +43,6 @@ overrides:
   'handlebars@4.7.9': '4.7.10'
   'follow-redirects@1.16.0': '1.16.2'
   'markdown-it@14.3.1': '14.3.3'
-  'markdown-it@15.0.1': '15.0.3'
   'ip-address@10.7.0': '10.7.4'
   'proxy-addr@2.0.7': '2.0.8'
   'postcss-selector-parser@6.1.4': '6.1.5'

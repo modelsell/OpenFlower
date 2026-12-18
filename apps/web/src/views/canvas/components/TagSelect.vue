@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
+import { t } from '@/locales'
 import { NTag, NInput, NPopover, NSpin } from 'naive-ui'
 import { fetchCanvasTags, fetchCanvasTagsSearch } from '@/api/canvasProject'
 
@@ -57,8 +58,8 @@ const suggestions = computed(() => {
 // 加载热门标签
 async function loadHotTags() {
   try {
-    const res: any = await fetchCanvasTags()
-    hotTags.value = res?.rows || []
+    const res = await fetchCanvasTags<{ rows: Tag[] }>()
+    hotTags.value = res.data?.rows || []
   } catch {
     hotTags.value = []
   }
@@ -73,13 +74,17 @@ async function searchTags() {
   }
   loading.value = true
   try {
-    const res: any = await fetchCanvasTagsSearch(q)
-    searchResults.value = res?.rows || []
+    const res = await fetchCanvasTagsSearch<{ rows: Tag[] }>(q)
+    searchResults.value = res.data?.rows || []
   } catch {
     searchResults.value = []
   } finally {
     loading.value = false
   }
+}
+
+function onInputBlur() {
+  setTimeout(() => { showSuggestions.value = false }, 200)
 }
 
 // 选择标签
@@ -173,7 +178,7 @@ onMounted(() => {
           size="small"
           clearable
           @focus="showSuggestions = true"
-          @blur="setTimeout(() => showSuggestions = false, 200)"
+          @blur="onInputBlur"
           @keydown.enter.prevent="onInputEnter"
         />
       </template>

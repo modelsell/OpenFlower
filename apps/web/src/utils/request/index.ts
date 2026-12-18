@@ -1,4 +1,5 @@
 import type {
+	AxiosError,
 	AxiosProgressEvent,
 	AxiosResponse,
 	GenericAbortSignal,
@@ -20,9 +21,11 @@ export interface HttpOption {
 }
 
 export interface Response<T = any> {
+	code: number
+	success: boolean
 	data: T
 	message: string | null
-	status: string
+	status?: string
 }
 
 let last401ErrorTimestamp = 0
@@ -59,28 +62,23 @@ function http<T = any>({
 		return Promise.reject(res.data)
 	}
 
-	const failHandler = (error: Response<Error>) => {
-		const authStore = useAuthStore()
-		let data = ''
-		error.response?.data && (data = error.response.data)
+	const failHandler = (error: AxiosError<{ message?: string; success?: boolean }>): never => {
 		afterRequest?.()
 		if (isTurnstileChallenge(error)) throw error
-		const status = error?.response?.status
-
-		if (status === 401) {
+		const data = error.response?.data
+		if (error.response?.status === 401) {
+			const authStore = useAuthStore()
 			authStore.removeToken()
-				if (!hasWhitePath(error?.request?.responseURL)) {
-					authStore.loadInit && authStore.setLoginDialog(true)
-					const message = error.response.data?.message || '请先登录后再进行使用！'
-					Date.now() - last401ErrorTimestamp > 3000 &&
-						window.$message?.error(message)
-				}
-				last401ErrorTimestamp = Date.now()
-			} else {
-				if (data && !data?.success)
-					window.$message?.error(data?.message || '请求接口错误！')
+			if (!hasWhitePath(error.request?.responseURL)) {
+				if (authStore.loadInit) authStore.setLoginDialog(true)
+				if (Date.now() - last401ErrorTimestamp > 3000)
+					window.$message?.error(data?.message || '请先登录后再进行使用！')
 			}
-		throw new Error(error.response?.data?.message || error || 'Error')
+			last401ErrorTimestamp = Date.now()
+		} else if (data && !data.success) {
+			window.$message?.error(data.message || '请求接口错误！')
+		}
+		throw new Error(data?.message || error.message || 'Error')
 	}
 
 	beforeRequest?.()

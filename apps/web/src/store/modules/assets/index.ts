@@ -68,7 +68,6 @@ export const useAssetStore = defineStore('asset-store', {
       return item
     },
     async addFromNode(payload: { nodeId: string; type: AssetType; category?: AssetCategory; url: string; title?: string; nodeType?: AssetNodeType | null; canvasId?: string; teamId?: number }) {
-      const auth = useAuthStore()
       const projectId = ''
       return await this.addAsset({ type: payload.type, category: payload.category, url: payload.url, title: payload.title, nodeType: payload.nodeType, source: { nodeId: payload.nodeId, projectId, nodeType: payload.nodeType }, canvasId: payload.canvasId, teamId: payload.teamId })
     },

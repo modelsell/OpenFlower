@@ -6,8 +6,9 @@ import Sider from '../chat/layout/sider/index.vue'
 import Permission from '../chat/layout/Permission.vue'
 import { useBasicLayout } from '@/hooks/useBasicLayout'
 import { homeStore, useAppStore, useAuthStore, useChatStore } from '@/store'
-import { aiSider, aiFooter } from '@/views/mj'
-import aiMobileMenu from '@/views/mj/aiMobileMenu.vue'
+import aiSider from './aiSider.vue'
+import aiFooter from './aiFooter.vue'
+import aiMobileMenu from './aiMobileMenu.vue'
 
 const router = useRouter()
 const appStore = useAppStore()
@@ -21,7 +22,7 @@ const { isMobile } = useBasicLayout()
 const collapsed = computed(() => appStore.siderCollapsed)
 
 const needPermission = computed(
-	() => !!authStore.session?.auth && !authStore.token
+	() => !!homeStore.myData.session?.auth && !authStore.token
 )
 
 const getMobileClass = computed(() => {

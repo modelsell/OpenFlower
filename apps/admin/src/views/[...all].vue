@@ -19,7 +19,7 @@ onBeforeRouteLeave(() => {
 })
 
 onMounted(() => {
-  data.value.inter = setInterval(() => {
+  data.value.inter = window.setInterval(() => {
     data.value.countdown--
     if (data.value.countdown === 0) {
       data.value.inter && clearInterval(data.value.inter)

@@ -3,7 +3,7 @@ const props = defineProps<
 {
   title: string
   value: string
-}>({})
+}>()
 </script>
 
 <template>

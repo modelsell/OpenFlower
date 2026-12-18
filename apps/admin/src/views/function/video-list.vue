@@ -10,7 +10,7 @@ import { utcToShanghaiTime } from '@/utils/utcformatTime'
 
 const loading = ref(false)
 const total = ref(0)
-const tableData = ref([])
+const tableData = ref<Api.Luma.Info[]>([])
 
 const formInline = reactive({
   page: 1,

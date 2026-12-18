@@ -7,6 +7,10 @@ export interface UserInfo {
 	name: string;
 }
 
+interface UserState {
+	userInfo: UserInfo;
+}
+
 export interface OrderInfo {
 	pkgInfo: {
 		id: number;
@@ -31,7 +35,7 @@ export interface GlobalState {
 	modelDialog: boolean;
 	activityDialog: boolean;
 	isChatIn: boolean;
-	orderInfo: OrderInfo;
+	orderInfo: Partial<OrderInfo>;
 	model: number;
 	clipboardText: string;
 }

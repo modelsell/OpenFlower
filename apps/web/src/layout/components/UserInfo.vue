@@ -12,7 +12,6 @@ import { useToRefsAppStore } from "@/store/wishAppStore";
 import { NBadge, NModal, NMenu, NButton, useMessage } from "naive-ui";
 import TeamSettings from '@/views/team/settings.vue'
 import { fetchGetPackageAPI } from "@/api/crami";
-import type { ResData } from "@/api/types";
 import Wallet from '@/views/userCenter/components/wallet.vue'
 import UserCenter from '@/views/userCenter/index.vue'
 import AccountSettings from '@/views/userCenter/components/user.vue'

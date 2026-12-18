@@ -7,18 +7,7 @@ import {
   useMessage,
 } from "naive-ui";
 import { computed, ref, watch } from "vue";
-import {
-  CloseOutline,
-  TimeOutline,
-  CheckmarkCircle,
-  CardOutline,
-  QrCodeOutline,
-  LogoWechat,
-  LogoAlipay,
-  FlashOutline,
-  InfiniteOutline,
-  LockOpenOutline
-} from "@vicons/ionicons5"; // 引入 Ionicons 图标
+import { TimeOutline, CheckmarkCircle, CardOutline, QrCodeOutline, FlashOutline, LockOpenOutline } from "@vicons/ionicons5"; // 引入 Ionicons 图标
 import { useAuthStore, useGlobalStore, useAppStore } from "@/store";
 import { useBasicLayout } from "@/hooks/useBasicLayout";
 import { getWechatPaymentParameters, invokeWechatPayment, resolveWechatPayType, type WechatPaymentParameters } from "@/views/pay/wechatPayment";
@@ -28,7 +17,6 @@ import type { ResData } from "@/api/types";
 import QRCode from "@/components/common/QRCode/index.vue";
 import alipayIcon from "@/assets/alipay.png";
 import wxpayIcon from "@/assets/wxpay.png";
-import useModelWidth from "@/useHooks/useModelWidth";
 
 // 定义 Props
 interface Props {
@@ -139,7 +127,7 @@ watch(payType, (newVal) => {
 
 // 获取支付二维码/链接
 async function getQrCode() {
-  if (!payType.value) return;
+  if (!payType.value || !orderInfo.value.pkgInfo) return;
   const request = ++paymentRequest;
   bridgePayment.value = undefined;
   orderId.value = "";
@@ -159,14 +147,14 @@ async function getQrCode() {
     const res: ResData = await fetchOrderBuyAPI({
       goodsId: orderInfo.value.pkgInfo.id,
       payType: qsPayType,
-      payPlatform: platform
+      payPlatform: platform ?? undefined
     });
     if (request !== paymentRequest) return;
     const { data, success, message } = res;
     if (!success) {
       qrCodeloading.value = false;
       redirectloading.value = false;
-      return ms.error(message);
+      return ms.error(message || "创建支付订单失败");
     }
 
     const { url_qrcode: code, orderId: id, redirectUrl: url } = data;
@@ -243,7 +231,6 @@ function handleFinish() {
   useGlobal.updatePayDialog(false);
 }
 
-const modelWidth = useModelWidth(800); // 调整宽度适配新UI
 </script>
 
 <template>

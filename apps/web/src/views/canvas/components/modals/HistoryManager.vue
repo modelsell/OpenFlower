@@ -8,9 +8,9 @@ import { getReplicateApi } from '@/api/replicate'
 import { cancelTask } from '@/api/task'
 import aiMusicApi from '@/api/aiMusic'
 import { t } from '@/locales'
+import { historyKey, historyTaskTarget, isRunning, type HistoryTask, type HistoryType } from '../../utils/historyTask'
 
-type HistoryType = 'image' | 'video' | 'music'
-type HistoryItem = { id: string|number; type: HistoryType; url: string; title?: string; createdAt?: string; status?: string|number; coverUrl?: string }
+type HistoryItem = HistoryTask & { url: string; title?: string; createdAt?: string; coverUrl?: string }
 type HistoryItemWithError = HistoryItem & { error?: string }
 interface PreviewMeta { createdAt: string; prompt: string; size: string }
 
@@ -19,23 +19,18 @@ const emit = defineEmits<{ (e: 'update:show', v: boolean): void; (e: 'create', i
 
 const keyword = ref('')
 const loading = ref(false)
-const images = ref<HistoryItemWithError[]>([])
 const videos = ref<HistoryItemWithError[]>([])
 const musics = ref<HistoryItemWithError[]>([])
 const activeTab = ref<'images'|'videos'|'musics'>('images')
 const imgPage = ref(1)
 const vidPage = ref(1)
 const musPage = ref(1)
-const picSegPage = ref(1)
-const picClrPage = ref(1)
 const imgTotal = ref(0)
 const vidTotal = ref(0)
 const musTotal = ref(0)
 const imgLoadingMore = ref(false)
 const vidLoadingMore = ref(false)
 const musLoadingMore = ref(false)
-const picSegLoadingMore = ref(false)
-const picClrLoadingMore = ref(false)
 const imageInnerTab = ref<'image_gen'|'image_proc'>('image_gen')
 const imageGen = ref<HistoryItemWithError[]>([])
 const imageProc = ref<HistoryItemWithError[]>([])
@@ -55,10 +50,6 @@ function cleanUrl(u: any) { return String(u || '').replace(/`/g, '').trim() }
 function isVideoUrl(u: string) { return /\.(mp4|webm|mov|m4v|mkv|avi|flv|m3u8)(\?.*)?$/i.test(u) }
 function safeParse<T=any>(s: any): T | null { try { return s ? JSON.parse(String(s)) as T : null } catch { return null } }
 
-const filteredImages = computed(() => {
-  const q = keyword.value.trim().toLowerCase()
-  return images.value.filter(x => (!q || String(x.title||'').toLowerCase().includes(q)))
-})
 const filteredVideos = computed(() => {
   const q = keyword.value.trim().toLowerCase()
   return videos.value.filter(x => (!q || String(x.title||'').toLowerCase().includes(q)))
@@ -115,30 +106,6 @@ function extractVideoError(it: any): string {
   return t('canvas.historyManager.unknownError')
 }
 
-async function loadImages(reset = false) {
-  if (reset) { images.value = []; imgPage.value = 1; imgTotal.value = 0 }
-  imgLoadingMore.value = true
-  try {
-    const res: any = await fetchMidjourneyDrawList<{ data: { rows: any[]; count?: number } }>({ page: imgPage.value, size: 20 })
-    const list = (res?.data?.rows || res?.rows || []) as any[]
-    imgTotal.value = Number(res?.data?.count || imgTotal.value || 0)
-    const append = list.map((it: any) => {
-      const fileInfo = it?.fileInfo || null
-      const extendObj = safeParse<any>(it?.extend)
-      const fromFileImages = Array.isArray(fileInfo?.images) && fileInfo.images.length ? cleanUrl(fileInfo.images[0]?.cosUrl || fileInfo.images[0]?.url) : ''
-      const fromImageUrls = Array.isArray(it?.imageUrls) && it.imageUrls.length ? cleanUrl(it.imageUrls[0]?.url) : ''
-      const fromExtend = extendObj && extendObj.imageUrl ? cleanUrl(extendObj.imageUrl) : ''
-      const url = cleanUrl(it?.imgUrl || fromFileImages || fromImageUrls || fromExtend)
-      const title = String(it?.title || it?.prompt || '').trim()
-      const error = url ? '' : extractImageError(it)
-      return { id: it?.id || it?.taskId || url || (title || 'image'), type: 'image', url, title, error, createdAt: it?.createdAt, status: it?.status }
-    })
-    const idset = new Set(images.value.map(i => String(i.id)))
-    for (const it of append) { const k = String(it.id); if (!idset.has(k)) images.value.push(it) }
-    imgPage.value += 1
-  } finally { imgLoadingMore.value = false }
-}
-
 async function loadImageGen(reset = false) {
   if (reset) { imageGen.value = []; imgPage.value = 1; imgTotal.value = 0 }
   imgLoadingMore.value = true
@@ -146,7 +113,7 @@ async function loadImageGen(reset = false) {
     const res: any = await fetchMidjourneyDrawList<{ data: { rows: any[]; count?: number } }>({ page: imgPage.value, size: 20 })
     const list = (res?.data?.rows || res?.rows || []) as any[]
     imgTotal.value = Number(res?.data?.count || imgTotal.value || 0)
-    const append = list.map((it: any) => {
+    const append = list.map((it: any): HistoryItemWithError => {
       const fileInfo = it?.fileInfo || null
       const extendObj = safeParse<any>(it?.extend)
       const fromFileImages = Array.isArray(fileInfo?.images) && fileInfo.images.length ? cleanUrl(fileInfo.images[0]?.cosUrl || fileInfo.images[0]?.url) : ''
@@ -155,7 +122,7 @@ async function loadImageGen(reset = false) {
       const url = cleanUrl(it?.imgUrl || fromFileImages || fromImageUrls || fromExtend)
       const title = String(it?.title || it?.prompt || '').trim()
       const error = url ? '' : extractImageError(it)
-      return { id: it?.id || it?.taskId || url || (title || 'image'), type: 'image', url, title, error, createdAt: it?.createdAt, status: it?.status }
+      return { dbId: it?.id, id: it?.id || it?.taskId || url || (title || 'image'), type: 'image', url, title, error, createdAt: it?.createdAt, status: it?.status }
     })
     const idset = new Set(imageGen.value.map(i => String(i.id)))
     for (const it of append) { const k = String(it.id); if (!idset.has(k)) imageGen.value.push(it) }
@@ -163,44 +130,7 @@ async function loadImageGen(reset = false) {
   } finally { imgLoadingMore.value = false }
 }
 
-async function loadPicSeg(reset = false) {
-  if (reset) { picSegPage.value = 1 }
-  picSegLoadingMore.value = true
-  try {
-    const res = await ImgActionsApi.list({ page: picSegPage.value, size: 20, type: 'segmentation' }) as any
-    const list = (res?.data?.rows || res?.rows || []) as WishRsp.Matting[]
-    const append = list.map((it) => {
-      const url = cleanUrl((it as any)?.modifyImageUrl || '')
-      const title = t('canvas.historyManager.segmentation')
-      const error = url ? '' : t('canvas.historyManager.unknownError')
-      return { id: it.id || url || (title || 'image'), type: 'image', url, title, error, createdAt: (it as any)?.createdAt, status: (it as any)?.status }
-    })
-    const idset = new Set(images.value.map(i => String(i.id)))
-    for (const it of append) { const k = String(it.id); if (!idset.has(k)) images.value.push(it) }
-    picSegPage.value += 1
-  } finally { picSegLoadingMore.value = false }
-}
-
-async function loadPicClr(reset = false) {
-  if (reset) { picClrPage.value = 1 }
-  picClrLoadingMore.value = true
-  try {
-    const resScale = await ImgActionsApi.list({ page: picClrPage.value, size: 20, type: 'scale' }) as any
-    const resEnh   = await ImgActionsApi.list({ page: picClrPage.value, size: 20, type: 'enhance' }) as any
-    const list = ([...(resScale?.data?.rows || resScale?.rows || []), ...(resEnh?.data?.rows || resEnh?.rows || [])]) as WishRsp.Matting[]
-    const append = list.map((it) => {
-      const url = cleanUrl((it as any)?.modifyImageUrl || '')
-      const title = t('canvas.historyManager.scale')
-      const error = url ? '' : t('canvas.historyManager.unknownError')
-      return { id: it.id || url || (title || 'image'), type: 'image', url, title, error, createdAt: (it as any)?.createdAt, status: (it as any)?.status }
-    })
-    const idset = new Set(images.value.map(i => String(i.id)))
-    for (const it of append) { const k = String(it.id); if (!idset.has(k)) images.value.push(it) }
-    picClrPage.value += 1
-  } finally { picClrLoadingMore.value = false }
-}
-
-  async function loadImageProc(reset = false) {
+async function loadImageProc(reset = false) {
   if (reset) { imageProc.value = []; imageProcPage.value = 1 }
   imageProcLoadingMore.value = true
   try {
@@ -212,7 +142,7 @@ async function loadPicClr(reset = false) {
     ])
     const mattingLists = (picRes?.data?.rows || picRes?.rows || []) as WishRsp.Matting[]
     const replicateList = (repRes?.data?.rows || repRes?.rows || []) as any[]
-    const appendA = mattingLists.map((it) => {
+    const appendA = mattingLists.map((it): HistoryItemWithError => {
       const url = cleanUrl((it as any)?.modifyImageUrl || '')
       const actionTitle: Record<string,string> = {
         segmentation: t('canvas.historyManager.segmentation'),
@@ -224,17 +154,22 @@ async function loadPicClr(reset = false) {
       }
       const title = actionTitle[String((it as any)?.type)] || t('canvas.historyManager.imageProc')
       const error = url ? '' : t('canvas.historyManager.unknownError')
-      return { id: it.id || url || (title || 'image'), type: 'image', url, title, error, createdAt: (it as any)?.createdAt, status: (it as any)?.status }
+      return { dbId: it?.id, id: it.id || url || (title || 'image'), type: 'image', processor: 'pic', url, title, error, createdAt: (it as any)?.createdAt, status: (it as any)?.status }
     })
-    const appendB = replicateList.map((it: any) => {
+    const appendB = replicateList.map((it: any): HistoryItemWithError => {
       const url = cleanUrl(it?.image_url || '')
       const title = String(it?.type || t('canvas.historyManager.process')).trim()
       const error = url ? '' : (it?.failed_reason || pickErrorFrom(it))
-      return { id: it?.id || url || (title || 'image'), type: 'image', url, title, error, createdAt: it?.createdAt, status: it?.status }
+      return { dbId: it?.id, id: it?.id || url || (title || 'image'), type: 'image', processor: 'process', url, title, error, createdAt: it?.createdAt, status: it?.status }
     })
     const append = [...appendA, ...appendB]
-    const idset = new Set(imageProc.value.map(i => String(i.id)))
-    for (const it of append) { const k = String(it.id); if (!idset.has(k)) imageProc.value.push(it) }
+    const idset = new Set(imageProc.value.map(historyKey))
+    for (const it of append) {
+      const key = historyKey(it)
+      if (idset.has(key)) continue
+      idset.add(key)
+      imageProc.value.push(it)
+    }
     imageProcPage.value += 1
   } finally { imageProcLoadingMore.value = false }
 }
@@ -247,7 +182,7 @@ async function loadVideos(reset = false) {
     const list = (res?.data?.rows || res?.rows || res?.data?.list || []) as any[]
     vidTotal.value = Number(res?.data?.count || vidTotal.value || 0)
     const append = list
-      .map((it: any) => {
+      .map((it: any): HistoryItemWithError => {
         const url = cleanUrl(it?.video_url || it?.videoUrl || (it?.video_info?.video?.url) || '')
         const rawCoverUrl = cleanUrl(
           it?.cover_url ||
@@ -264,7 +199,7 @@ async function loadVideos(reset = false) {
         const coverUrl = rawCoverUrl && !isVideoUrl(rawCoverUrl) && rawCoverUrl !== url ? rawCoverUrl : ''
         const title = String(it?.user_prompt || it?.cnPrompt || it?.enPrompt || '').trim()
         const error = url ? '' : (it?.failed_reason ? it.failed_reason : extractVideoError(it))
-        return { id: it?.id || it?.luma_video_id || url || (title || 'video'), type: 'video', url, title, error, createdAt: it?.createdAt, status: it?.status, coverUrl }
+        return { dbId: it?.id, id: it?.id || it?.luma_video_id || url || (title || 'video'), type: 'video', url, title, error, createdAt: it?.createdAt, status: it?.status, coverUrl }
       })
     const idset = new Set(videos.value.map(i => String(i.id)))
     for (const it of append) { const k = String(it.id); if (!idset.has(k)) videos.value.push(it) }
@@ -279,33 +214,16 @@ async function loadMusics(reset = false) {
     const res: any = await aiMusicApi.getMusicList({ page: musPage.value, size: 20 })
     const list = (res?.data?.rows || res?.rows || []) as any[]
     musTotal.value = Number(res?.data?.count || musTotal.value || 0)
-    const append = list.map((it: any) => {
+    const append = list.map((it: any): HistoryItemWithError => {
       const url = cleanUrl(it?.audio_url || it?.audioUrl || '')
       const title = String(it?.title || it?.prompt || '').trim()
       const error = url ? '' : pickErrorFrom(it)
-      return { id: it?.id || url || (title || 'music'), type: 'music', url, title, error, createdAt: it?.createdAt, status: it?.status }
+      return { dbId: it?.id, id: it?.id || url || (title || 'music'), type: 'music', url, title, error, createdAt: it?.createdAt, status: it?.status }
     })
     const idset = new Set(musics.value.map(i => String(i.id)))
     for (const it of append) { const k = String(it.id); if (!idset.has(k)) musics.value.push(it) }
     musPage.value += 1
   } finally { musLoadingMore.value = false }
-}
-
-async function loadProcesses(reset = false) {
-  // 合并图片处理结果到图片列表
-  if (reset) { /* 不清空 images，这里只追加 */ }
-  try {
-    const res: any = await getReplicateApi<{ data: { rows: any[]; count?: number } }>({ page: imgPage.value, pageSize: 20 })
-    const list = (res?.data?.rows || res?.rows || []) as any[]
-    const append = list.map((it: any) => {
-      const url = cleanUrl(it?.image_url || '')
-      const title = String(it?.type || '').trim()
-      const error = url ? '' : (it?.failed_reason ? it.failed_reason : pickErrorFrom(it))
-      return { id: it?.id || url || (title || 'image'), type: 'image', url, title, error, createdAt: it?.createdAt, status: it?.status }
-    })
-    const idset = new Set(images.value.map(i => String(i.id)))
-    for (const it of append) { const k = String(it.id); if (!idset.has(k)) images.value.push(it) }
-  } finally { /* no-op */ }
 }
 
 watch(() => props.show, (v) => { if (v) { imgPage.value = 1; vidPage.value = 1; musPage.value = 1; imageProcPage.value = 1; imageInnerTab.value = 'image_gen'; loadImageGen(true); loadImageProc(true); loadVideos(true); loadMusics(true) } })
@@ -443,32 +361,24 @@ onBeforeUnmount(() => {
 
 async function onCancel(it: HistoryItemWithError) {
   try {
-    const cat = it.type === 'image' ? (imageInnerTab.value === 'image_gen' ? 'image' : 'pic') : (it.type === 'video' ? 'video' : (it.type === 'music' ? 'music' : 'process'))
-    await cancelTask({ category: cat as any, id: Number(it.id) })
-    it.status = (it.type === 'video' || it.type === 'process') ? 'failed' : 4
+    const target = historyTaskTarget(it)
+    if (!target || !isRunning(it)) return
+    await cancelTask(target)
+    const cat = target.category
+    it.status = cat === 'video' || cat === 'process' ? 'failed' : cat === 'pic' ? 3 : 4
     it.error = t('canvas.historyManager.userCancelled')
   } catch {}
 }
 
-function isRunning(it: HistoryItemWithError) {
-  if (it.type === 'video') {
-    const s = String(it.status||'').toLowerCase()
-    return s.includes('pending')||s.includes('processing')||s.includes('running')||s.includes('queued')
-  }
-  if (it.type === 'music') return Number(it.status)===1 || Number(it.status)===2
-  if (imageInnerTab.value==='image_gen') return Number(it.status)===1 || Number(it.status)===2
-  if (imageInnerTab.value==='image_proc') return String(it.status)==='starting' || (typeof it.status==='number' && Number(it.status)!==1 && Number(it.status)>0)
-  return false
-}
-
 async function onDelete(it: HistoryItemWithError) {
   try {
-    const cat = it.type === 'image' ? (imageInnerTab.value === 'image_gen' ? 'image' : 'pic') : (it.type === 'video' ? 'video' : (it.type === 'music' ? 'music' : 'process'))
+    const target = historyTaskTarget(it)
+    if (!target || isRunning(it)) return
     const { deleteTask } = await import('@/api/task')
-    await deleteTask({ category: cat as any, id: Number(it.id) })
+    await deleteTask(target)
     // 从对应列表移除
-    const arr = it.type==='image' ? (imageInnerTab.value==='image_gen' ? imageGen.value : imageProc.value) : (it.type==='video' ? videos.value : (it.type==='music' ? musics.value : processes.value))
-    const idx = arr.findIndex(x => String(x.id)===String(it.id))
+    const arr = it.processor ? imageProc.value : it.type === 'image' ? imageGen.value : it.type === 'video' ? videos.value : musics.value
+    const idx = arr.findIndex(x => historyKey(x) === historyKey(it))
     if (idx>=0) arr.splice(idx,1)
   } catch {}
 }
@@ -517,16 +427,16 @@ async function onDelete(it: HistoryItemWithError) {
                   <template v-else>
                     <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
                       <SvgIcon icon="mdi:alert-circle-outline" class="text-[28px] text-red-500 mb-1" />
-                      <div class="text-xs" :class="(it.status===1||it.status===2)?'text-amber-600 dark:text-amber-400':'text-red-600 dark:text-red-400'">{{ (it.status===1||it.status===2)?t('canvas.historyManager.inProgress'):t('canvas.historyManager.generationFailed') }}</div>
-                      <div v-if="!(it.status===1||it.status===2)" class="mt-1 text-[10px] text-gray-500 dark:text-gray-400 line-clamp-2">{{ it.error }}</div>
+                      <div class="text-xs" :class="isRunning(it) ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'">{{ isRunning(it) ? t('canvas.historyManager.inProgress') : t('canvas.historyManager.generationFailed') }}</div>
+                      <div v-if="!isRunning(it)" class="mt-1 text-[10px] text-gray-500 dark:text-gray-400 line-clamp-2">{{ it.error }}</div>
                       <div class="mt-2 flex items-center gap-2">
-                        <NButton v-if="isRunning(it)" size="tiny" tertiary @click.stop="onCancel(it)">{{ t('canvas.historyManager.cancelTask') }}</NButton>
+                        <NButton v-if="isRunning(it) && historyTaskTarget(it)" size="tiny" tertiary @click.stop="onCancel(it)">{{ t('canvas.historyManager.cancelTask') }}</NButton>
                       </div>
                     </div>
                   </template>
 
                   <!-- 删除按钮（右下角，悬停显示） -->
-                  <div v-if="!isRunning(it)" class="absolute top-2 right-2 hidden group-hover:flex items-center justify-center">
+                  <div v-if="!isRunning(it) && historyTaskTarget(it)" class="absolute top-2 right-2 hidden group-hover:flex items-center justify-center">
                     <NPopconfirm :positive-text="t('canvas.historyManager.delete')" :negative-text="t('canvas.historyManager.cancel')" @positive-click="onDelete(it)">
                       <template #trigger>
                         <button class="bg-white/95 dark:bg-[#181818]/95 rounded-full w-7 h-7 shadow-sm flex items-center justify-center hover:text-[#edcf83]" @click.stop>
@@ -541,7 +451,7 @@ async function onDelete(it: HistoryItemWithError) {
               </div>
             </div>
             <div v-else class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-              <div v-for="it in filteredImageProc" :key="it.id" class="group rounded-xl overflow-hidden relative bg-white/60 dark:bg-[#181818] border border-transparent hover:border-[#edcf83] transition-colors hover:shadow-sm">
+              <div v-for="it in filteredImageProc" :key="historyKey(it)" class="group rounded-xl overflow-hidden relative bg-white/60 dark:bg-[#181818] border border-transparent hover:border-[#edcf83] transition-colors hover:shadow-sm">
                 <div class="aspect-square relative overflow-hidden">
                   <template v-if="it.url">
                     <img :src="it.url" class="absolute inset-0 w-full h-full object-cover cursor-zoom-in" @click.stop="openPreview(it)">
@@ -557,14 +467,14 @@ async function onDelete(it: HistoryItemWithError) {
                   <template v-else>
                     <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
                       <SvgIcon icon="mdi:alert-circle-outline" class="text-[28px] text-red-500 mb-1" />
-                      <div class="text-xs text-red-600 dark:text-red-400">{{ t('canvas.historyManager.generationFailed') }}</div>
-                      <div v-if="!(String(it.status).toLowerCase().includes('pending')||String(it.status).toLowerCase().includes('processing')||String(it.status).toLowerCase().includes('running')||String(it.status).toLowerCase().includes('queued'))" class="mt-1 text-[10px] text-gray-500 dark:text-gray-400 line-clamp-2">{{ it.error }}</div>
+                      <div class="text-xs" :class="isRunning(it) ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'">{{ isRunning(it) ? t('canvas.historyManager.inProgress') : t('canvas.historyManager.generationFailed') }}</div>
+                      <div v-if="!isRunning(it)" class="mt-1 text-[10px] text-gray-500 dark:text-gray-400 line-clamp-2">{{ it.error }}</div>
                       <div class="mt-2 flex items-center gap-2">
-                        <NButton v-if="isRunning(it)" size="tiny" tertiary @click.stop="onCancel(it)">{{ t('canvas.historyManager.cancelTask') }}</NButton>
+                        <NButton v-if="isRunning(it) && historyTaskTarget(it)" size="tiny" tertiary @click.stop="onCancel(it)">{{ t('canvas.historyManager.cancelTask') }}</NButton>
                       </div>
                     </div>
                   </template>
-                  <div v-if="!isRunning(it)" class="absolute top-2 right-2 hidden group-hover:flex items-center justify-center">
+                  <div v-if="!isRunning(it) && historyTaskTarget(it)" class="absolute top-2 right-2 hidden group-hover:flex items-center justify-center">
                     <NPopconfirm :positive-text="t('canvas.historyManager.delete')" :negative-text="t('canvas.historyManager.cancel')" @positive-click="onDelete(it)">
                       <template #trigger>
                         <button class="bg-white/95 dark:bg-[#181818]/95 rounded-full w-7 h-7 shadow-sm flex items-center justify-center hover:text-[#edcf83]" @click.stop>
@@ -598,14 +508,14 @@ async function onDelete(it: HistoryItemWithError) {
                   <template v-else>
                     <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
                       <SvgIcon icon="mdi:alert-circle-outline" class="text-[28px] text-red-500 mb-1" />
-                      <div class="text-xs" :class="(String(it.status).toLowerCase().includes('pending')||String(it.status).toLowerCase().includes('processing')||String(it.status).toLowerCase().includes('running')||String(it.status).toLowerCase().includes('queued'))?'text-amber-600 dark:text-amber-400':'text-red-600 dark:text-red-400'">{{ (String(it.status).toLowerCase().includes('pending')||String(it.status).toLowerCase().includes('processing')||String(it.status).toLowerCase().includes('running')||String(it.status).toLowerCase().includes('queued'))?t('canvas.historyManager.inProgress'):t('canvas.historyManager.generationFailed') }}</div>
-                      <div v-if="!(it.status===1||it.status===2)" class="mt-1 text-[10px] text-gray-500 dark:text-gray-400 line-clamp-2">{{ it.error }}</div>
+                      <div class="text-xs" :class="isRunning(it) ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'">{{ isRunning(it) ? t('canvas.historyManager.inProgress') : t('canvas.historyManager.generationFailed') }}</div>
+                      <div v-if="!isRunning(it)" class="mt-1 text-[10px] text-gray-500 dark:text-gray-400 line-clamp-2">{{ it.error }}</div>
                       <div class="mt-2 flex items-center gap-2">
-                        <NButton v-if="isRunning(it)" size="tiny" tertiary @click.stop="onCancel(it)">{{ t('canvas.historyManager.cancelTask') }}</NButton>
+                        <NButton v-if="isRunning(it) && historyTaskTarget(it)" size="tiny" tertiary @click.stop="onCancel(it)">{{ t('canvas.historyManager.cancelTask') }}</NButton>
                       </div>
                   </div>
                   </template>
-                  <div v-if="!isRunning(it)" class="absolute top-2 right-2 hidden group-hover:flex items-center justify-center">
+                  <div v-if="!isRunning(it) && historyTaskTarget(it)" class="absolute top-2 right-2 hidden group-hover:flex items-center justify-center">
                     <NPopconfirm :positive-text="t('canvas.historyManager.delete')" :negative-text="t('canvas.historyManager.cancel')" @positive-click="onDelete(it)">
                       <template #trigger>
                         <button class="bg-white/95 dark:bg-[#181818]/95 rounded-full w-7 h-7 shadow-sm flex items-center justify-center hover:text-[#edcf83]" @click.stop>
@@ -639,14 +549,14 @@ async function onDelete(it: HistoryItemWithError) {
                   <template v-else>
                     <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
                       <SvgIcon icon="mdi:clock-outline" class="text-[28px] text-amber-500 mb-1" />
-                      <div class="text-xs" :class="(it.status===1||it.status===2)?'text-amber-600 dark:text-amber-400':'text-red-600 dark:text-red-400'">{{ (it.status===1||it.status===2)?t('canvas.historyManager.inProgress'):t('canvas.historyManager.generationFailed') }}</div>
-                      <div v-if="!(String(it.status)==='starting')" class="mt-1 text-[10px] text-gray-500 dark:text-gray-400 line-clamp-2">{{ it.error }}</div>
+                      <div class="text-xs" :class="isRunning(it) ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'">{{ isRunning(it) ? t('canvas.historyManager.inProgress') : t('canvas.historyManager.generationFailed') }}</div>
+                      <div v-if="!isRunning(it)" class="mt-1 text-[10px] text-gray-500 dark:text-gray-400 line-clamp-2">{{ it.error }}</div>
                       <div class="mt-2 flex items-center gap-2">
-                        <NButton v-if="isRunning(it)" size="tiny" tertiary @click.stop="onCancel(it)">{{ t('canvas.historyManager.cancelTask') }}</NButton>
+                        <NButton v-if="isRunning(it) && historyTaskTarget(it)" size="tiny" tertiary @click.stop="onCancel(it)">{{ t('canvas.historyManager.cancelTask') }}</NButton>
                       </div>
                     </div>
                   </template>
-                  <div v-if="!isRunning(it)" class="absolute top-2 right-2 hidden group-hover:flex items-center justify-center">
+                  <div v-if="!isRunning(it) && historyTaskTarget(it)" class="absolute top-2 right-2 hidden group-hover:flex items-center justify-center">
                     <NPopconfirm :positive-text="t('canvas.historyManager.delete')" :negative-text="t('canvas.historyManager.cancel')" @positive-click="onDelete(it)">
                       <template #trigger>
                         <button class="bg-white/95 dark:bg-[#181818]/95 rounded-full w-7 h-7 shadow-sm flex items-center justify-center hover:text-[#edcf83]" @click.stop>

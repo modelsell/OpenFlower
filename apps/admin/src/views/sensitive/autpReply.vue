@@ -83,7 +83,8 @@ function handleClose(formEl: FormInstance | undefined) {
 async function handlerSubmit(formEl: FormInstance | undefined) {
   formEl?.validate(async (valid) => {
     if (!valid) {
-      return ElMessage.warning('请按规则填写所有信息！')
+      ElMessage.warning('请按规则填写所有信息！')
+      return
     }
     if (activeId.value === 0) {
       await ApiAutoReply.addAutoReply(formAutoReply)
@@ -142,7 +143,7 @@ onMounted(() => {
         <el-table-column prop="answer" label="回复答案" />
         <el-table-column prop="status" label="问题状态" width="120">
           <template #default="scope">
-            <el-tag :type="scope.row.status === 1 ? 'success' : 'daner'">
+            <el-tag :type="scope.row.status === 1 ? 'success' : 'danger'">
               {{ QUESTION_STATUS_MAP[scope.row.status] }}
             </el-tag>
           </template>

@@ -2,10 +2,10 @@
 import { ref, reactive, onMounted, computed, watch } from 'vue'
 import sliderComponent from '../charDraw/components/slider.vue'
 import { useRoute } from 'vue-router'
+import { useBasicLayout } from '@/hooks/useBasicLayout'
 import { useAuthStore } from '@/store'
 import { useMessage, useLoadingBar } from 'naive-ui'
-import type { MessageReactive } from 'naive-ui'
-import { applyHistoryListAPI, delapplyHistoryAPI, getImgRce } from '@/api/apply'
+import { applyHistoryListAPI, getImgRce } from '@/api/apply'
 import { fetchSyncSDQueueAPI } from '@/api/apply'
 import { translateChina } from '@/api'
 import WishUploadImgs from '@/components/common/WishUpload.vue'
@@ -16,64 +16,44 @@ const ms = useMessage()
 const route = useRoute()
 const isLogin = computed(() => authStore.isLogin)
 // 接收传参
-const sdAppId = computed(() => route.query.id)
-
-const appInfo: string = localStorage.getItem(`appId-${sdAppId.value}`) as string
-// const type = 'text2img'
+const { isMobile } = useBasicLayout()
+const sdAppId = Number(route.query.id) || 0
 const type = route.query.type
-
-const controlnetArr = ref<imgtoimg.controlnet[]>([])
-const applyItem = ref<imgtoimg.RootObject>()
-const applyData = JSON.parse(appInfo)
-let isHistInfo = ref(false)
-
-const renderBase64Arr = ref([])
-let messageReactive: MessageReactive | null = null
-const renderBaseArr = ref<
-	{
-		img: string
-	}[]
->([])
-const fisrtImg = ref({})
-function checkRoute() {
-	if (isLogin.value) return
-	authStore.setLoginDialog(true)
-}
-onMounted(async () => {
-	await checkRoute()
-	// isHistInfo.value = true
-
-	await getHistoryList()
-	fisrtImg.value = {}
-	getNullList()
-	const appInfoTemp = JSON.parse(appInfo)
-	//console.log('appInfoTemp', appInfoTemp)
-	applyItem.value = appInfoTemp
-
-	if (appInfoTemp) {
-		const { controlnet } = appInfoTemp
-		controlnetArr.value = JSON.parse(appInfo)
-			.controlnet as imgtoimg.controlnet[]
-
-		const arrBase: string[] = JSON.parse(appInfo).controlnet.map(
-			(item: any) => {
-				// return item.input_image
-				//console.log('item', item.presetConfig.input_image)
-				renderBaseArr.value.push(item.presetConfig.input_image)
-				return item.presetConfig.input_image
-			}
-		)
-
-		renderBase64Arr.value = arrBase
-		//正提示词
-		if (appInfoTemp.prompt) {
-			randomText.value = appInfoTemp.prompt
-		}
+const appInfo = localStorage.getItem(`appId-${sdAppId}`)
+function readAppInfo(data: string | null): Partial<imgtoimg.RootObject> {
+	if (!data) return {}
+	try {
+		return JSON.parse(data) ?? {}
+	} catch {
+		return {}
 	}
-	// console.log('我的', applyItem.value)
+}
+const applyData = readAppInfo(appInfo)
+const controlnetArr = Array.isArray(applyData.controlnet) ? applyData.controlnet : []
+const renderBaseArr = ref(controlnetArr.map(item => item.presetConfig.input_image))
+const isHistInfo = ref(false)
+interface ResultImage {
+	id: number
+	imgUrl: string
+}
+interface DrawHistory {
+	id: number
+	imgs: ResultImage[]
+	status: string
+	failedReason?: string
+	imgUrl?: string
+}
+const firstImg = ref<DrawHistory>()
+onMounted(() => {
+	if (!isLogin.value) return authStore.setLoginDialog(true)
+	getHistoryList()
 })
+watch(isLogin, loggedIn => {
+	if (loggedIn) getHistoryList()
+	else clearTimeout(timer)
+}, { flush: 'post' })
 
-const randomText = ref('') //随机生成数据
+const randomText = ref(applyData.prompt ?? '') //随机生成数据
 
 const drawKeywords = reactive({
 	cnKeyWords: '',
@@ -97,113 +77,59 @@ const callWoldDrawerShow = ref(false)
 function closeDia() {
 	diaShow.value = false
 }
-function openDia() {
-	diaShow.value = true
-}
-//关键词列表
-let keyWList = ref([])
-//接收关键词
-function handleKeyWord(val) {
+const keyWList = ref<{ name: string }[]>([])
+function handleKeyWord(val: { name: string }[]) {
 	keyWList.value = val
 }
-//删除关键词
-function delKeyWord(i) {
+function delKeyWord(i: number) {
 	keyWList.value.splice(i, 1)
-}
-
-//删除选中的图片
-function delImg(idx) {
-	selectImg.value.splice(idx, 1)
 }
 //加载条
 const loadingBar = useLoadingBar()
-const disabledRef = ref(true)
 
 //slider组件ref
 const createComp = ref<InstanceType<typeof sliderComponent>>()
-let formList = ref({
-	isBase64Img: false,
-})
-let init_images = ref([])
+const init_images = ref<string[]>([])
 
-//生成
-async function handleGetData() {
-	//是否重绘
-	if (Repaint.value) {
-		//formList.value = imgViewList.value[isImgAct.value]
-		formList.value = { ...RepaintParams.value }
+async function handleGetData(repaint?: DrawHistory) {
+	if (!createComp.value) return
+	const settings = createComp.value.formState
+	let payload
+	if (repaint) {
+		payload = { ...repaint }
 	} else {
-		formList.value = createComp.value.formState
-		formList.value.sdAppId = sdAppId.value
-		formList.value.chinese_prompt = randomText.value
-		formList.value.init_images = init_images.value
-
-		if (type == 'controlnet') {
-			formList.value.imgs = renderBaseArr.value
-		} else if (type == 'img2img' && init_images.value.length <= 0) {
-			return ms.info('请上传图片')
-		}
-		if (!randomText.value) {
-			return ms.info('请输入正向提示词')
-		}
-		if (!formList.value.imgQuality) {
-			return ms.info('请选择图片质量')
-		}
-		formList.value.isBase64Img = false
-		if (formList.value.scale == '自定义') {
-			formList.value.scale =
-				formList.value.customH + ':' + formList.value.customW
-		}
-		await translateChina(randomText.value).then((res) => {
-			formList.value.prompt = res.data
-		})
-		await translateChina(formList.value.imgQuality).then((res) => {
-			formList.value.imgQuality = res.data
-		})
-		if (formList.value.negative_prompt) {
-			await translateChina(formList.value.negative_prompt).then((res) => {
-				formList.value.negative_prompt = res.data
-			})
+		if (type === 'img2img' && !init_images.value.length) return ms.info('请上传图片')
+		if (!randomText.value) return ms.info('请输入正向提示词')
+		if (!settings.imgQuality) return ms.info('请选择图片质量')
+		payload = {
+			...settings,
+			sdAppId,
+			chinese_prompt: randomText.value,
+			init_images: init_images.value,
+			...(type === 'controlnet' ? { imgs: renderBaseArr.value } : {}),
+			isBase64Img: false,
+			scale: settings.scale === '自定义' ? settings.customH + ':' + settings.customW : settings.scale,
+			prompt: (await translateChina(randomText.value)).data,
+			imgQuality: (await translateChina(settings.imgQuality)).data,
+			negative_prompt: settings.negative_prompt ? (await translateChina(settings.negative_prompt)).data : '',
 		}
 	}
-	console.log('参数', formList.value)
-
-	// if (!formList.value.negative_prompt) {
-	// 	return ms.info('请输入忽略词')
-	// }
-
-	messageReactive = ms.loading('正在提交...', {
-		duration: 3000,
-	})
-	console.log('参数', formList.value)
-	fetchSyncSDQueueAPI(formList.value).then((res) => {
-		console.log('结果', res.success)
-		// const { success, data } = res
-
-		if (res.success) {
-			imgViewList.value = []
-			mainImg.value = ''
-			messageReactive.destroy()
-			messageReactive = null
-			ms.success('操作成功!', {
-				type: 'success',
-				duration: 1000,
-				onAfterLeave() {
-					loadingBar.start()
-					disabledRef.value = false
-					getHistoryList()
-					isHistInfo.value = false
-					mainImg.value = ''
-				},
-			})
-		} else {
-			console.log('失败了', messageReactive)
-		}
-	})
+	const notice = ms.loading('正在提交...', { duration: 3000 })
+	try {
+		const res = await fetchSyncSDQueueAPI(payload)
+		if (!res.success) return ms.error(res.message || '提交失败')
+		imgViewList.value = []
+		mainImg.value = ''
+		isHistInfo.value = false
+		ms.success('操作成功!')
+		loadingBar.start()
+		await getHistoryList()
+	} finally {
+		notice.destroy()
+	}
 }
-const imgViewList = ref([])
+const imgViewList = ref<ResultImage[]>([])
 const mainImg = ref('')
-//mainImg.value = applyItem.value.imgUrl
 
 const selectedImg = ref('')
 //选择缩略图
@@ -214,7 +140,7 @@ function chooseImgView(i: number, img: string) {
 	mainImg.value = img
 }
 // 查看图片
-function checkImg(info: any, Img: string, Item: any) {
+function checkImg(info: ResultImage[], Img: string, Item: DrawHistory) {
 	imgViewList.value = info
 	mainImg.value = Img
 	selectedImg.value = Img
@@ -224,28 +150,27 @@ function checkImg(info: any, Img: string, Item: any) {
 	//重绘参数
 	RepaintParams.value = Item
 }
-const oprateImg = ref([
+const oprateImg = ref<{ icon: string; tip: string; text?: string }[]>([
 	// { text: 'UP', tip: '细节优化' },
 	// { text: 'HD', tip: '无损高清' },
 	{ icon: 'clarity:upload-cloud-line', tip: '发布' },
 	{ icon: 'ep:brush', tip: '重绘' },
 	{ icon: 'ep:download', tip: '下载图片' },
 ])
-const Repaint = ref(false)
-const RepaintParams = ref({})
+const RepaintParams = ref<DrawHistory>()
 async function chooseOprate(tip: string) {
 	if (tip == '细节优化') {
 	} else if (tip == '发布') {
-		const id = imgViewList.value[isImgAct.value].id
-		const res: ResData = await getImgRce({ id })
+		const id = imgViewList.value[isImgAct.value]?.id
+		if (!id) return
+		const res = await getImgRce({ id })
 		if (res.success) {
 			ms.success('发布成功')
 		} else {
 			ms.error(res.data)
 		}
 	} else if (tip == '重绘') {
-		Repaint.value = true
-		handleGetData()
+		if (RepaintParams.value) await handleGetData(RepaintParams.value)
 	} else if (tip == '收藏图片') {
 	} else if (tip == '下载图片') {
 		downloadFileSimple(mainImg.value)
@@ -256,90 +181,45 @@ async function chooseOprate(tip: string) {
 const statusImg = ref('')
 const statusMsg = ref('')
 
-function createImg(val: any) {
-	console.log('这是返回的图片信息', val)
+function createImg(val: DrawHistory) {
 	statusImg.value = val.status
-	statusMsg.value = val.failedReason
-	console.log('状态', statusImg.value)
-
-	if (val.status == 'successed') {
-		mainImg.value = val.imgUrl
-	}
+	statusMsg.value = val.failedReason ?? ''
+	if (val.status === 'successed' && val.imgUrl) mainImg.value = val.imgUrl
 }
-const HistoryData = ref([])
+const HistoryData = ref<DrawHistory[]>([])
 const HistoryCount = ref(0)
-// console.log('pages', createComp.value)
-
 function openHist(val: boolean) {
 	isHistInfo.value = val
-	console.log('val', val)
 	getNullList()
 }
-//获取列表
-// const page =
-// const pageSize =
-let isLoopIn = false
-let timer: any = null
-const getHistoryList = async () => {
-	isLoopIn = true
+let timer: ReturnType<typeof setTimeout> | undefined
+async function getHistoryList() {
+	clearTimeout(timer)
+	if (!createComp.value) return
 	const { data } = await applyHistoryListAPI({
 		page: createComp.value.page,
 		pageSize: createComp.value.pageSize,
 	})
-	const { rows, count } = data
+	if (!createComp.value || !isLogin.value) return
+	const { rows = [], count = 0 }: WishRsp.BaseList<DrawHistory> = data
 	HistoryData.value = rows
 	HistoryCount.value = count
-	const curList = HistoryData.value.filter((item: any) =>
-		['submitted', 'waiting', 'running'].includes(item.status)
-	)
-	const isTrue = ref()
-
-	if (curList.length > 0) {
-		timer = setTimeout(() => {
-			getHistoryList()
-		}, 3000)
-		isTrue.value = true
-	} else {
-		isTrue.value = false
-		isLoopIn = false
-		loadingBar.finish()
-		disabledRef.value = true
-	}
-	if (isTrue.value) {
-		fisrtImg.value = curList.slice(0, 1)[0]
-	} else {
-		fisrtImg.value = HistoryData.value.slice(0, 1)[0]
-	}
-	console.log(44, isTrue.value)
+	const pending = rows.find(item => ['submitted', 'waiting', 'running'].includes(item.status))
+	if (pending) timer = setTimeout(getHistoryList, 3000)
+	else loadingBar.finish()
+	firstImg.value = pending ?? rows[0]
 	getNullList()
 }
-const getNullList = () => {
-	console.log(55, isHistInfo.value)
-	if (isHistInfo.value) {
-		fisrtImg.value = {}
-	}
-	if (fisrtImg.value && JSON.stringify(fisrtImg.value) != '{}') {
-		console.log('imgs', fisrtImg.value)
-
-		if (fisrtImg.value.imgs.length > 0) {
-			imgViewList.value = fisrtImg.value.imgs
-			mainImg.value = fisrtImg.value.imgs[0].imgUrl
-		}
-		statusImg.value = fisrtImg.value.status
-		statusMsg.value = fisrtImg.value.failedReason
-		//console.log('这是请求的第一个状态', statusImg.value)
-	} else {
-		imgViewList.value = []
-		mainImg.value = ''
-		statusImg.value = ''
-		statusMsg.value = ''
-	}
+function getNullList() {
+	const current = isHistInfo.value ? undefined : firstImg.value
+	RepaintParams.value = current
+	imgViewList.value = current?.imgs ?? []
+	isImgAct.value = 0
+	mainImg.value = imgViewList.value[0]?.imgUrl ?? ''
+	statusImg.value = current?.status ?? ''
+	statusMsg.value = current?.failedReason ?? ''
 }
-onBeforeUnmount(() => {
-	clearTimeout(timer)
-})
-
-//study
+onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
@@ -694,7 +574,6 @@ onBeforeUnmount(() => {
 		</div>
 		<div class="w-[360px] min-w-[360px]">
 			<sliderComponent
-				:timer="timer"
 				:getparam="applyData"
 				ref="createComp"
 				:HistoryData="HistoryData"

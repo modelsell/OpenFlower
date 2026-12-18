@@ -1,4 +1,28 @@
 declare namespace Api {
+  interface ListQuery {
+    page?: number
+    size?: number
+    [filter: string]: string | number | boolean | null | undefined | string[]
+  }
+  interface NamedOption {
+    id: number
+    name: string
+  }
+  interface UserOption {
+    id: number
+    username: string
+  }
+  interface MenuCategory extends NamedOption {
+    sort: number | null
+  }
+  interface CatalogItem extends NamedOption {
+    order: number
+  }
+  interface SalesUserSettings {
+    userId: number
+    performanceRatio: number
+    salesOutletName: string
+  }
   interface RowsData<T = any> {
     total: number
     list: T[]

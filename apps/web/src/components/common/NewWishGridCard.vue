@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {} from 'vue'
+import { computed } from 'vue'
 import { useBasicLayout } from '@/hooks/useBasicLayout'
 import { useIsDark } from '@/hooks/useIsDark'
 import { downloadFileSimple } from '@/utils/wishCommon'
@@ -17,7 +17,16 @@ withDefaults(
 		priveiwImg?: string
 		downloadUrl?: string
 		failedReason?: string
-		newitem?: Object
+		newitem?: {
+			user_prompt?: string
+			aspect_ratio?: string
+			mode?: string
+			updatedAt?: string
+			createdAt?: string
+			originalImageUrl?: string
+			chinese_prompt?: string
+			fullPrompt?: string
+		}
 
 		// 修复后的图片
 		fixedImgSrc?: string
@@ -29,6 +38,7 @@ withDefaults(
 	}>(),
 	{
 		priview: true,
+		newitem: () => ({}),
 	}
 )
 const $emits = defineEmits<{
@@ -43,7 +53,7 @@ const logoPath = computed(() => authStore.globalConfig.clientFavoIconPath)
 const avatar = computed(() => authStore.userInfo.avatar)
 const { isMobile } = useBasicLayout()
 const regex = /^(.*?)(?=\s--)/
-function beforeDash(e) {
+function beforeDash(e = '') {
 	const match = e.match(regex)
 	if (match) {
 		const beforeDash = match[1]
@@ -52,7 +62,7 @@ function beforeDash(e) {
 		return '无'
 	}
 }
-function afterDash(e) {
+function afterDash(e = '') {
 	const match = e.match(regex)
 	if (match) {
 		const afterDash = e.slice(match[1].length)
@@ -62,7 +72,8 @@ function afterDash(e) {
 	}
 }
 const isDrak = useIsDark()
-function DateTime(e) {
+function DateTime(e?: string) {
+	if (!e) return ''
 	const date = new Date(e)
 	const year = date.getFullYear()
 	const month = (date.getMonth() + 1).toString().padStart(2, '0') // 月份是从0开始的
@@ -282,7 +293,7 @@ function DateTime(e) {
 												isMobile?'width: 2.75rem': 'width: 5.5rem'
 											]"
 									secondary
-									@click="downloadFileSimple(imgSrc)">
+									@click="imgSrc && downloadFileSimple(imgSrc)">
 									<div
 										class="flex items-center text-[#141718] space-x-[.625rem]">
 										<SvgIcon

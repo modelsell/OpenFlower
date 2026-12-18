@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick } from 'vue'
-import { NModal, NButton, NSelect, NPopover } from 'naive-ui'
+import { NModal, NButton, NSelect } from 'naive-ui'
 import { t } from '@/locales'
 import { uploadFileDirect } from '@/api/directUpload'
 import { SvgIcon } from '@/components/common'
@@ -150,7 +150,6 @@ async function initItems() {
 watch(() => props.images, (currentImages) => {
   if (!props.show) return
   const imageSet = new Set(currentImages)
-  const before = items.value.length
   items.value = items.value.filter(it => imageSet.has(it.url))
   // Clear selection if active item was removed
   if (activeItemId.value && !items.value.find(it => it.id === activeItemId.value)) {

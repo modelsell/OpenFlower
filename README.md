@@ -71,14 +71,14 @@ pnpm dev
 | `pnpm security:check` | 单独运行仓库安全规则；与 `check` 共用规则实现 |
 | `pnpm test` | 仓库与各应用测试 |
 | `pnpm --filter @openflower/api typecheck` | API 全量类型检查 |
-| `pnpm typecheck` | 所有应用类型检查；前端仍有待清理项 |
+| `pnpm typecheck` | 检查 Web、Admin 和 API 的类型 |
 | `pnpm build` | 构建 API、Web、Admin 和 Landing |
 | `pnpm test:runtime` | 在自动创建的临时 MySQL / Redis 中验证完整 API、鉴权和队列 |
 | `pnpm test:database` | 在临时 MySQL 中验证旧表清理、拒绝条件和恢复 |
-| `pnpm audit --audit-level high` | 检查锁定依赖的已知安全公告 |
+| `pnpm audit --audit-level low` | 检查锁定依赖的已知安全公告 |
 | `pnpm deploy:build` | 读取本地部署配置，生成发布包到 `build/openflower/` |
 
-Docker 集成测试不读取应用 `.env`，也不连接现有业务数据库。Web / Admin 的全量类型检查目前仍未全部通过；CI 将其结果单独展示，API 类型检查、测试与构建必须通过。详见[贡献指南](CONTRIBUTING.md)。
+Docker 集成测试不读取应用 `.env`，也不连接现有业务数据库。CI 要求所有应用的类型检查、测试、构建和依赖审计通过。详见[贡献指南](CONTRIBUTING.md)。
 
 ## Seedream 5.5
 

@@ -6,7 +6,6 @@ import { useRouter } from 'vue-router'
 const authStore = useAuthStore()
 const router = useRouter()
 const globalConfig = computed(() => authStore.globalConfig)
-const home = computed(() => globalConfig.value.clientHomePath || '/')
 import homeBg from '@/assets/homeBg.png'
 import bottomBg from '@/assets/Frame 971.png'
 

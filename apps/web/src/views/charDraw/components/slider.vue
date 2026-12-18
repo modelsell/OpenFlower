@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, onBeforeUnmount, onMounted } from 'vue'
-import { applyHistoryListAPI, delapplyHistoryAPI } from '@/api/apply'
+import { ref, onMounted } from 'vue'
+import { useBasicLayout } from '@/hooks/useBasicLayout'
+import { delapplyHistoryAPI } from '@/api/apply'
 import switchOptions from '@/components/base/switchOptions.vue'
 import WishScrollBar from '@/components/common/WishScrollBar.vue'
 import { useMessage, useDialog } from 'naive-ui'
-import { translateChina } from '@/api'
+const { isMobile } = useBasicLayout()
 const message = useMessage()
 const dialog = useDialog()
 
@@ -16,29 +17,25 @@ let props = defineProps([
 	'getHistoryList',
 ])
 const $emits = defineEmits(['checkImg', 'createImg', 'openHist'])
-console.log('params', props.getparam)
 
-console.log(props.getModel)
 
 const record = ref([
 	{ id: 1, tit: '工作区' },
 	{ id: 2, tit: '历史记录' },
 ])
-const HistoryData = ref([])
 
 let isSwitch = ref(1)
 //切换选项事件
 const changeSwitch = (value: number) => {
 	isSwitch.value = value
-	//console.log(isSwitch.value)
 	if (isSwitch.value == 1) {
 		//clearTimeout(timer)
 		isLookAct.value = 0
-		// $emits('openHist', false)
+		$emits('openHist', false)
 	}
 
 	if (isSwitch.value == 2) {
-		let oneData = props.HistoryData.slice(0, 1)[0]
+		const oneData = props.HistoryData?.[0]
 		if (
 			oneData &&
 			(oneData.status == 'waiting' || oneData.status == 'running')
@@ -49,51 +46,20 @@ const changeSwitch = (value: number) => {
 		}
 		//HistoryData.value = props.HistoryData
 
-		props.getHistoryList()
+		props.getHistoryList?.()
 	}
 }
 // const HistoryCount = ref(0)
 // //获取列表
 const page = ref(1)
 const pageSize = ref(10)
-// let isLoopIn = false
-// let timer: any = null
-// const getHistoryList = async () => {
-// 	isLoopIn = true
-// 	const { data } = await applyHistoryListAPI({
-// 		page: page.value,
-// 		pageSize: pageSize.value,
-// 	})
-// 	const { rows, count } = data
-// 	HistoryData.value = rows
-// 	HistoryCount.value = count
-// 	const curList = HistoryData.value.filter((item: any) =>
-// 		['submitted', 'waiting', 'running'].includes(item.status)
-// 	)
-// 	console.log(44, curList.length, curList.length > 0)
-// 	const fisrtImg = HistoryData.value.slice(0, 1)[0]
-// 	if (curList.length > 0) {
-// 		timer = setTimeout(() => {
-// 			getHistoryList()
-// 		}, 3000)
-// 	} else {
-// 		isLoopIn = false
-// 	}
-// 	$emits('createImg', fisrtImg)
-// }
-// onMounted(() => {
-// 	getHistoryList()
-// })
-// onBeforeUnmount(() => {
-// 	clearTimeout(timer)
-// })
 //触底
 const touchEnds = async () => {
 	if (pageSize.value >= props.HistoryCount) return
 	pageSize.value += 10
 	$emits('openHist', false)
 
-	await props.getHistoryList()
+	await props.getHistoryList?.()
 }
 //删除选择的历史记录
 
@@ -105,10 +71,9 @@ const delHistory = async (id: number) => {
 		negativeText: '取消',
 		onPositiveClick: () => {
 			delapplyHistoryAPI({ id }).then((res) => {
-				console.log(res)
-				if (!res.success) return message.error(res.message)
+				if (!res.success) return message.error(res.message || '删除失败')
 				message.success('删除绘制记录成功！')
-				getHistoryList()
+				props.getHistoryList?.()
 			})
 		},
 		onNegativeClick: () => {},
@@ -134,17 +99,6 @@ let options = ref([
 	{
 		label: '333',
 		value: '333',
-	},
-])
-
-let getDemoOpts = ref([
-	{
-		label: '采样器1',
-		value: '采样器1',
-	},
-	{
-		label: '采样器2',
-		value: '采样器2',
 	},
 ])
 
@@ -213,7 +167,7 @@ const vf = [
 	},
 ]
 
-let formState = reactive<{
+const formState = reactive<{
 	sdAppId: number
 	imgCount: number //图片数量
 	cfg_scale: number //提示词相关性
@@ -226,7 +180,7 @@ let formState = reactive<{
 	init_images: string //图片
 	customW: string
 	customH: string
-	denoisingStrengt: string //重绘幅度0-1
+	denoisingStrengt: number //重绘幅度0-1
 }>({
 	// 图片比例
 	sdAppId: 0,
@@ -241,35 +195,29 @@ let formState = reactive<{
 	init_images: '',
 	customW: '',
 	customH: '',
-	denoisingStrengt: '',
+	denoisingStrengt: 0,
 })
 
 onMounted(() => {
-	console.log(11, props.getparam, formState)
 
-	//formState.value = { ...props.getparam }
 	if (props.getparam) {
-		formState.cfg_scale = props.getparam.cfg_scale
+		formState.cfg_scale = props.getparam.cfg_scale ?? 0
 		if (props.getparam.imgCount) {
 			formState.imgCount = props.getparam.imgCount
 		}
 		if (props.getparam.scale) {
 			formState.scale = props.getparam.scale
 		}
-		formState.steps = props.getparam.steps
-		formState.seed = props.getparam.seed
+		formState.steps = props.getparam.steps ?? 0
+		formState.seed = props.getparam.seed ?? -1
 		if (props.getparam.imgQuality) {
 			formState.imgQuality = props.getparam.imgQuality
 		} else {
 			formState.imgQuality = '普通'
 		}
-		formState.negative_prompt = props.getparam.negative_prompt
-		formState.denoisingStrengt = props.getparam.denoisingStrengt
-		console.log('我是刚来的', formState)
+		formState.negative_prompt = props.getparam.negative_prompt ?? ''
+		formState.denoisingStrengt = Number(props.getparam.denoisingStrengt ?? props.getparam.denoisingStrength ?? 0)
 	}
-	// const { data } = translateChina(formState.negative_prompt)
-	// console.log('33', data)
-	//console.log(formState.value.cfg_scale)
 })
 defineExpose({ formState, page, pageSize })
 
@@ -296,7 +244,7 @@ let imgList = ref([
 	{ disabled: false, img: '../../src/assets/alipay.png' },
 	{ disabled: false, img: '../../src/assets/alipay.png' },
 ])
-let selectImg = ref([])
+const selectImg = ref<typeof imgList.value>([])
 //弹窗确定
 function comfirm() {
 	diaShow.value = false
@@ -317,20 +265,19 @@ function delImg(idx: number) {
 //选择查看
 const isLookAct = ref()
 function lookImg(imgs: any, imgUrl: any, id: number, item: any) {
-	let oneData = props.HistoryData.slice(0, 1)[0]
-	if (oneData.status == 'waiting' || oneData.status == 'running') {
+	const oneData = props.HistoryData?.[0]
+	if (oneData?.status == 'waiting' || oneData?.status == 'running') {
 		$emits('openHist', false)
 
 		return
 	} else {
 		$emits('checkImg', imgs, imgUrl, item)
 		isLookAct.value = id
-		formState = item
+		Object.assign(formState, item)
 	}
 
 	// const status=formState
 
-	console.log('form', formState)
 }
 //随机种子
 
@@ -581,7 +528,8 @@ function randomSeed() {
 							<n-input-number
 								v-model:value="formState.denoisingStrengt"
 								clearable
-								max="10"
+								:max="1"
+								:step="0.1"
 								min="0" />
 						</div>
 					</div>
@@ -599,7 +547,7 @@ function randomSeed() {
 							class="font-bold mb-[8px] mt-[12px] w-[200px] flex items-center">
 							种子
 						</div>
-						<n-input v-model:value="formState.seed" />
+						<n-input-number v-model:value="formState.seed" :show-button="false" />
 						<div
 							@click="randomSeed"
 							class="absolute right-[4px] rounded-md cursor-pointer">
@@ -647,7 +595,7 @@ function randomSeed() {
 						</div>
 					</div>
 					<div class="mt-[35px] flex flex-wrap">
-						<div v-for="(item, ii) in imgList">
+						<div v-for="(item, ii) in imgList" :key="ii">
 							<n-checkbox
 								v-model:checked="item.disabled"
 								style=""
@@ -677,7 +625,7 @@ function randomSeed() {
 		</template>
 		<template v-else-if="isSwitch == 2">
 			<!-- 没数据提示 -->
-			<template v-if="props.HistoryData.length <= 0">
+			<template v-if="!props.HistoryData?.length">
 				<div class="h-full flex flex-col items-center justify-center">
 					<img
 						src="@/assets/images/empty.png"

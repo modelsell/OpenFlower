@@ -70,7 +70,6 @@ function fotmatSetting(settings: any) {
   })
 }
 
-function onChange(val) {}
 
 
 onMounted(() => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch, withDefaults } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useIsDark } from '@/hooks/useIsDark'
 import { useAuthStore } from '@/store'
 

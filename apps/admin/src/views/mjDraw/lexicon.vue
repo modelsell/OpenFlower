@@ -14,7 +14,6 @@ import ImagesUpload from '@/components/ImageUpload/index.vue'
 
 import { WITHDRAW_STATUS_OPTIONS } from '@/constants/index'
 import LexiconApi from '@/api/modules/lexicon'
-import Api from '@/api/modules/app'
 
 const createStatus = ref<any>([])
 WITHDRAW_STATUS_OPTIONS.forEach((item) => {
@@ -39,12 +38,10 @@ const tableData = ref<Tp.Lexicon[]>([])
 async function queryDrawList() {
 	try {
 		loading.value = true
-		const res = await Api.getLexiconList(formInline)
-		loading.value = false
-		console.log('res', res.data)
-		// const { rows, count } = res.data
+		const res = await LexiconApi.getLexiconList(formInline)
 		total.value = res.data.total
 		tableData.value = res.data.list
+		loading.value = false
 	} catch (error) {
 		loading.value = false
 	}
@@ -276,6 +273,7 @@ const pageStore = reactive({
 					prop="category"
 					align="center"
 					label="所属类别" />
+				<!-- @vue-generic {Tp.Lexicon} -->
 				<el-table-column
 					prop="status"
 					align="center"
@@ -305,6 +303,7 @@ const pageStore = reactive({
 						<span v-else>没有图片嗷~</span>
 					</template>
 				</el-table-column>
+				<!-- @vue-generic {Tp.Lexicon} -->
 				<el-table-column
 					prop="userInfo"
 					align="center"

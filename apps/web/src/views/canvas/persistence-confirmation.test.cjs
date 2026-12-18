@@ -63,8 +63,11 @@ assert(
   'video generation should check node observation before starting',
 )
 
+// Live image streams are covered by canvasGenerationIdentity.spec.ts. The
+// pending recovery path must still persist images restored on a later visit.
+assert(source.includes('imageApi.resumeByTask(') && source.includes('imageApi.resumeByDbId('),
+  'image recovery should handle both task and database IDs')
 for (const marker of [
-  "reason: 'image-poll-result'",
   "reason: 'pending-image-result'",
   "reason: 'pending-video-result'",
   "reason: 'pending-music-result'",

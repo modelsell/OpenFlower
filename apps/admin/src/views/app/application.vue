@@ -66,7 +66,7 @@ const rules = reactive<FormRules>({
 	status: [{ required: true, message: '请选择App状态', trigger: 'change' }],
 })
 
-const tableData = ref([])
+const tableData = ref<Api.CatalogItem[]>([])
 
 interface CatItem {
 	id: number
@@ -354,7 +354,7 @@ onMounted(() => {
 					label="是否共享"
 					width="100">
 					<template #default="scope">
-						<el-tag :type="scope.row.public ? 'success' : ''">
+						<el-tag :type="scope.row.public ? 'success' : 'primary'">
 							{{ scope.row.public ? '共享' : '私有' }}
 						</el-tag>
 					</template>
@@ -364,7 +364,7 @@ onMounted(() => {
 					label="应用创建角色"
 					width="120">
 					<template #default="scope">
-						<el-tag :type="scope.row.role === 'system' ? 'success' : ''">
+						<el-tag :type="scope.row.role === 'system' ? 'success' : 'primary'">
 							{{ scope.row.role === 'system' ? '系统' : '用户' }}
 						</el-tag>
 					</template>

@@ -167,13 +167,7 @@ async function createImg(type: 'fast' | 'relax', text?: string) {
     message.success(t('creation.form.taskAdded'))
     return
   }
-  return createFluxImg(type)
-}
 
-async function createFluxImg(type: 'fast' | 'relax' = 'fast') {
-  if (isModelsellSupplierSwitching()) return message.warning('请等待供应商切换完成')
-
-  if (isMidjourney.value) return createImg(type)
   const prompt = (form.prompt || props.puvaluet).trim()
   if (!prompt) return message.error(t('creation.form.promptRequired'))
   if (!form.modelId) return message.error(t('creation.form.noModels'))
@@ -206,6 +200,10 @@ async function createFluxImg(type: 'fast' | 'relax' = 'fast') {
   await fetchDrawTaskAPI(payload)
   emit('drawCreate')
   message.success(t('creation.form.taskAdded'))
+}
+
+function createFluxImg(type: 'fast' | 'relax' = 'fast') {
+  return createImg(type)
 }
 
 function dospQuery(prompt?: string) {

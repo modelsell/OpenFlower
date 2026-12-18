@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {} from "vue";
 // import avatarImg from "@/assets/avatar.png";
-// import { useAuthStore } from "@/store";
 import type { ResData } from "@/api/types";
 import { downloadFileSimple } from "@/utils/wishCommon";
 import { DelReplicateApi } from "@/api";
@@ -11,7 +10,6 @@ import {
 } from "naive-ui";
 // import { removeImgUrl } from '@/utils/wishCommon'
 import WishGridCard from "@/components/common/WishGridCard.vue";
-import { useAuthStore } from "@/store";
 
 
 const ms = useMessage();
@@ -32,7 +30,7 @@ const $emits = defineEmits<{
 async function handleDeleteDraw(item?: Tp.ReplicateInfo) {
   const { id } = item || props.info;
   const res: ResData = await DelReplicateApi(id);
-  if (!res.success) return ms.error(res.message);
+  if (!res.success) return ms.error(res.message || '删除记录失败，请重试');
   ms.success("删除记录成功！");
   $emits("queryData");
 }

@@ -28,7 +28,6 @@ import {
 	fetchDelMineAppAPI,
 	fetchQueryAppCatsAPI,
 } from '@/api/appStore'
-import { useBasicLayout } from '@/hooks/useBasicLayout'
 import type { ResData } from '@/api/types'
 import { fetchQueryModelsListAPI } from '@/api/models'
 import { uploadFileDirect } from '@/api/directUpload'
@@ -101,7 +100,6 @@ const rules: FormRules = {
 	public: [{ required: true, message: '请选择是否公开' }],
 }
 
-const { isMobile } = useBasicLayout()
 const ms = useMessage()
 const router = useRouter()
 const catList = ref([])
@@ -139,7 +137,7 @@ async function queryCats() {
 
 /* del app */
 async function handleDelApp(app: MineApp) {
-	const res = await fetchDelMineAppAPI({ id: app.appId })
+	const res = await fetchDelMineAppAPI<string>({ id: app.appId })
 	ms.success(res.data)
 	appCatStore.queryMineApps()
 }
@@ -150,6 +148,7 @@ async function handleUpdateFileList(val: UploadFileInfo[]) {
 		coverImgFile.value = null
 	} else {
 		const file = val[0].file
+		if (!file) return
 		coverImgFile.value = file
 		const res = await uploadFileDirect(file)
 		if (res.data) appForm.value.coverImg = res.data
@@ -157,21 +156,18 @@ async function handleUpdateFileList(val: UploadFileInfo[]) {
 	}
 }
 
-function handleBeforeUpload({ file, fileList }) {
-	return new Promise((resolve, reject) => {
-		const { size, type } = file.file
-		/* 如果类型不是png或者jpg jpeg告诉不能上传 */
-		if (type !== 'image/png' && type !== 'image/jpg' && type !== 'image/jpeg') {
-			ms.error('只能上传png/jpg/jpeg格式的图片')
-			return resolve(false)
-		}
-		/* 如果图片大于300k 提示太大 */
-		if (size > 300 * 1024) {
-			ms.error('图片大小不能超过300k')
-			return resolve(false)
-		}
-		resolve(true)
-	})
+function handleBeforeUpload({ file }: { file: UploadFileInfo }) {
+	if (!file.file) return false
+	const { size, type } = file.file
+	if (!['image/png', 'image/jpg', 'image/jpeg'].includes(type)) {
+		ms.error('只能上传png/jpg/jpeg格式的图片')
+		return false
+	}
+	if (size > 300 * 1024) {
+		ms.error('图片大小不能超过300k')
+		return false
+	}
+	return true
 }
 
 onMounted(() => {
@@ -282,7 +278,7 @@ function handlerSubmit() {
 				v-if="false">
 				<div
 					v-for="item in mineApps"
-					:key="item.id"
+					:key="item.appId"
 					class="relative cursor-pointer bg-[#F7F7FA] dark:bg-[#18181C] border-[#e0e0e0] dark:border-neutral-800 p-4 pt-2 border primaryRadius flex flex-col justify-center items-center select-none"
 					@click="handleRunApp(item)">
 					<div class="w-full h-16 flex items-center mb-3">
@@ -418,7 +414,7 @@ function handlerSubmit() {
 						<NInput
 							v-model:value="appForm.name"
 							placeholder="请输入您的应用名称"
-							type="name"
+							type="text"
 							:maxlength="30"
 							show-name-on="click"
 							tabindex="0" />

@@ -12,14 +12,15 @@ git rev-parse HEAD
 pnpm install --frozen-lockfile
 pnpm check
 pnpm test
-pnpm --filter @openflower/api typecheck
+pnpm --filter @openflower/web test:canvas
+pnpm typecheck
 pnpm test:runtime
 pnpm test:database
 pnpm build
-pnpm audit --audit-level high
+pnpm audit --audit-level low
 ```
 
-按[贡献指南](../../CONTRIBUTING.md)单独检查 Web 和 Admin 类型错误。核对发布包内容，确认未夹带环境文件、用户上传、私有媒体、日志、证书、数据库、备份或运维记录。浏览器可读取构建时写入前端的配置，所有 `VITE_*` 变量都应按公开信息处理。
+按[贡献指南](../../CONTRIBUTING.md)确认所有应用的类型检查通过。核对发布包内容，确认未夹带环境文件、用户上传、私有媒体、日志、证书、数据库、备份或运维记录。浏览器可读取构建时写入前端的配置，所有 `VITE_*` 变量都应按公开信息处理。
 
 ## 2. 分开检查当前版本与远程历史
 

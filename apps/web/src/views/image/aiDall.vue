@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { useMessage, NButton, NSelect, NInput } from 'naive-ui'
-import { drawReImg, gptFetch, mlog, upImg } from '@/api'
-import { homeStore } from '@/store'
-import { SvgIcon } from '@/components/common'
+import { ref } from 'vue'
+import { useMessage } from 'naive-ui'
+import { drawReImg } from '@/api'
 import HotToast from './components/HotToast.vue'
 import WishGetBase64Imgs from '@/components/common/WishGetBase64Imgs.vue'
 import drawBtns from './components/drawBtns.vue'
@@ -11,82 +9,6 @@ defineProps<{
 	mjDrawConfig: Tp.mjDrawConfig
 }>()
 const ms = useMessage()
-const config = ref({
-	model: [
-		{ label: 'DALL·E 3', value: 'dall-e-3' },
-		{ label: 'DALL·E 2', value: 'dall-e-2' },
-	],
-})
-const st = ref({ isGo: false })
-const f = ref({ size: '1024x1024', prompt: '', model: 'dall-e-3', n: 1 })
-const isDisabled = computed(() => {
-	if (st.value.isGo) return true
-	if (f.value.prompt.trim() == '') return true
-	return false
-})
-const create = async () => {
-	// const d= await gptFetch('/v1/embeddings',{
-	// "input":  f.value.prompt,
-	// "model": "text-embedding-ada-002"
-	// });
-	// mlog('test',d );
-	//return ;
-	let obj = {
-		action: 'gpt.dall-e-3',
-		data: f.value,
-	}
-	homeStore.setMyData({ act: 'draw', actData: obj })
-	st.value.isGo = true
-}
-watch(
-	() => homeStore.myData.act,
-	(n) => {
-		if (n == 'dallReload') {
-			st.value.isGo = false
-			f.value.prompt = ''
-		}
-		if (n == 'updateChat') st.value.isGo = false
-	}
-)
-
-const dimensionsList = computed(() => {
-	if (f.value.model == 'dall-e-2') {
-		return [
-			{
-				label: '1024px*1024px',
-				value: '1024x1024',
-			},
-			{
-				label: '512px*512px',
-				value: '512x512',
-			},
-			{
-				label: '258px*258px',
-				value: '256x256',
-			},
-		]
-	}
-	return [
-		{
-			label: '1024px*1024px',
-			value: '1024x1024',
-		},
-		{
-			label: '1792px*1024px',
-			value: '1792x1024',
-		},
-		{
-			label: '1024px*1792px',
-			value: '1024x1792',
-		},
-	]
-})
-watch(
-	() => f.value.model,
-	(n) => {
-		f.value.size = '1024x1024'
-	}
-)
 const base64List = ref<string[]>([])
 const $emit = defineEmits(['drawCreate'])
 const createImg = async (type: Tp.speedType) => {
@@ -97,8 +19,7 @@ const createImg = async (type: Tp.speedType) => {
 		operation: 'describe',
 		model:"MJ"
 	}
-	const resp = await drawReImg(data)
-	console.log('aiBlend.vue createImg resp:', resp)
+	await drawReImg(data)
 	$emit('drawCreate', data)
 	ms.success('操作成功!')
 }

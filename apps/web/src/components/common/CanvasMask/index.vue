@@ -65,7 +65,6 @@ const computedHeight = ref(0);
 const scaleRatio = ref(0);
 
 onMounted(() => {
-	const ctx: any = canvas.value.getContext("2d");
 	const backgroundCtx = backgroundCanvas.value?.getContext("2d");
 	baseImage.src = props.src;
 	baseImage.onload = () => {

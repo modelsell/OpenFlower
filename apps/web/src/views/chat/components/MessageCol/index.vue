@@ -1,13 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { NDropdown, useMessage } from 'naive-ui'
+import { ref } from 'vue'
+import { useMessage } from 'naive-ui'
 import AvatarComponent from './Avatar.vue'
 import TextComponent from '../Message/Text.vue'
 import { copyText } from '@/utils/format'
-import { useIconRender } from '@/hooks/useIconRender'
-import { t } from '@/locales'
-import { useBasicLayout } from '@/hooks/useBasicLayout'
-import { SvgIcon } from '@/components/common'
 
 interface Props {
 	dateTime?: string
@@ -26,56 +22,12 @@ interface Emit {
 const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
 const ms = useMessage()
-const { isMobile } = useBasicLayout()
 
-const { iconRender } = useIconRender()
 
-const textRef = ref<HTMLElement>()
 
 const asRawText = ref(props.inversion)
 
 const messageRef = ref<HTMLElement>()
-
-const options = computed(() => {
-	const common = [
-		{
-			label: t('chat.copy'),
-			key: 'copyText',
-			icon: iconRender({ icon: 'ri:file-copy-2-line' }),
-		},
-		{
-			label: t('common.delete'),
-			key: 'delete',
-			icon: iconRender({ icon: 'ri:delete-bin-line' }),
-		},
-	]
-
-	if (!props.inversion) {
-		common.unshift({
-			label: asRawText.value ? t('chat.preview') : t('chat.showRawText'),
-			key: 'toggleRenderType',
-			icon: iconRender({
-				icon: asRawText.value ? 'ic:outline-code-off' : 'ic:outline-code',
-			}),
-		})
-	}
-
-	return common
-})
-
-function handleSelect(key: 'copyText' | 'delete' | 'toggleRenderType') {
-	switch (key) {
-		case 'copyText':
-			copyText({ text: props.text ?? '' })
-			ms.success('复制成功！')
-			return
-		case 'toggleRenderType':
-			asRawText.value = !asRawText.value
-			return
-		case 'delete':
-			emit('delete')
-	}
-}
 
 function handleDetele() {
 	emit('delete')
@@ -111,7 +63,6 @@ function handleRegenerate() {
 				<TextComponent
 					isColumn
 					:info="info"
-					ref="textRef"
 					:date-time="dateTime"
 					:inversion="inversion"
 					:error="error"

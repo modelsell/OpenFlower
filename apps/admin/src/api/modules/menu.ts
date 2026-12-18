@@ -1,7 +1,7 @@
 import api from '../index'
 
 export default {
-  quertMenu: params => api.get('menu/query', { params }),
+  quertMenu: (params: { menuPlatform: number }) => api.get('menu/query', { params }),
   visibleMenu: (data: { id: number }) => api.post('menu/visible', data),
   setMenu: (data: any) => api.post('menu/setMenu', data),
   delMenu: (data: any) => api.post('menu/delete', data),

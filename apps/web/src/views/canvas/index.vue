@@ -1,18 +1,17 @@
 <script setup lang="ts">
 import { MediaTaskStream } from '@/api/sse/mediaTaskStream'
 import { createParser } from 'eventsource-parser'
-import { ref, onMounted, watch, onBeforeUnmount, h, nextTick, computed, defineAsyncComponent, provide } from 'vue'
+import { ref, type Ref, onMounted, watch, onBeforeUnmount, h, nextTick, computed, defineAsyncComponent, provide } from 'vue'
 import ELK from 'elkjs/lib/elk.bundled.js'
-import { VueFlow, useVueFlow, type Node, type Edge } from '@vue-flow/core'
+import { useVueFlow, type Node, type Edge } from '@vue-flow/core'
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
 import '@vue-flow/node-resizer/dist/style.css'
-import { fetchMidjourneyDrawList } from '@/api'
 import { useAuthStore, useAssetStore } from '@/store'
 import { useRouter } from 'vue-router'
 import { useRoute } from 'vue-router'
 import { useMessage } from 'naive-ui'
-import { fetchCanvasAutosave, fetchCanvasCreate, fetchCanvasDetail, fetchCanvasListByTeam, fetchCanvasPublicDetail, fetchCanvasUpdate, fetchMoveCanvas, updateCanvasShare, fetchCanvasShareInfo, fetchCanvasPendingTasks, consumeCanvasPendingTask, confirmCanvasQuarantine, fetchLatestCanvasQuarantine, dismissCanvasQuarantine, type CanvasPendingTask } from '@/api/canvasProject'
+import { fetchCanvasCreate, fetchCanvasDetail, fetchCanvasListByTeam, fetchCanvasUpdate, fetchMoveCanvas, updateCanvasShare, fetchCanvasShareInfo, fetchCanvasPendingTasks, consumeCanvasPendingTask, confirmCanvasQuarantine, fetchLatestCanvasQuarantine, dismissCanvasQuarantine, type CanvasPendingTask } from '@/api/canvasProject'
 import { fetchCanvasTemplateList, type CanvasTemplateItem } from '@/api/canvasTemplate'
 import { updateCanvasTeamShareAPI, getTeamInfoAPI, getMyJoinedTeamsAPI } from '@/api/team'
 
@@ -45,7 +44,6 @@ const collageVisible = ref(false)
 const collageNodeId = ref('')
 const collageImages = ref<string[]>([])
 const collageInitialState = ref<any>(null)
-const collageModalRef = ref<{ removeImageByUrl: (url: string) => void } | null>(null)
 
 // Watermark removal modal state
 const watermarkModalVisible = ref(false)
@@ -60,10 +58,7 @@ const CanvasSyncDebugPanel = defineAsyncComponent(() => import('./components/ove
 
 let promptRefsApi: ReturnType<typeof useCanvasPromptRefs> | null = null
 function getConnectedTextSources(targetId: string) { return promptRefsApi ? promptRefsApi.getConnectedTextSources(targetId) : [] }
-function getPromptRefOrder(targetId: string, ids: string[]) { return promptRefsApi ? promptRefsApi.getPromptRefOrder(targetId, ids) : ids }
-function setPromptForTarget(targetId: string, prompt: string, order: string[]) { promptRefsApi?.setPromptForTarget(targetId, prompt, order) }
 function applyMergedPromptToTarget(targetId: string) { promptRefsApi?.applyMergedPromptToTarget(targetId) }
-function updatePromptOrder(targetId: string, order: string[]) { promptRefsApi?.updatePromptOrder(targetId, order) }
 function refreshDownstreamPrompts(textNodeId: string, prevContent?: string, nextContent?: string) { promptRefsApi?.refreshDownstreamPrompts(textNodeId, prevContent, nextContent) }
 function refreshAllMergedPrompts() { if (promptRefsApi) promptRefsApi.refreshAllMergedPromptsFromNodes(nodes.value as any[]) }
 function getOrderedTextRefs(targetId: string) { return promptRefsApi ? promptRefsApi.getOrderedTextRefs(targetId) : [] }
@@ -123,7 +118,7 @@ import { useCanvasConnectMenu } from './composables/useCanvasConnectMenu'
 import { useCanvasConnectEdges } from './composables/useCanvasConnectEdges'
 import { useCanvasInteractions } from './composables/useCanvasInteractions'
 import { useYjsCollab } from './composables/useYjsCollab'
-import { sanitizeNodes, sanitizeEdges, idsEqual, sanitizeNodePayload } from './composables/utils/sanitize'
+import { sanitizeNodes, sanitizeEdges, idsEqual } from './composables/utils/sanitize'
 import { pickNonOverlappingCanvasPosition } from './composables/utils/orphanLayout'
 import { useCanvasEdgeIndex } from './composables/useCanvasEdgeIndex'
 import { useCanvasLoadingState } from './composables/useCanvasLoadingState'
@@ -239,15 +234,15 @@ const historyVisible = ref(false)
 const layerPanelVisible = ref(false)
 const elk = new ELK()
 
-const nodes = ref<Node[]>([])
-const edges = ref<Edge[]>([])
+const nodes: Ref<Node[]> = ref([])
+const edges: Ref<Edge[]> = ref([])
 const canvasWrapRef = ref<HTMLElement | null>(null)
 
 const snapshotUrl = ref('')
 const coverSetAttempted = ref(false)
 
 const edgeIndex = useCanvasEdgeIndex(edges)
-const { edgesBySource, edgesByTarget, addEdgeIndex, removeEdgeIndex, rebuildEdgeIndex } = edgeIndex
+const { edgesByTarget, addEdgeIndex, removeEdgeIndex, rebuildEdgeIndex } = edgeIndex
 const loadingState = useCanvasLoadingState({ nodes, edges, edgeIndex })
 const { setEdgesRunningFor, updateNodeLoadingState, removeNodeLoadingState, refreshNodeLoadingMap, isNodeLoading } = loadingState
 
@@ -521,7 +516,7 @@ let projectCanvasLoadSeq = 0
 const { subjectLibrary, loadSubjectLibrary, extractSubjectsFromPrompt, buildViduSubjectsList, mergeViduSubjectsWithRefs, applySubjectRefToBody } = useSubjectLibrary(currentTeamId)
 
 
-const { project, screenToFlowCoordinate, viewport, updateNodeData: _updateNodeData, findNode, updateNodeInternals, onPaneClick, onPaneContextMenu, onNodeContextMenu, onNodesChange, onEdgesChange, onNodeDragStart, onNodeDrag, onNodeDragStop, onNodeClick, zoomIn, zoomOut, fitView, setCenter, setViewport, fitBounds, zoomTo, getSelectedNodes, addSelectedNodes, removeSelectedNodes, applyNodeChanges, applyEdgeChanges } = useVueFlow()
+const { project, screenToFlowCoordinate, viewport, updateNodeData: _updateNodeData, findNode, updateNodeInternals, onPaneClick, onPaneContextMenu, onNodeContextMenu, onNodesChange, onEdgesChange, onNodeDragStart, onNodeDrag, onNodeDragStop, onNodeClick, zoomIn, zoomOut, fitView, setCenter, setViewport, zoomTo, getSelectedNodes, addSelectedNodes, removeSelectedNodes, applyNodeChanges, applyEdgeChanges } = useVueFlow()
 const selectionApi = useCanvasSelection({ nodes, getSelectedNodes })
 const { selectedNodes, selectedNodeCount, selectedIsGroup, canGroupSelected, canUngroupSelected, showMultiSelectToolbar } = selectionApi
 const multiSelectToolbarPos = ref<{ x: number; y: number } | null>(null)
@@ -1278,11 +1273,11 @@ const {
   imgOmniWeightOw,
   getImgListByGroup,
   setImgListByGroup,
+  imgDragSource,
   onImgDragStart,
   onImgDrop,
   onImagePromptBlur,
 } = useCanvasImageRefs({ imgActiveNodeId, findNode, updateNodeData, safeSendCanvasCollabEvent })
-const imgPollingTimers: Record<string, any> = {}
 
 function onLLMPromptBlur() {
   const id = llmActiveNodeId.value
@@ -1291,12 +1286,12 @@ function onLLMPromptBlur() {
 }
 
 const authStore2 = useAuthStore()
-const globalConfig = computed(() => authStore2.globalConfig || {})
+const globalConfig = computed<Readonly<Record<string, unknown>>>(() => authStore2.globalConfig || {})
 function toNum(v: any, d = 0) { const n = Number(v); return isNaN(n) ? d : n }
 
 
 const seedanceDeduct = computed(() => {
-  const cfg = globalConfig.value || {}
+  const cfg = globalConfig.value
   const mode = videoMode.value
   if (!(mode === 'seedance-lite' || mode === 'seedance-pro')) return undefined
   const dur = String(videoSeconds.value || 5)
@@ -1308,7 +1303,7 @@ const seedanceDeduct = computed(() => {
 })
 
 const viduDeduct = computed(() => {
-  const cfg = globalConfig.value || {}
+  const cfg = globalConfig.value
   const mode = videoMode.value
   if (!(mode === 'viduq2' || mode === 'viduq2-pro' || mode === 'viduq2-turbo' || mode === 'viduq3-pro' || mode === 'viduq3-turbo')) return undefined
   // 按 5/10 两档计费：≤5s 用 _5_ 档，>5s 用 _10_ 档（与后端保持一致）
@@ -1322,17 +1317,17 @@ const viduDeduct = computed(() => {
 })
 
 const wanDeduct = computed(() => {
-  const cfg = globalConfig.value || {}
+  const cfg = globalConfig.value
   const mode = videoMode.value
   if (mode === 'happyhorse') {
     // HappyHorse 按秒计费（720P 9/s，1080P 16/s）
     const s = Number(videoSeconds.value || 5)
     const r = String(videoResolution.value || '720P').toUpperCase()
     if (r === '1080P') {
-      const rate = toNum((cfg as any).happyhorseRate1080P, 16)
+      const rate = toNum(cfg.happyhorseRate1080P, 16)
       return Math.ceil(s * rate)
     } else {
-      const rate = toNum((cfg as any).happyhorseRate720P, 9)
+      const rate = toNum(cfg.happyhorseRate720P, 9)
       return Math.ceil(s * rate)
     }
   }
@@ -1341,12 +1336,12 @@ const wanDeduct = computed(() => {
     const s = Number(videoSeconds.value || 5)
     const r = String(videoResolution.value || '1080P').toUpperCase()
     if (r === '1080P') {
-      const base = toNum((cfg as any).wan27Base1080P, 20)
-      const step = toNum((cfg as any).wan27Step1080P, 10)
+      const base = toNum(cfg.wan27Base1080P, 20)
+      const step = toNum(cfg.wan27Step1080P, 10)
       return base + Math.max(0, s - 2) * step
     } else {
-      const base = toNum((cfg as any).wan27Base720P, 12)
-      const step = toNum((cfg as any).wan27Step720P, 6)
+      const base = toNum(cfg.wan27Base720P, 12)
+      const step = toNum(cfg.wan27Step720P, 6)
       return base + Math.max(0, s - 2) * step
     }
   }
@@ -1360,23 +1355,11 @@ const wanDeduct = computed(() => {
     `wanVideoPrice_${dur}_${res}`,
   ]
   for (const k of candidates) {
-    const n = Number((cfg as any)[k])
+    const n = Number(cfg[k])
     if (!isNaN(n)) return n
   }
   return undefined
 })
-
-function fluxScaleFormat(scale: string) {
-  const obj: Record<string, string> = {
-    '1:1': '1024x1024',
-    '3:2': '512x1024',
-    '3:4': '960x1280',
-    '4:3': '1280x960',
-    '9:16': '768x1366',
-    '16:9': '1366x768',
-  }
-  return obj[scale] || '1024x1024'
-}
 
 function orderConnectedRefs(connected: string[], savedOrder: string[]) {
   const current = Array.from(new Set((connected || []).map((u) => String(u || '').trim()).filter(Boolean)))
@@ -1387,7 +1370,7 @@ function orderConnectedRefs(connected: string[], savedOrder: string[]) {
 }
 
 function toAccel(url: string) {
-  const accel = (globalConfig.value as any)?.aliOssAcceleratedDomain
+  const accel = globalConfig.value.aliOssAcceleratedDomain
   if (!accel || typeof accel !== 'string') return url
   const host = /^http(s)?:\/\//.test(accel) ? accel : `https://${accel}`
   return url.replace(/(http[s]?:\/\/)[^\/\s]*/, host)
@@ -1423,6 +1406,7 @@ const {
   videoRefImages,
   videoHeadImage,
   videoTailImage,
+  videoDragSource,
   onVideoThumbDragStart,
   onVideoDropToHead,
   onVideoDropToTail,
@@ -2105,7 +2089,6 @@ watch(musicPrompt, (v) => {
   updateNodeData(id, { musicGenInfo: { ...prev, prompt: v, title: musicTitle.value, category: musicCategory.value, modelVersion: musicVersion.value === 6 ? 'v6' : musicVersion.value === 5 ? 'v5' : musicVersion.value === 4.5 ? 'v4.5' : 'v3', mv: musicMv.value, instrumental: musicInstrumental.value, songMood: musicSongMood.value, time: Date.now() } } as any)
   scheduleNodeParamFlush('music', id)
 })
-const videoPollingTimers: Record<string, any> = {}
 const videoEls: Record<string, HTMLVideoElement | null> = {}
 const imagePreviewVisible = ref(false)
 const imagePreviewUrls = ref<string[]>([])
@@ -2492,7 +2475,6 @@ function updateVideoPanelPosition() {
   const rect = el.getBoundingClientRect()
   videoPanelPos.value = { x: rect.left, y: rect.bottom + 8 }
 }
- function getUpstreamOutputs(targetId: string): Array<{ label: string; value: string }> { const api = useNodePropagation({ findNode, updateNodeData, safeSendCanvasCollabEvent }); return api.getUpstreamOutputs(edges.value as any[], targetId) }
 
 function getConnectedImageRefs(targetId: string): string[] {
   const api = useNodePropagation({ findNode, updateNodeData, safeSendCanvasCollabEvent })
@@ -3034,35 +3016,6 @@ function startMusicStream(nodeId: string, dbId: string, startedCanvasId = String
   } catch {}
 }
 
-async function startPollForImage(id: string, marker: string) {
-  if (imgPollingTimers[id]) { try { clearTimeout(imgPollingTimers[id]) } catch {} }
-  const poll = async () => {
-    try {
-      const rsp: any = await fetchMidjourneyDrawList({ page: 1, size: 12 })
-      const rows: any[] = rsp?.data?.rows || []
-      const hit = rows.find((r: any) => String(r?.chinese_prompt || '').includes(marker))
-      if (hit) {
-        let url = ''
-        try {
-          const fi = typeof hit.fileInfo === 'string' ? JSON.parse(hit.fileInfo || '{}') : (hit.fileInfo || {})
-          url = fi?.cosUrl || ''
-        } catch {}
-        if (!url) {
-          const mi = typeof hit.messageInfo === 'string' ? JSON.parse(hit.messageInfo || '{}') : (hit.messageInfo || {})
-          url = mi?.imageUrl || hit?.imageUrl || ''
-        }
-        if (url) {
-          setEdgesRunningFor(id, false)
-          commitCanvasNodeUpdate(id, { title: '生成图片', content: url, isObjectUrl: false, isLoading: false }, { reason: 'image-poll-result' })
-          return
-        }
-      }
-    } catch {}
-    imgPollingTimers[id] = setTimeout(poll, 5000)
-  }
-  poll()
-}
-
 function onTextFocus(id: string) {
   try {
     const n = findNode(id) as any
@@ -3104,16 +3057,15 @@ function commitEditTitle(id: string, e: FocusEvent) {
   releaseLock(id)
 }
 
-
-let nextId = 1
 function clearAll() {
+  if (editingDisabled.value || isShareView.value || persistQuarantine.value) return
   if (hasPendingPersistNodes()) {
     warnPendingPersist()
     return
   }
   const opId = createCanvasOpId('canvas_clear')
-  const prevNodes = cloneCanvasValue(nodes.value as any[])
-  const prevEdges = cloneCanvasValue(edges.value as any[])
+  const prevNodes = cloneCanvasValue(nodes.value)
+  const prevEdges = cloneCanvasValue(edges.value)
   const sent = safeSendCanvasCollabEvent('canvas_clear', { opId })
   if (!sent) {
     warnCanvasSyncing('clear')
@@ -3124,29 +3076,9 @@ function clearAll() {
 }
 
 function syncEdgeRunningWithNodes() {
-  try {
-    if (syncingEdgeRunning.value) return
-    const loading = new Set<string>(
-      (nodes.value as any[]).filter((n: any) => !!(n as any)?.data?.isLoading).map((n: any) => String((n as any)?.id || ''))
-    )
-    let changed = false
-    const nextEdges = (edges.value as any[]).map((e: any) => {
-      const src = String((e as any).source || '')
-      const tgt = String((e as any).target || '')
-      const running = loading.has(src) || loading.has(tgt)
-      const cls = String((e as any).class || '')
-      const has = cls.split(' ').includes('edge-running')
-      const next = running ? (has ? cls : (cls ? cls + ' edge-running' : 'edge-running')) : (has ? cls.replace(/\bedge-running\b/g, '').trim() : cls)
-      const animated = running
-      if (next !== cls || animated !== (e as any).animated) changed = true
-      return { ...e, class: next, animated }
-    }) as any
-    if (changed) {
-      syncingEdgeRunning.value = true
-      graph.setEdges(nextEdges as any)
-      syncingEdgeRunning.value = false
-    }
-  } catch {}
+  pauseStuckHiddenRecovery(800)
+  scheduleVisibilityUpdate()
+  refreshNodeLoadingMap()
 }
 
 async function checkPendingNodes(isColdStart = false) {
@@ -3743,7 +3675,6 @@ async function loadCanvasById(canvasIdRaw: any, opts: { resetConnection?: boolea
       try {
         const t = rsp?.tags || rsp?.data?.tags || []
         canvasTags.value = Array.isArray(t) ? t : (typeof t === 'string' ? t.split(',') : [])
-        publishToFeatured.value = canvasTags.value.includes('featured')
       } catch {}
       try { canvasCategory.value = String(rsp?.category ?? rsp?.data?.category ?? '') } catch {}
       // 解析画布所属项目信息（面包屑导航用）
@@ -3876,8 +3807,6 @@ const {
   justReleasedForConnectAt,
   connectMenuOptions,
   connectExistingTargets,
-  connectQuickQuery,
-  connectQuickInput,
   clearConnectHover,
   updateConnectHoverAt,
   onConnectStart,
@@ -4058,7 +3987,7 @@ async function loadProjectCanvasOptions() {
           canvasProjectId: canvas?.canvasProjectId == null ? null : Number(canvas.canvasProjectId),
         }
       })
-      .filter((item): item is CanvasSwitcherItem => !!item)
+      .filter(item => item !== null)
   } catch {
     if (loadSeq === projectCanvasLoadSeq)
       projectCanvasOptions.value = []
@@ -4457,7 +4386,6 @@ const teamShareActive = ref(false)
 const sharePanelShow = ref(false)
 const canvasTags = ref<string[]>([])
 const canvasCategory = ref('')
-const publishToFeatured = ref(false)
 const isOwner = ref(false)
 // 取消成员列表：团队共享开启后默认全体成员可见
 const sharePreviewActive = ref(false)
@@ -4528,24 +4456,6 @@ async function onPublicToggle(v: boolean) {
   // When enabling public, also enable share and generate link
   if (v && !sharePreviewActive.value) {
     await onTogglePreviewShare(true)
-  }
-}
-async function onToggleFeatured(v: boolean) {
-  if (!currentCanvasId.value) return
-  publishToFeatured.value = v
-  if (v) {
-    if (!canvasTags.value.includes('featured')) canvasTags.value.push('featured')
-  } else {
-    canvasTags.value = canvasTags.value.filter(t => t !== 'featured')
-  }
-  try {
-    await fetchCanvasUpdate({ canvasId: String(currentCanvasId.value), tags: canvasTags.value } as any)
-    ms.success(v ? t('canvas.toolbar.publishSuccess') : t('canvas.toolbar.removedFromFeatured'))
-  } catch {
-    ms.error('操作失败')
-    publishToFeatured.value = !v
-    if (!v) canvasTags.value.push('featured')
-    else canvasTags.value = canvasTags.value.filter(t => t !== 'featured')
   }
 }
 // ========== 发布 Modal ==========
@@ -4759,47 +4669,26 @@ async function resolveCommentNode(nodeId: string, threadId: number | string) {
 
 function removeCommentNode(nodeId: string) { try { deleteNode(nodeId) } catch {} }
 
-function onLocateThread(threadId: number | string) {
-  try {
-    const t = (commentsStore as any).threads?.find?.((x: any) => String(x.id) === String(threadId))
-    let tx = Number(t?.x || 0)
-    let ty = Number(t?.y || 0)
-    const nid = String(t?.nodeId || '')
-    if (nid) {
-      const node = findNode(nid as string) as any
-      if (node && node.position) {
-        const x = Number(node.position.x || tx)
-        const y = Number(node.position.y || ty)
-        const w = Number((node.dimensions?.width || node.width || 120))
-        const h = Number((node.dimensions?.height || node.height || 120))
-        try { fitBounds({ x, y, width: w, height: h }, { padding: 0.2, maxZoom: 1.5 }) } catch { panTo({ x: x + w / 2, y: y + h / 2 }, { duration: 300 }) }
-        try { updateNodeData(nid as string, { openTrigger: Date.now() } as any) } catch {}
-        return
-      }
-    }
-    try { panTo({ x: tx, y: ty }, { duration: 300 }) } catch {
-      const z = Number((viewport as any).zoom || 1)
-      const cx = window.innerWidth / 2
-      const cy = window.innerHeight / 2
-      ;(viewport as any).x = cx - tx * z
-      ;(viewport as any).y = cy - ty * z
-    }
-  } catch {}
+async function focusCommentNode(nodeId: string) {
+  if (!findNode(nodeId)) return false
+  const fitted = await fitView({ nodes: [nodeId], padding: 0.2, maxZoom: 1.5 }).catch(() => false)
+  if (!fitted) layerFocusNode(nodeId)
+  updateNodeData(nodeId, { openTrigger: Date.now() })
+  return true
 }
 
-function onLocateNode(nodeId: string) {
-  try {
-    const node = findNode(String(nodeId)) as any
-    if (!node) return
-    const x = Number(node?.position?.x || 0)
-    const y = Number(node?.position?.y || 0)
-    const w = Number((node?.dimensions?.width || node?.width || 120))
-    const h = Number((node?.dimensions?.height || node?.height || 120))
-    try { fitBounds({ x, y, width: w, height: h }, { padding: 0.2, maxZoom: 1.5 }) } catch { panTo({ x: x + w / 2, y: y + h / 2 }, { duration: 300 }) }
-    try { updateNodeData(String(nodeId), { openTrigger: Date.now() } as any) } catch {}
-    try { commentsVisible.value = false } catch {}
-  } catch {}
+async function onLocateThread(threadId: number | string) {
+  const thread = commentsStore.threads.find(item => String(item.id) === String(threadId))
+  if (!thread) return
+  const nodeId = 'nodeId' in thread ? thread.nodeId : undefined
+  if ((typeof nodeId === 'string' || typeof nodeId === 'number') && await focusCommentNode(String(nodeId))) return
+  await setCenter(Number(thread.x || 0), Number(thread.y || 0), { zoom: viewport.value.zoom, duration: 300 })
 }
+
+async function onLocateNode(nodeId: string) {
+  if (await focusCommentNode(nodeId)) commentsVisible.value = false
+}
+
 function setupUndo() {
   try { undoCommands.clearUndoHistory() } catch {}
 }
@@ -4808,7 +4697,6 @@ const nodeLocks = collabRef.nodeLocks
 const collabViewers = collabRef.collabViewers
 const collabSynced = (collabRef as any).synced
 const collabConnected = (collabRef as any).connected
-const syncingEdgeRunning = ref(false)
 watch(nodeLocks, (next, prev) => {
   const ids: string[] = []
   const prevObj = (prev || {}) as Record<string, string>
@@ -4845,7 +4733,7 @@ watch([collabSynced, currentCanvasId, () => (nodes.value || []).length], ([synce
   } catch {}
 }, { immediate: true })
 watch([nodes, edges], ([ns, es])=>{ try { const nlen = Array.isArray(ns) ? ns.length : 0; const elen = Array.isArray(es) ? es.length : 0; if (nlen > 0 || elen > 0) initialLoading.value = false } catch {} })
-watch(() => (nodes.value || []).length, () => { try { pauseStuckHiddenRecovery(800); scheduleVisibilityUpdate(); refreshNodeLoadingMap() } catch {} })
+watch(() => nodes.value.length, syncEdgeRunningWithNodes)
 watch(() => (edges.value || []).length, () => { try { scheduleVisibilityUpdate() } catch {} })
 watch(viewport, () => {
   try { scheduleVisibilityUpdate() } catch {}
@@ -4885,7 +4773,6 @@ const collabViewerMap = computed(() => { const m: Record<string, any> = {}; for 
 function scheduleSendCursor() { collabRef.scheduleSendCursor() }
 function openCollabStream() { pauseStuckHiddenRecovery(2500); collabRef.open() }
 function closeCollabStream() { collabRef.close() }
-function startViewerPoll() {}
 
 let canvasDomProbeTimer: ReturnType<typeof setInterval> | null = null
 const canvasDomProbeLastWarn: Record<string, number> = {}
@@ -5058,7 +4945,6 @@ function stopCanvasDomProbe() {
   try { delete (window as any).__canvasViewportProbe } catch {}
   try { delete (window as any).__canvasProbeNode } catch {}
 }
-function stopViewerPoll() {}
 function isLockedByOther(id: string) { return collabRef.isLockedByOther(id) }
 function acquireLock(id: string) { collabRef.acquireLock(id) }
 function releaseLock(id: string) { collabRef.releaseLock(id) }
@@ -5869,7 +5755,6 @@ async function tryFetchBlob(url: string) {
 async function onSplitConfirm(payload: ImageSplitConfirmPayload) {
   const sourceId = splitterNodeId.value
   const src = splitterSource.value
-  const baseTitle = splitterTitle.value
   splitterVisible.value = false
   if (!sourceId || !src) return
 
@@ -5909,7 +5794,6 @@ async function onSplitConfirm(payload: ImageSplitConfirmPayload) {
     const stepX = 260
     const stepY = 260
 
-    const safeTitle = String(baseTitle || '').trim().replace(/[^a-zA-Z0-9-_]/g, '_') || 'split'
     const ext = outputType === 'jpeg' ? 'jpg' : 'png'
 
     const tileW = innerW / cols
@@ -6033,28 +5917,6 @@ function showDevFeatureTip(feature: string) {
 function addMusicNodeCenter() {
   const center = { x: window.innerWidth / 2, y: window.innerHeight / 2 }
   createNodeAt('music', { content: '' }, { screenPos: center })
-}
-
-function addAudioCloneNodeCenter() {
-  const center = { x: window.innerWidth / 2, y: window.innerHeight / 2 }
-  const id = createNodeAt('music', { content: '' }, { screenPos: center }) as any
-  try {
-    const current: any = (findNode(String(id)) as any)?.data?.musicGenInfo || {}
-    const next: any = { ...current, mode: 'clone', time: Date.now() }
-    updateNodeData(String(id), { musicGenInfo: next } as any)
-    safeSendCanvasCollabEvent('node_update', { id: String(id), patch: { data: { musicGenInfo: next } } })
-  } catch {}
-}
-
-function addAudioSynthesisNodeCenter() {
-  const center = { x: window.innerWidth / 2, y: window.innerHeight / 2 }
-  const id = createNodeAt('music', { content: '' }, { screenPos: center }) as any
-  try {
-    const current: any = (findNode(String(id)) as any)?.data?.musicGenInfo || {}
-    const next: any = { ...current, mode: 'synthesis', time: Date.now() }
-    updateNodeData(String(id), { musicGenInfo: next } as any)
-    safeSendCanvasCollabEvent('node_update', { id: String(id), patch: { data: { musicGenInfo: next } } })
-  } catch {}
 }
 
 function addNoteNodeCenter() {
@@ -6958,7 +6820,7 @@ async function onVideoSnapshot(payload: { sourceId?: string | null; timeMs: numb
     const uploadedUrl = await uploadBlobToConfiguredStorage(blob, filename, String(currentCanvasId.value || ''))
     const rect = getNodeRect(sourceId)
     const base = rect ? { x: rect.left + rect.width + 36, y: rect.top + 12 } : { x: window.innerWidth / 2 + 180, y: window.innerHeight / 2 }
-    const newId = createNodeAt('image', { title: t('canvas.nodes.snapshot'), content: uploadedUrl, isObjectUrl: false }, { screenPos: base })
+    const newId = createNodeAt('image', { title: t('canvas.nodes.snapshot'), content: uploadedUrl }, { screenPos: base })
     try { updateNodeInternals([newId]) } catch {}
     try { safeSendCanvasCollabEvent('node_add', { id: newId, node: findNode(newId) }) } catch {}
     try { onConnect({ source: sourceId, target: newId } as any) } catch {}
@@ -7156,7 +7018,6 @@ async function sendVideoGen(payload?: any) {
         }
       }
     }
-    const bp = String(payload.body?.user_prompt || payload.body?.cnPrompt || payload.body?.enPrompt || '').trim()
     updateVideoGenInfo()
     if (compiledVideoRefs) persistCompiledReferenceInfo('video', id, finalVideoPrompt, compiledVideoRefs.referenceMap)
     await videoApi.sendBuilt(id, payload, String(currentCanvasId.value || ''))
@@ -7621,7 +7482,6 @@ watch([musicTitle, musicCategory, musicVersion, musicMv, musicInstrumental, musi
 })
 
  const propagationApi = useNodePropagation({ findNode, updateNodeData, safeSendCanvasCollabEvent })
-function propagateTextToConnectedImages(textNodeId: string, _text: string) { refreshDownstreamPrompts(textNodeId) }
 
 function propagateImageToConnectedImages(imageNodeId: string) {
   propagationApi.propagateImage(edges.value as any[], imageNodeId)
@@ -7850,7 +7710,7 @@ function parsePx(v: any): number | null {
 }
 
 function getNodeSizeInFlow(id: string) {
-  const z = Number(viewport.zoom || 1) || 1
+  const z = Number(viewport.value.zoom || 1) || 1
   const rect = getNodeRect(id)
   const node: any = findNode(id) as any
   const type = String(node?.type || '')
@@ -8001,6 +7861,8 @@ function alignSelectedNodes(mode: 'left' | 'right' | 'top' | 'bottom') {
   applyNodePositionPatches(patches)
   if (lockedIds.length) { try { ms.warning(t('canvas.multiSelectToolbar.lockedSkipped', { count: lockedIds.length })) } catch {} }
 }
+
+defineExpose({ clearAll, alignSelectedNodes })
 
 function getLayoutNodesFromSelection() {
   const selected: any[] = getSelectedNodesForOps()
@@ -8980,7 +8842,7 @@ watch([agentHistoryLoading, agentModelsLoading, agentModelOptions], () => {
     <ImageAnglePanel :show="imageAngleVisible" :value="imageAngleValue" :image-url="imageAngleImageUrl" @update:show="setImageAngleVisible" @update:value="updateImageAngleValue" @confirm="onImageAngleConfirm" />
     <ImageCropperModal :show="cropperVisible" :src="cropperSource" :title="cropperTitle" :mode="cropperMode" @update:show="(v:boolean)=>cropperVisible=v" @confirm="onCropConfirm" />
     <ImageSplitModal :show="splitterVisible" :src="splitterSource" :title="splitterTitle" @update:show="(v:boolean)=>splitterVisible=v" @confirm="onSplitConfirm" />
-    <ImageCollageModal ref="collageModalRef" :show="collageVisible" :images="collageImages" :initial-state="collageInitialState" @update:show="(v:boolean)=>collageVisible=v" @confirm="onCollageConfirm" />
+    <ImageCollageModal :show="collageVisible" :images="collageImages" :initial-state="collageInitialState" @update:show="(v:boolean)=>collageVisible=v" @confirm="onCollageConfirm" />
     <ImageWatermarkModal :show="watermarkModalVisible" :src="watermarkModalSrc" :node-id="watermarkModalNodeId" @update:show="(v:boolean)=>watermarkModalVisible=v" @confirm="onWatermarkConfirm" />
 
     <CanvasEmptyGuide

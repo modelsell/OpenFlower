@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from "vue";
 //import { CavansDemo } from "@/views/aidutu";
-const pp = defineProps<{ base64: string }>();
+const pp = defineProps<{ base64: string; chat?: Chat.Chat }>();
 const st = ref({ q: "" });
 const ifdiv = ref<HTMLIFrameElement>();
 const emits = defineEmits(["success"]);
@@ -21,9 +21,7 @@ onMounted(() => {
 		// ,img_info:''
 		img_info: JSON.stringify({ image_url: "", prompt: "sunglasses" }), // 按实际传入
 	};
-	st.value.q = Object.keys(data)
-		.map((key) => key + "=" + encodeURIComponent(data[key]))
-		.join("&");
+	st.value.q = new URLSearchParams(data).toString();
 	window.addEventListener("message", messageFun);
 });
 onUnmounted(() => {
@@ -33,9 +31,13 @@ onUnmounted(() => {
 //收到iframe的消息
 const messageFun = (e: MessageEvent) => {
 	//console.log('我收到消息了', e.data );
-	if (!e?.data) return;
-	const obj = JSON.parse(e.data);
-	emits("success", obj);
+	if (!e.data || e.origin !== 'https://static.aitutu.cc' || e.source !== ifdiv.value?.contentWindow) return;
+	try {
+		const obj = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+		emits('success', obj);
+	} catch {
+		// Ignore invalid frame messages.
+	}
 };
 const loadOk = (e: Event) => {
 	//console.log('loadOk','good news' );
@@ -49,7 +51,7 @@ const loadOk = (e: Event) => {
 					prompt: "",
 				},
 			}),
-			"*"
+			"https://static.aitutu.cc"
 		); // pp.chat?.text
 };
 </script>

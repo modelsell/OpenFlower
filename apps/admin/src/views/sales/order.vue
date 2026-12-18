@@ -28,6 +28,7 @@ interface OrderInfo {
   userId: number
   remark: string
   contactInformation: string
+  orderStatus: number
   auditStatus: number
   auditUserId: number
   createdAt: Date
@@ -112,7 +113,7 @@ onMounted(() => {
         </el-table-column>
         <el-table-column prop="withdrawalChannels" align="center" label="提现渠道">
           <template #default="scope">
-            <el-tag :type="scope.row?.withdrawalChannels === 1 ? '' : 'success'">
+            <el-tag :type="scope.row?.withdrawalChannels === 1 ? 'primary' : 'success'">
               {{ scope.row?.withdrawalChannels === 1 ? '支付宝' : '微信' }}
             </el-tag>
           </template>
@@ -124,19 +125,20 @@ onMounted(() => {
         <el-table-column prop="remark" align="center" label="提现留言" width="340" />
         <el-table-column prop="orderStatus" align="center" label="工单状态" width="140">
           <template #default="scope">
-            <el-tag :type="scope.row?.orderStatus === 0 ? '' : scope.row?.orderStatus === 1 ? 'success' : 'danger'">
+            <el-tag :type="scope.row?.orderStatus === 0 ? 'primary' : scope.row?.orderStatus === 1 ? 'success' : 'danger'">
               {{ scope.row?.orderStatus === 0 ? '待审核' : scope.row?.orderStatus === 1 ? '已通过' : '已拒绝' }}
             </el-tag>
           </template>
         </el-table-column>
         <!-- <el-table-column prop="paymentStatus" align="center" label="打款状态" width="140">
             <template #default="scope">
-              <el-tag :type="scope.row?.paymentStatus === 0 ? '' : scope.row?.paymentStatus === 1 ? 'success' : 'danger'">
+              <el-tag :type="scope.row?.paymentStatus === 0 ? 'primary' : scope.row?.paymentStatus === 1 ? 'success' : 'danger'">
                 {{ scope.row?.paymentStatus === 0 ? '待打款' : scope.row?.paymentStatus === 1 ? '已打款' : '拒绝打款' }}
               </el-tag>
             </template>
           </el-table-column> -->
 
+        <!-- @vue-generic {OrderInfo} -->
         <el-table-column fixed="right" label="审核" width="200" align="center">
           <template #default="scope">
             <el-popconfirm title="确认通过审核吗、请您先手动打款后通过！" width="260" icon-color="red" @confirm="handleAudit(scope.row, 1)">

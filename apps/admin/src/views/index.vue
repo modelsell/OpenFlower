@@ -55,7 +55,7 @@ function applyShortcut(kind: "today" | "7" | "30" | "90") {
   }
 }
 
-function onShortcutChange(label: string) {
+function onShortcutChange(label: string | number | boolean | undefined) {
   if (label === "今日") applyShortcut("today");
   else if (label === "近7天") applyShortcut("7");
   else if (label === "近30天") applyShortcut("30");

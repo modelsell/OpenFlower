@@ -1,6 +1,5 @@
 ﻿<script setup lang="ts">
 import { ref, onMounted, computed, watch, nextTick } from 'vue'
-import { useRoute } from 'vue-router'
 import { useMessage, NSpin, NModal, NButton, NSkeleton } from 'naive-ui'
 import { useInfiniteScroll } from '@vueuse/core'
 import Preview from '@/views/canvas/preview.vue'
@@ -8,12 +7,10 @@ import CanvasCover from './components/CanvasCover.vue'
 import { fetchCanvasExploreCategories, fetchCanvasExploreList, fetchCanvasShowcaseList } from '@/api/canvasProject'
 import { t } from '@/locales'
 
-const route = useRoute()
 const message = useMessage()
 
 // Refs
 const heroScrollContainer = ref<HTMLElement | null>(null)
-const el = ref<HTMLElement | null>(null)
 
 // State
 const loading = ref(false)
@@ -21,17 +18,12 @@ const list = ref<any[]>([])
 const page = ref(1)
 const size = ref(20) // Renamed from pageSize to match usage
 const total = ref(0)
-const noMore = ref(false)
 const activeCategory = ref('')
 const activeTag = ref('')
 const categories = ref<{label: string, value: string, key: string}[]>([])
 const hotTags = ref<{id: number, name: string, group?: string}[]>([])
 const q = ref('')
 const order = ref<'desc' | 'asc'>('desc')
-
-// Preview Modal
-const showPreview = ref(false)
-const currentItem = ref<any>(null)
 
 // Detail Modal (涓棿寮圭獥)
 const detailVisible = ref(false)

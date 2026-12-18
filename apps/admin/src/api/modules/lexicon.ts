@@ -19,8 +19,8 @@ export default class LexiconApi {
 		return api.put(`/categories/${data.id}`, data)
 	}
 
-	static getLexiconList() {
-		return api.get<Tp.Lexicon[]>('/thesaurus/admin')
+	static getLexiconList(params: Api.ListQuery) {
+		return api.get<Api.RowsData<Tp.Lexicon>>('/thesaurus/admin', { params })
 	}
 
 	// 新增

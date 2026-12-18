@@ -2,15 +2,11 @@
 import { ref } from "vue"
 import imgActionsTemp from "./components/imgActionsTemp.vue"
 import ImgActionsApi from "@/api/imgActions"
-import { useAuthStore } from "@/store"
-import { useRouter } from 'vue-router'
 import { useMessage } from "naive-ui"
 
-const router = useRouter()
 const message = useMessage()
 const imgTemp = ref<InstanceType<typeof imgActionsTemp>>()
 
-const userisMember = useAuthStore().userBalance.expirationTime
 
 const formData = ref({
   title: "",
@@ -67,6 +63,7 @@ const createTask = async () => {
       sub_title: "",
       body_text: "",
       prompt_text_zh: "",
+      prompt_text_en: "",
       wh_ratios: "横版",
       lora_name: "",
       lora_weight: 0.8,

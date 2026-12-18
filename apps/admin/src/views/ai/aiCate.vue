@@ -76,7 +76,7 @@ async function recommendDrawImg(id: number) {
 	queryDrawList()
 }
 
-async function handleDelChatLog(id) {
+async function handleDelChatLog(id: number) {
 	const res = await ApiChat.delChatLog({ id })
 	ElMessage.success(res.data)
 	queryDrawList()
@@ -144,7 +144,7 @@ const changeStatus = async (row: Tp.LexiconCate) => {
 }
 const editAc = (row: Tp.LexiconCate) => {
 	cateForm.name = row.name
-	cateForm.status = row.status
+	cateForm.status = Number(row.status) === 1
 	cateForm.sort = row.sort
 	cateForm.id = row.id
 	row.icon && (cateForm.icon = row.icon)
@@ -246,6 +246,7 @@ onMounted(() => {
 						<span v-else class="text-gray-400">无</span>
 					</template>
 				</el-table-column>
+				<!-- @vue-generic {Tp.LexiconCate} -->
 				<el-table-column
 					prop="status"
 					align="center"
@@ -262,6 +263,7 @@ onMounted(() => {
 					prop="sort"
 					align="center"
 					label="排序"></el-table-column>
+				<!-- @vue-generic {Tp.LexiconCate} -->
 				<el-table-column
 					prop="userInfo"
 					align="center"

@@ -68,10 +68,17 @@ onMounted(async () => {
   syncExtraText()
   if (props.options && props.options.length) return
   try {
-    const rsp: any = await fetchQueryModelsListAPI<any>()
-    const maps = rsp?.data?.modelMaps || {}
+    const rsp = await fetchQueryModelsListAPI()
+    const maps = rsp?.data?.modelMaps
     const categories = rsp?.data?.modelCategory || []
-    const all = (typeof maps === 'object') ? Object.values(maps).flat() : []
+    type ListedModel = Partial<Tp.ModelActiveInfoType> & {
+      isShow?: string | number | boolean
+      name?: string
+      key?: string
+      desc?: string
+      order?: string | number
+    }
+    const all: ListedModel[] = maps && typeof maps === 'object' ? Object.values(maps).flat() : []
     const grouped: Record<string, any[]> = {}
     for (const m of all || []) {
       if (!(m && (m.isShow === '1' || m.isShow === 1 || m.isShow === true))) continue

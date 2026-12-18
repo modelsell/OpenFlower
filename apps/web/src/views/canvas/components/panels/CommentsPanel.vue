@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, watch, computed, ref } from 'vue'
-import { NDrawer, NDrawerContent, NTag, NAvatar, NInput, NButton, NSelect } from 'naive-ui'
+import { NDrawer, NDrawerContent, NAvatar, NSelect } from 'naive-ui'
 import { useCanvasCommentsStoreWithOut } from '@/stores/canvasComments'
 import { t } from '@/locales'
 

@@ -4,9 +4,8 @@ import showCaseApi from "@/api/showCase";
 import { useBasicLayout } from "@/hooks/useBasicLayout";
 import { useAuthStore } from "@/store";
 import { useRouter } from 'vue-router'
-import { json } from "stream/consumers";
 
-const { isMobile, isSmallXl } = useBasicLayout();
+const { isMobile } = useBasicLayout();
 defineProps<{
   width?: number;
 }>();
@@ -52,7 +51,7 @@ const touchEnd = () => {
 onMounted(async () => {
   const resp = await showCaseApi.getCateList();
   cateList.value = resp.data?.list;
-  params.value.category_code = activeCateId;
+  params.value.category_code = activeCateId.value;
   allshowCaseList();
 });
 
@@ -67,7 +66,7 @@ const chooseCate = (chooseCate : string) => {
 const goPay = () => {
   router.push("/pay");
 };
-const asyncData = (enKeyWords) => {
+const asyncData = (enKeyWords: string) => {
   $emits("update:enKeyWords", enKeyWords);
   show.value = false;
 };
@@ -96,7 +95,7 @@ const asyncData = (enKeyWords) => {
               <n-grid :x-gap="12" :y-gap="8" :cols="isMobile ? 2 : 5">
                 <n-grid-item class="relative primaryRadius cursor-pointer overflow-hidden" v-for="item in lexiconList"
                   :key="item.category_code">
-                  <NImage class="" :src="item.image_url" alt="" />
+                  <NImage class="" :src="item.image_url ?? undefined" alt="" />
                   <span>
                     <button v-if="userisMember" @click="asyncData(item.description_en)"
                       class="absolute cursor-pointer right-2 top-2 px-2 h-[32px] bg-[#0000008f] text-[#fff] rounded flex justify-center items-center">

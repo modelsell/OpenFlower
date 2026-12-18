@@ -8,6 +8,7 @@ export function defaultState(): Chat.ChatState {
     usingContext: true,
     usingNetwork: false,
     groupList: [],
+    chatPreList: [],
 	chatList: [],
 	toolList: [],
 	novelList: [],

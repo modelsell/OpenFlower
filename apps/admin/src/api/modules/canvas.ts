@@ -1,7 +1,7 @@
 import api from '../index'
 
 export default {
-    list: params => api.get('canvas/admin/list', { params }),
-    delete: params => api.post('canvas/delete', params),
-    detail: params => api.get('canvas/detail', { params }),
+    list: (params: Api.ListQuery) => api.get('canvas/admin/list', { params }),
+    delete: (params: { canvasId: string }) => api.post('canvas/delete', params),
+    detail: (params: { canvasId: string }) => api.get('canvas/detail', { params }),
 }

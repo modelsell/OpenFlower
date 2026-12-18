@@ -43,6 +43,7 @@ const visible = ref(false)
 const loading = ref(false)
 
 const formInline = reactive({
+	status: undefined as number | undefined,
 	name: '',
 	page: 1,
 	size: 10,
@@ -54,12 +55,12 @@ interface Package {
 	id?: number | null
 	name?: string | null
 	name_en?: string | null
-	des?: string | null
-	des_en?: string | null
+	des?: string
+	des_en?: string
 	coverImg?: string | null
 	price?: number | null
 	order?: number | null
-	status?: number | null
+	status?: number
 	weight?: number | null
 	days?: number | null
 	model3Count: number | null
@@ -80,7 +81,7 @@ const formPackage: Package = reactive({
 	coverImg: null,
 	price: null,
 	order: null,
-	status: null,
+	status: undefined,
 	weight: null,
 	days: null,
 	model3Count: null,
@@ -127,7 +128,12 @@ const rules = reactive<FormRules>({
   ],
 })
 
-const tableData = ref([])
+type PackageRow = Omit<Package, 'des_en'> & {
+	id: number
+	status: keyof typeof IS_OPTIONS
+	des_en: string | null
+}
+const tableData = ref<PackageRow[]>([])
 
 async function queryAllUserList() {
 	try {
@@ -169,16 +175,16 @@ const handleAvatarSuccess: UploadProps['onSuccess'] = (
 	formPackage.coverImg = response.data
 }
 
-async function handleDeletePackage({ id }) {
+async function handleDeletePackage({ id }: { id: number }) {
 	await ApiPackage.delPackage({ id })
 	ElMessage({ type: 'success', message: '删除套餐成功！' })
 	queryAllUserList()
 }
 
-function handleUpdatePackage(row: Package) {
-	activePackageId.value = row.id as number
+function handleUpdatePackage(row: PackageRow) {
+	activePackageId.value = row.id
 	nextTick(() => {
-		Object.assign(formPackage, row)
+		Object.assign(formPackage, row, { des_en: row.des_en ?? '' })
 		delete formPackage?.createdAt
 		delete formPackage?.updatedAt
 		delete formPackage?.deletedAt
@@ -211,8 +217,8 @@ async function handlerSubmit(formEl: FormInstance | undefined) {
 		if (valid) {
 			if (activePackageId.value) {
 				await ApiPackage.updatePackage({
-					id: activePackageId.value,
 					...formPackage,
+					id: activePackageId.value,
 				})
 				ElMessage({ type: 'success', message: '更新套餐成功！' })
 			} else {
@@ -233,10 +239,6 @@ onMounted(() => {
 const theme = computed(() => {
 	return settingsStore.settings.app.colorScheme
 })
-
-function onChange(val) {}
-
-
 </script>
 
 <template>
@@ -341,6 +343,7 @@ function onChange(val) {}
 					label="套餐等级"
 					width="100"
 					align="center" />
+				<!-- @vue-generic {PackageRow} -->
 				<el-table-column
 					prop="status"
 					label="套餐状态"
@@ -401,6 +404,7 @@ function onChange(val) {}
 						{{ utcToShanghaiTime(scope.row.createdAt, 'YYYY-MM-DD hh:mm:ss') }}
 					</template>
 				</el-table-column>
+				<!-- @vue-generic {PackageRow} -->
 				<el-table-column
 					fixed="right"
 					label="操作"

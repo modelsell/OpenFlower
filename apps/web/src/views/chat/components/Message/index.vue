@@ -30,7 +30,6 @@ const { isMobile } = useBasicLayout()
 
 const { iconRender } = useIconRender()
 
-const textRef = ref<HTMLElement>()
 
 const asRawText = ref(props.inversion)
 
@@ -146,7 +145,6 @@ function handleRegenerate() {
 			<div class="flex gap-1" :class="[inversion ? 'justify-end user-message-bubble' : 'justify-start']">
 				<TextComponent
 					:info="info"
-					ref="textRef"
 					:inversion="inversion"
 					:error="error"
 					:text="text"
@@ -179,7 +177,6 @@ function handleRegenerate() {
 				:class="[inversion ? 'flex-row-reverse' : 'flex-row']">
 				<TextComponent
 					:info="info"
-					ref="textRef"
 					:inversion="inversion"
 					:error="error"
 					:text="text"

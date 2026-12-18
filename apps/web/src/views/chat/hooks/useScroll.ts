@@ -7,7 +7,7 @@ interface ScrollReturn {
   scrollRef: Ref<ScrollElement>
   scrollToBottom: () => Promise<void>
   scrollToTop: () => Promise<void>
-  scrollToBottomIfAtBottom: () => Promise<void>
+  scrollToBottomIfAtBottom: () => void
 }
 
 // 节流函数

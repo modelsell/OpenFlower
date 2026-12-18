@@ -2,12 +2,10 @@
 import { ref } from 'vue'
 import AccreditAPI from '@/api/accredit'
 import { useMessage } from 'naive-ui'
-import { useRouter } from 'vue-router'
 import blackBg from '@/assets/black-bg.png'
 import lightBg from '@/assets/bg.png'
 import { useIsDark } from '@/hooks/useIsDark'
 const isDark = useIsDark()
-const $router = useRouter()
 const message = useMessage()
 const val = ref('')
 const submit = async () => {

@@ -23,7 +23,7 @@ WITHDRAW_STATUS_OPTIONS.forEach((item) => {
 
 const loading = ref(false);
 
-const tableData = ref<MenuCateT.MenuCateInfo[]>([]);
+const tableData = ref<Api.MenuCategory[]>([]);
 
 async function queryDrawList() {
   try {
@@ -39,7 +39,7 @@ async function queryDrawList() {
 }
 const isShow = ref(false);
 const cateRef = ref();
-const cateForm = reactive<Partial<MenuCateT.MenuCateInfo>>({
+const cateForm = reactive<Partial<Api.MenuCategory>>({
   id: 0,
   name: "",
   sort: 0,
@@ -74,26 +74,26 @@ const clearForm = () => {
   cateForm.id = 0;
 };
 const actionUrl = import.meta.env.VITE_APP_API_BASEURL + "/upload/file";
-const updateCate = async (row: Partial<MenuCateT.MenuCateInfo>) => {
+const updateCate = async (row: Partial<Api.MenuCategory>) => {
   await menuCateApi.update({
     ...row,
   });
   ElMessage.success("更新成功");
   queryDrawList();
 };
-const changeStatus = async (row: MenuCateT.MenuCateInfo) => {
+const changeStatus = async (row: Api.MenuCategory) => {
   await updateCate({
     ...row,
     // status: !row.status as any,
   });
 };
-const editAc = (row: MenuCateT.MenuCateInfo) => {
+const editAc = (row: Api.MenuCategory) => {
   cateForm.name = row.name;
   cateForm.sort = row.sort;
   cateForm.id = row.id;
   isShow.value = true;
 };
-const delAc = async (row: MenuCateT.MenuCateInfo) => {
+const delAc = async (row: Api.MenuCategory) => {
   await menuCateApi.del(row.id);
   ElMessage.success("删除成功");
   queryDrawList();
@@ -162,6 +162,7 @@ onMounted(() => {
           align="center"
           label="排序"
         ></el-table-column>
+        <!-- @vue-generic {Api.MenuCategory} -->
         <el-table-column prop="userInfo" align="center" label="操作">
           <template #default="scope">
             <el-button type="primary" @click="editAc(scope.row)"

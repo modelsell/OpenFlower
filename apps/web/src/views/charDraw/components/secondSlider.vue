@@ -46,15 +46,12 @@ let styleList = ref([
 	},
 ])
 const isStyle = ref(0)
-let hadStyle = ref([])
 
 function chooseStyle(idx: number, item: any) {
 	isStyle.value = idx
 
-	// hadStyle.value.push(item)
 }
 let Rate = ref(0)
-const isDelIcon = ref(false)
 function goes() {
 	console.log(123)
 }
@@ -210,7 +207,7 @@ function goes() {
 						<div class="mx-[10px] w-[150px]">
 							<p class="font-bold mb-[5px]">ox系列'精修摄影大片</p>
 							<n-slider
-								max="1"
+								:max="1"
 								v-model:value="Rate"
 								:step="0.01" />
 						</div>

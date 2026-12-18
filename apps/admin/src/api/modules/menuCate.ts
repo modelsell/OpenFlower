@@ -3,12 +3,12 @@ import api from "..";
 export class menuCateApi {
   static async list() {
     return api.get<{
-      rows: MenuCateT.MenuCateInfo[];
+      rows: Api.MenuCategory[];
       count: number;
     }>("/menu_cate/query");
   }
   // 新增分类
-  static add(data: Partial<MenuCateT.MenuCateInfo>) {
+  static add(data: Partial<Api.MenuCategory>) {
     return api.post("/menu_cate/add", data);
   }
   static del(id: number) {
@@ -17,7 +17,7 @@ export class menuCateApi {
     });
   }
   // 更新分类
-  static update(data: Partial<MenuCateT.MenuCateInfo>) {
+  static update(data: Partial<Api.MenuCategory>) {
     return api.put(`/menu_cate/update`, data);
   }
 }

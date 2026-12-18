@@ -109,7 +109,7 @@ function resetForm() {
 	}
 }
 
-function handleValidate(e: MouseEvent) {
+function handleValidate(e: Event) {
 	e.preventDefault()
 	formRef.value?.validate(async (errors) => {
 		if (!errors) {

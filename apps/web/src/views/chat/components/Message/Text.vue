@@ -2,11 +2,10 @@
 import { computed, ref, h, watch } from "vue";
 import MarkdownIt from "markdown-it";
 import mdKatex from "@traptitech/markdown-it-katex";
-import mila from "markdown-it-link-attributes";
+import { externalLinks } from '@/utils/markdown'
 import hljs from "highlight.js";
 import { SvgIcon } from "@/components/common";
 
-import { useBasicLayout } from "@/hooks/useBasicLayout";
 import { useIsDark } from "@/hooks/useIsDark";
 import { t } from "@/locales";
 import { NImage } from "naive-ui";
@@ -36,7 +35,6 @@ const isShowText = ref(props.asRawText);
 
 const emit = defineEmits<Emit>();
 
-const { isMobile } = useBasicLayout();
 
 const textRef = ref<HTMLElement>();
 const isShowHtmlBtn = ref(false);
@@ -59,7 +57,7 @@ const mdi = new MarkdownIt({
   },
 });
 
-mdi.use(mila, { attrs: { target: "_blank", rel: "noopener" } });
+mdi.use(externalLinks)
 mdi.use(mdKatex, {
   blockClass: "katexmath-block primaryRadius p-[10px] rounded-md",
   errorColor: " #cc0000",
@@ -101,7 +99,6 @@ const wrapClass = computed(() => {
 });
 
 const imgMap = ["png", "jpg", "jpeg", "gif", "bmp", "webp"];
-const renderTextRef = ref<HTMLElement>();
 
 const text = computed(() => {
   const value = props.text ?? "";
@@ -325,7 +322,6 @@ const renderState = reactive({
           <div
             v-if="isShowText && !isHashFile && !asRawText"
             class="myText w-full whitespace-pre-wrap p-2 primaryRadius"
-            ref="renderTextRef"
             v-safe-html="text"
             :class="[{}, `${isDark ? '' : '!bg-[--buttonTeritaryColor]'}`]"
           ></div>
@@ -333,7 +329,6 @@ const renderState = reactive({
           <div
             v-if="inversion && asRawText"
             class="max-w-full break-words"
-            ref="renderTextRef"
           >
             <renderText />
           </div>

@@ -1,4 +1,5 @@
 import { defineComponent, h, markRaw } from 'vue'
+import type { CanvasConnectNodeType } from '../../composables/useCanvasConnectMenu'
 import TextNode from './TextNode.vue'
 import ImageNode from './ImageNode.vue'
 import VideoNode from './VideoNode.vue'
@@ -16,8 +17,8 @@ export type NodeCallbacks = {
   onOpenNoteColorMenu: (id: string) => void
   onTextFocus: (id: string) => void
   onTextBlur: (id: string) => void
-  onConnectStart: (id: string, type: string) => void
-  onConnectStartLeft: (id: string, type: string) => void
+  onConnectStart: (id: string, type: CanvasConnectNodeType) => void
+  onConnectStartLeft: (id: string, type: CanvasConnectNodeType) => void
   onStartEditTitle: (id: string) => void
   onCommitEditTitle: (id: string, e: FocusEvent) => void
   onUploadImage: (id: string, e: Event) => void
@@ -25,14 +26,14 @@ export type NodeCallbacks = {
   onMediaLoaded: (id: string) => void
   onPreviewImage: (url: string | string[]) => void
   onSegment: (id: string) => void
-  onUpscale: (id: string, factor: number) => void
+  onUpscale: (id: string, factor: 2 | 4) => void
   onCrop: (id: string) => void
   onExpand: (id: string) => void
   onSplit: (id: string) => void
   onMultiAngle: (id: string) => void
   onCollage: (id: string) => void
   onRemoveWatermark: (id: string) => void
-  onAddToAssets: (id: string, type: string) => void
+  onAddToAssets: (id: string, type: 'image' | 'video' | 'text') => void
   onUploadVideo: (id: string, e: Event) => void
   onVideoLoaded: (id: string, e: Event) => void
   onVideoMouseEnter: (id: string) => void
@@ -133,7 +134,7 @@ export function createNodeTypes(deps: NodeTypeDeps) {
         onConnectStart: () => deps.callbacks.onConnectStart(props.id, 'image'),
         onConnectStartLeft: () => deps.callbacks.onConnectStartLeft(props.id, 'image'),
         onSegment: () => deps.callbacks.onSegment(props.id),
-        onUpscale: (factor: number) => deps.callbacks.onUpscale(props.id, factor as any),
+        onUpscale: (factor: 2 | 4) => deps.callbacks.onUpscale(props.id, factor),
         onCrop: () => deps.callbacks.onCrop(props.id),
         onExpand: () => deps.callbacks.onExpand(props.id),
         onSplit: () => deps.callbacks.onSplit(props.id),

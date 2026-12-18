@@ -32,42 +32,24 @@ const props = withDefaults(
 	}>(),
 	{}
 )
-const item = ref(props.item)
-watchEffect(() => {
-	item.value = props.item
-})
-
-const listIndex = computed(
-	() =>
-		(item.value &&
-			props.list.findIndex((i) => item.value && i.id === item.value.id)) ||
-		0
+const item = computed(() =>
+	props.list.find(entry => entry.id === props.item?.id) ?? props.item
 )
-const listLength = computed(() => props.list.length)
-
-const imgSeedInfo = computed(
-	() =>
-		(listLength.value &&
-			item.value &&
-			getSeedInfo(props.list[listIndex.value])) ||
-		undefined
-)
-const fileInfo = computed(
-	() => listLength.value && getFileInfo(props.list[listIndex.value])
-)
+const imgSeedInfo = computed(() => item.value && getSeedInfo(item.value) || undefined)
+const fileInfo = computed(() => item.value && getFileInfo(item.value))
 const fileImg = computed(() => {
-	const info = props.list[listIndex.value]
+	const info = item.value
 	if (!info) {
 		return ''
 	}
-	const drawImg = getDrawImg(fileInfo.value)
+	const drawImg = fileInfo.value ? getDrawImg(fileInfo.value) : ''
 	const sdTaskImg = info.imgUrl
 	return drawImg || sdTaskImg
 })
 
 // 处理多张图片
 const imageUrls = computed(() => {
-	const info = props.list[listIndex.value]
+	const info = item.value
 	if (!info) {
 		return []
 	}
@@ -113,17 +95,16 @@ const prevImage = () => {
 }
 
 // 监听item变化，重置图片索引
-watch(item, () => {
+watch(() => item.value?.id, () => {
 	currentImageIndex.value = 0
 })
 const propmptRender = computed(() => {
-	const info = props.list[listIndex.value]
+	const info = item.value
 	if (!info) {
 		return ''
 	}
 	const prompt = imgSeedInfo.value && getPromptRender(imgSeedInfo.value)
 	const sdPrompt = info.prompt
-	console.log('info', info)
 	return sdPrompt || prompt
 })
 const OptionsRender = computed(() => getPromptOptionsRender(imgSeedInfo.value))
@@ -131,20 +112,6 @@ const OptionsRender = computed(() => getPromptOptionsRender(imgSeedInfo.value))
 const copDStr = (str: string) => {
 	copyText({ text: str })
 	message.success('已复制到剪贴板')
-}
-const nextAc = () => {
-	let i = listIndex.value + 1
-	if (i >= props.list.length) {
-		i = 0
-	}
-	item.value = props.list[i]
-}
-const prevAc = () => {
-	let i = listIndex.value - 1
-	if (i < 0) {
-		i = props.list.length - 1
-	}
-	item.value = props.list[i]
 }
 const delTask = () => {
 	item.value && emits('delTask', item.value)

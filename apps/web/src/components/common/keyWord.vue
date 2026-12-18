@@ -3,19 +3,6 @@ import { ref } from 'vue'
 const props = defineProps(['diaShow', 'closeDia'])
 const emit = defineEmits(['updateKeyWord'])
 
-const diaList = ref([
-	{ name: '通用' },
-	{ name: '动漫' },
-	{ name: '摄影' },
-	{ name: '3D动漫' },
-	{ name: '插画' },
-])
-const isStyle = ref(0)
-function chooseStyle(idx: number) {
-	isStyle.value = idx
-}
-const disabled2 = ref(false)
-
 const items = ref([
 	{ id: 0, name: '大师作品' },
 	{ id: 1, name: '大镜头' },
@@ -24,8 +11,9 @@ const items = ref([
 ])
 
 const isSelected = ref(items.value.map(() => false))
-const selectedItems = ref([])
-function toggleSelection(item) {
+type KeyWord = (typeof items.value)[number]
+const selectedItems = ref<KeyWord[]>([])
+function toggleSelection(item: KeyWord) {
 	isSelected.value[item.id] = !isSelected.value[item.id]
 
 	const idx = selectedItems.value.findIndex((i) => i.id === item.id)
@@ -198,7 +186,7 @@ function addDesc() {
 					tab="颜色选择">
 					<div class="flex mt-[10px] flex-wrap">
 						<div
-							v-for="(i, ii) in 50"
+							v-for="i in 50" :key="i"
 							class="dark:bg-[#353944] border mr-[10px] mb-[10px] primaryRadius px-[16px] py-[5px] cursor-pointer">
 							全景
 						</div>
@@ -209,7 +197,7 @@ function addDesc() {
 					tab="皮料分类">
 					<div class="flex mt-[10px] flex-wrap">
 						<div
-							v-for="(i, ii) in 50"
+							v-for="i in 50" :key="i"
 							class="dark:bg-[#353944] border mr-[10px] mb-[10px] primaryRadius px-[16px] py-[5px] cursor-pointer">
 							全景
 						</div>

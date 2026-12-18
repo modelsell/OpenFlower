@@ -8,7 +8,7 @@
                 class="w-full"
               >
                 <NRadio
-                   v-for="(item, index) in options"
+                   v-for="item in options"
                  :key="item.value" :value="item.value">
                     {{ item .value}}
                 </NRadio>
@@ -22,7 +22,6 @@ import {
   NRadio,
   NRadioGroup,
   NSpace,
-  useMessage,
 } from "naive-ui";
 interface Props {
   modelValue: string
@@ -30,7 +29,6 @@ interface Props {
   defaultValue: string
 }
 const { isMobile } = useBasicLayout();
-const chooseVal=ref('')
 const options = computed(() => props.options.map(item => ({
   label: item,
   value: item

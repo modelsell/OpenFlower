@@ -1,5 +1,5 @@
 import { buildGptImage26Payload, createGptImage26Options, isGptImage26Model, validateGptImage26Options, type GptImage26Options } from '../../image/gptImage26Options'
-import { fetchDrawTaskAPI, fetchTaskProgressAPI } from '@/api/mjDraw'
+import { fetchDrawTaskAPI } from '@/api/mjDraw'
 import { fetchSSE } from '@/api/sse/fetchsse'
 import { useAuthStore } from '@/store/modules/auth'
 import { isLocalNetworkAbnormal } from './utils/network'
@@ -196,61 +196,6 @@ export function useImageGen(deps: { currentCanvasId?: { value: string | null }; 
 
   // 移除列表轮询，统一使用单任务模式和 SSE
 
-  async function startPollByTask(id: string, message_id: string, token = taskToken('task', message_id)) {
-    if (!isActiveTask(id, token)) return
-    if (timers[id]) { try { clearTimeout(timers[id]) } catch { } }
-    let errorCount = 0
-    const maxErrors = 10 // 连续失败10次后停止轮询，避免静默无限轮询
-    const poll = async () => {
-      if (stoppedIds.has(id) || !isActiveTask(id, token)) return
-      try {
-        const rsp: any = await fetchTaskProgressAPI<any>(message_id)
-        // 竞态检查：如果在请求期间被停止，直接返回
-        if (stoppedIds.has(id) || !isActiveTask(id, token)) return
-        errorCount = 0 // 成功响应，重置错误计数
-        const status = rsp?.status
-        const progress = rsp?.progress
-        let url = rsp?.imageUrl || ''
-        if (!url && Array.isArray(rsp?.imageUrls) && rsp.imageUrls.length) {
-          url = rsp.imageUrls[0]?.url || rsp.imageUrls[0]
-        }
-        if (status === 'SUCCESS' || String(progress || '').replace('%', '') === '100' || url) {
-          if (url) {
-            const imgs = Array.isArray(rsp?.imageUrls)
-              ? rsp.imageUrls.map((it: any) => (typeof it === 'string' ? it : it?.url)).filter(Boolean)
-              : []
-            const patch = { title: '生成图片', content: url, contentImages: imgs.length ? imgs : [url], primaryIndex: 0, isObjectUrl: false, isLoading: false, error: null, progress: 100, ...layerResultPatch(rsp, token) }
-            updateIfCurrent(id, patch as any)
-            markEnd(id)
-            clearActiveTaskIfCurrent(id, token)
-            sendIfCurrent(id, 'node_update', { id, patch: { data: patch } })
-            importResultLayers(id, rsp, token)
-            return
-          }
-        }
-        if (['FAILURE', 'EXCEPTION', 'CANCELLED'].includes(status) || rsp?.failedReason) {
-          const msg = rsp?.failedReason || '图片生成失败，请稍后重试'
-          updateIfCurrent(id, { isLoading: false, error: { message: msg } } as any)
-          sendIfCurrent(id, 'node_update', { id, patch: { data: { isLoading: false, error: { message: msg } } } })
-          markEnd(id)
-          clearActiveTaskIfCurrent(id, token)
-          return
-        }
-      } catch {
-        errorCount++
-        if (errorCount >= maxErrors) {
-          // 连续失败次数过多，停止轮询并提示用户
-          updateIfCurrent(id, { isLoading: false, error: { message: '网络异常，轮询超时，请刷新重试' } } as any)
-          markEnd(id)
-          clearActiveTaskIfCurrent(id, token)
-          return
-        }
-      }
-      if (isActiveTask(id, token)) timers[id] = setTimeout(poll, 3000)
-    }
-    poll()
-  }
-
   async function startStreamByTask(id: string, message_id: string, retryCount = 0, token = taskToken('task', message_id)) {
     if (!isActiveTask(id, token)) return
     if (timers[id]) { try { clearTimeout(timers[id]) } catch { } }
@@ -306,8 +251,8 @@ export function useImageGen(deps: { currentCanvasId?: { value: string | null }; 
                 const patch = { title: '生成图片', content: url, contentImages: imgs.length ? imgs : [url], primaryIndex: 0, isObjectUrl: false, isLoading: false, error: null, progress: 100, _pendingResume: undefined, ...layerResultPatch(d, token) }
                 updateIfCurrent(id, patch as any)
                 markEnd(id)
-                clearActiveTaskIfCurrent(id, token)
                 sendIfCurrent(id, 'node_update', { id, patch: { data: patch } })
+                clearActiveTaskIfCurrent(id, token)
                 importResultLayers(id, d, token)
                 propagateImageResult(id)
                 refreshBalance()
@@ -387,28 +332,6 @@ export function useImageGen(deps: { currentCanvasId?: { value: string | null }; 
     }
   }
 
-  async function startPollByDbId(id: string, dbId: number, token = taskToken('db', dbId)) {
-    if (!isActiveTask(id, token)) return
-    if (timers[id]) { try { clearTimeout(timers[id]) } catch { } }
-    // 尝试重连 SSE，直到 isLoading 变为 false
-    const poll = async () => {
-      if (!isActiveTask(id, token)) return
-      let loading = true
-      if (deps.findNode) {
-        const n = deps.findNode(id)
-        loading = !!(n?.data?.isLoading)
-      }
-      if (!loading) {
-        timers[id] = null
-        return
-      }
-      if (!isActiveTask(id, token)) return
-      await startStreamByDbId(id, dbId, 0, token)
-    }
-    // 缩短重试间隔，提升体验
-    timers[id] = setTimeout(poll, 1000)
-  }
-
   async function startStreamByDbId(id: string, dbId: number, retryCount = 0, token = taskToken('db', dbId)) {
     if (!isActiveTask(id, token)) return
     // 使用全局累计计数器，防止流正常关闭后 retryCount 被重置为0导致无限重连
@@ -466,8 +389,8 @@ export function useImageGen(deps: { currentCanvasId?: { value: string | null }; 
                 const patch = { title: '生成图片', content: url, contentImages: imgs.length ? imgs : [url], primaryIndex: 0, isObjectUrl: false, isLoading: false, error: null, progress: 100, _pendingResume: undefined, ...layerResultPatch(d, token) }
                 updateIfCurrent(id, patch as any)
                 markEnd(id)
-                clearActiveTaskIfCurrent(id, token)
                 sendIfCurrent(id, 'node_update', { id, patch: { data: patch } })
+                clearActiveTaskIfCurrent(id, token)
                 importResultLayers(id, d, token)
                 propagateImageResult(id)
                 refreshBalance()

@@ -28,6 +28,8 @@ declare namespace ImgActions {
     | "enhance"
     | "scale"
     | "imgstyle"
+    | "imgStyle"
+    | "poster"
     | "colorize"
     | "inpaint"
     | "r-background"
@@ -41,6 +43,7 @@ declare namespace Tp {
   // fast 快速 relax 普通 flux 没有速度选择
   type speedType = "fast" | "relax"
   interface DrawImgInfo {
+    imageUrls?: { url: string }[]
     id: number
     createdAt: string
     updatedAt: string
@@ -269,6 +272,8 @@ declare namespace Tp {
     payEpayApiPayUrl: string
     payEpayChannel: string
     mindDefaultData: string
+    privacyAgreement_en?: string
+    userAgreement_en?: string
     privacyAgreement: string
     userAgreement: string
     pptNoticeInfo: string
@@ -426,6 +431,7 @@ declare namespace Tp {
   }
 
   interface MusicInfo {
+    isSel?: boolean
     id: number
     createdAt: string
     updatedAt: string
@@ -452,6 +458,8 @@ declare namespace Tp {
   }
 
   interface MenuItem {
+    badge?: string | number
+    badgeColor?: string
     id: number
     createdAt: string
     updatedAt: string
@@ -509,28 +517,13 @@ declare namespace Tp {
     category_code: string
     description_cn: string
     description_en: string
-    image_url: null
+    image_url: string | null
     updated_at: string
   }
 
-  interface Chat {
-    chatId: number
-    dateTime: string
-    text: string
-    inversion: boolean
-    error: boolean
-    conversationOptions: null
-    requestOptions: RequestOptions
-    fileType: string
-    fileContent: string
-    reasoningContent?: string
-    loading?: boolean
-  }
-
-  interface RequestOptions {
-    options: any
-    prompt: string
-  }
+  // Pending messages and persisted messages share one shape.
+  type Chat = ChatMessage
+  type RequestOptions = ChatMessage['requestOptions']
 
   interface PptParams {
     title: string
@@ -758,7 +751,7 @@ declare namespace Tp {
   }
 
   interface ModelMaps {
-    "1": Tp.ModelActiveInfoType[]
+    [key: string]: Tp.ModelActiveInfoType[]
   }
 
   interface ModelTypeList {

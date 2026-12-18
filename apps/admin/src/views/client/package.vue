@@ -68,7 +68,6 @@ const theme = computed(() => {
   return settingsStore.settings.app.colorScheme;
 });
 
-function onChange(val) {}
 const uploadUrl = ref(`${import.meta.env.VITE_APP_API_BASEURL}/upload/file`);
 
 
@@ -106,7 +105,7 @@ onMounted(() => {
         <el-row>
           <el-col :xs="24" :md="20" :lg="15" :xl="12">
             <el-form-item label="画廊公告" prop="packageNoticeInfo">
-              <!-- <MdEditor v-model="formInline.packageNoticeInfo" style="min-height: 50vh;" :theme="theme" @on-change="onChange" @on-upload-img="uploadEditorImages" /> -->
+              <!-- <MdEditor v-model="formInline.packageNoticeInfo" style="min-height: 50vh;" :theme="theme" @on-upload-img="uploadEditorImages" /> -->
               <WishEditor v-model:html="formInline.packageNoticeInfo" />
             </el-form-item>
           </el-col>

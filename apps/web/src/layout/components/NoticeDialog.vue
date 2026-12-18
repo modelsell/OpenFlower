@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { NButton, NCard, NModal, NSkeleton, NSpace } from "naive-ui"
-import { computed, ref } from "vue"
-import { marked } from "marked"
+import { ref } from "vue"
 import { useBasicLayout } from "@/hooks/useBasicLayout"
-import { useAppStore, useGlobalStoreWithOut } from "@/store"
+import { useGlobalStoreWithOut } from "@/store"
 import { fetchGetGlobalNoticeAPI } from "@/api/global"
 import WishScrollBar from "@/components/common/WishScrollBar.vue"
 import WishDrivider from "@/components/common/WishDrivider.vue"
@@ -32,17 +31,9 @@ const notice = ref<Notice>({
   noticeTitle: "",
 })
 
-const appStore = useAppStore()
 const useGlobalStore = useGlobalStoreWithOut()
 const loading = ref(true)
-const darkMode = computed(() => appStore.theme === "dark")
 const { isMobile } = useBasicLayout()
-const theme = computed(() => appStore.theme)
-
-const html = computed(() => {
-  if (!notice.value.noticeInfo) return ""
-  return marked(notice.value.noticeInfo)
-})
 
 function handleCloseDialog() {
   loading.value = true

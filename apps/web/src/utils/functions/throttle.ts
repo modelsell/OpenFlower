@@ -4,7 +4,7 @@ export function throttle<T extends any[]>(func: ThrottledFunction<T>, delay: num
   let timeoutId: ReturnType<typeof setTimeout> | null
   let lastArgs: T
 
-  return function throttled(...args: T) {
+  return function throttled(this: unknown, ...args: T) {
     lastArgs = args
 
     if (!timeoutId) {

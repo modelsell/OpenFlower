@@ -2,7 +2,6 @@ import { submitWithTurnstile, type AuthVerificationAction } from '@openflower/ui
 import '@openflower/ui/auth-turnstile.css'
 import type { AxiosProgressEvent, GenericAbortSignal } from "axios"
 import { get, post } from "@/utils/request"
-import { useSettingStore } from "@/store"
 
 /* 流失对话聊天 */
 export function fetchChatAPIProcess<T = any>(params: {

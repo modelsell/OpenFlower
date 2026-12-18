@@ -5,7 +5,7 @@ meta:
 
 <script lang="ts" setup>
 import { onMounted, reactive, ref } from 'vue'
-import type { FormInstance, FormRules } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 import ApiUserBalance from '@/api/modules/userBalance'
 import type { UserStatus } from '@/constants/index'
 import {
@@ -29,48 +29,20 @@ const formInline = reactive({
 	size: 15,
 })
 
-interface BanlanceInfo {
-	drawMjCount: number
-	createdAt: Date
-	updatedAt: Date
+interface AccountLog {
 	id: number
-	model4Count: number
-	useChats: number
-	usePaints: number
-	useTokens: number
 	userId: number
+	status?: UserStatus
+	rechargeType: keyof typeof RECHARGE_TYPE_MAP
 	model3Count: number
+	model4Count: number
+	drawMjCount: number
+	days: number
+	createdAt: string
 }
 
-interface UserItem {
-	avatar: string
-	email: string
-	id: number
-	inviteCode: string
-	lastLoginIp: string
-	role: string
-	sign: string
-	status: 1 | 2 | 3
-	username: string
-	createdAt: Date
-	updatedAt: Date
-	balanceInfo: BanlanceInfo
-}
-
-const rules = reactive<FormRules>({
-	model3Count: [
-		{ required: true, message: '请填写赠送基础模型额度', trigger: 'blur' },
-	],
-	model4Count: [
-		{ required: true, message: '请填写赠送高级模型额度', trigger: 'blur' },
-	],
-	drawMjCount: [
-		{ required: true, message: '请填写赠送绘画积分额度', trigger: 'blur' },
-	],
-})
-
-const userList = ref([])
-const tableData = ref<UserItem[]>([])
+const userList = ref<Api.UserOption[]>([])
+const tableData = ref<AccountLog[]>([])
 
 async function queryAllAccountLog() {
 	try {
@@ -183,8 +155,9 @@ onMounted(() => queryAllAccountLog())
 					label="用户邮箱"
 					width="250"
 					align="left" />
+				<!-- @vue-generic {AccountLog} -->
 				<el-table-column
-					prop="balanceInfo.useModel4Count"
+					prop="rechargeType"
 					label="充值类型"
 					width="160"
 					align="center">
@@ -223,13 +196,14 @@ onMounted(() => queryAllAccountLog())
 						</el-tag>
 					</template>
 				</el-table-column>
+				<!-- @vue-generic {AccountLog} -->
 				<el-table-column
 					prop="status"
 					label="用户状态"
 					width="120"
 					align="center">
-					<template #default="{ row }: { row: { status: UserStatus } }">
-						<el-tag :type="USER_STATUS_TYPE_MAP[row.status]">
+					<template #default="{ row }">
+						<el-tag v-if="row.status != null" :type="USER_STATUS_TYPE_MAP[row.status]">
 							{{ USER_STATUS_MAP[row.status] }}
 						</el-tag>
 					</template>

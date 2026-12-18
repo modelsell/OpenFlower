@@ -25,7 +25,7 @@ export function createTask<T>(data: MjBatchTask): Promise<Response<T>> {
 
 // 获取任务列表
 export function fetchTaskList<T>(data: { page: number; pageSize: number }): Promise<Response<T>> {
-  return get<T>({ url: '/mj-batch/list', data })
+  return get<T>({ url: '/mj-batch/list', data: { page: data.page, size: data.pageSize } })
 }
 
 export interface BatchTask {
@@ -46,12 +46,6 @@ export interface SubTask {
 }
 
 
-// 打包下载
-export const downloadBatchImages = (batchId: number) => {
-  return get({ url: `/mj-batch/${batchId}/download`})
-}
-
-// 添加以下接口定义
 export interface MjBatchTaskItem {
   id: number
   name: string
@@ -68,34 +62,20 @@ export interface MjBatchTaskItem {
   status: number
 }
 
-// 添加获取列表和下载的接口
-export function getBatchTaskList(params?: { page?: number; pageSize?: number }) {
-  return get<{ list: MjBatchTaskItem[]; total: number }>({
+export function getBatchTaskList(params?: { page?: number; size?: number }) {
+  return get<{ items: MjBatchTaskItem[]; total: number }>({
     url: '/mj-batch/list',
     data: params
   })
 }
 
-export interface HttpOption {
-  url: string
-  data?: any
-  headers?: Record<string, string>
+// The API returns a signed download URL in the usual response envelope.
+export function downloadBatchTask(batchId: number) {
+  return get<string>({ url: `/mj-batch/${batchId}/download` })
 }
 
-// 修改 HttpOption 类型以支持 responseType
-interface HttpOptionWithResponseType extends HttpOption {
-  responseType?: 'blob'
-}
+export const downloadBatchImages = downloadBatchTask
 
-// 修改下载方法
-export function downloadBatchTask(batchId: string) {
-  return get<Blob>({
-    url: `/mj-batch/${batchId}/download`,
-    responseType: 'blob'
-  } as HttpOptionWithResponseType)
-}
-
-// 修改详情接口返回类型
 export interface MjBatchTaskDetail {
   id: number
   createdAt: string
@@ -132,20 +112,13 @@ interface BatchTaskDetailResponse {
   subTasks: MjBatchTaskDetail[]
 }
 
-// 修改获取详情的方法
 export function getBatchTaskDetail(taskId: number) {
-  return get<{
-    code: number
-    data: BatchTaskDetailResponse
-    success: boolean
-    message: string
-  }>({
+  return get<BatchTaskDetailResponse>({
     url: '/mj-batch/detail',
     data: { taskId }
   })
 }
 
-// 添加处理图片接口
 export function processTaskImages(taskId: number) {
   return post<any>({
     url: `/mj-batch/process-images/${taskId}`

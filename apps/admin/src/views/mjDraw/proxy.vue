@@ -68,7 +68,6 @@ const theme = computed(() => {
   return settingsStore.settings.app.colorScheme
 })
 
-function onChange(val) {}
 const uploadUrl = ref(`${import.meta.env.VITE_APP_API_BASEURL}/upload/file`)
 
 
@@ -148,7 +147,7 @@ onMounted(() => {
             >
               <el-input
                 v-model="formInline.fastMjProxyKey"
-                placeholder="sk-l0mBkOizVtdIuPP64**********74eF6B283E574EbCe1d70"
+                placeholder="请输入平台密钥"
                 clearable
               />
             </el-form-item>

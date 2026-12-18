@@ -14,7 +14,7 @@ export const useGlobalStore = defineStore('global-store', {
 		payModalShow: false,
 		fingerprint: 0,
 		model: ss.get('model') || 3,
-		orderInfo: {} as OrderInfo,
+		orderInfo: {},
 		clipboardText: '',
 	}),
 
@@ -65,7 +65,7 @@ export const useGlobalStore = defineStore('global-store', {
 			this.activityDialog = activityDialog
 		},
 
-		updateOrderInfo(orderInfo: OrderInfo | {}) {
+		updateOrderInfo(orderInfo: Partial<OrderInfo>) {
 			this.orderInfo = orderInfo
 		},
 

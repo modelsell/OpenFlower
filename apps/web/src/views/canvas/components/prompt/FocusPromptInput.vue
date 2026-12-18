@@ -275,37 +275,6 @@ function serializedNodeLength(node: Node): number {
   return Array.from(el.childNodes).reduce((sum, child) => sum + serializedNodeLength(child), 0)
 }
 
-function getCaretTextOffset() {
-  const editor = editorRef.value
-  const sel = window.getSelection()
-  if (!editor || !sel || sel.rangeCount === 0 || !sel.isCollapsed) return null
-  const range = sel.getRangeAt(0)
-  if (!editor.contains(range.startContainer)) return null
-
-  function walk(node: Node): { found: boolean; offset: number } {
-    if (node === range.startContainer) {
-      if (node.nodeType === Node.TEXT_NODE) {
-        return { found: true, offset: String(node.nodeValue || '').slice(0, range.startOffset).replace(/\u200B/g, '').length }
-      }
-      if (node.nodeType === Node.ELEMENT_NODE) {
-        const children = Array.from(node.childNodes).slice(0, range.startOffset)
-        return { found: true, offset: children.reduce((sum, child) => sum + serializedNodeLength(child), 0) }
-      }
-      return { found: true, offset: 0 }
-    }
-    if (node.nodeType !== Node.ELEMENT_NODE) return { found: false, offset: serializedNodeLength(node) }
-    let offset = 0
-    for (const child of Array.from(node.childNodes)) {
-      const result = walk(child)
-      if (result.found) return { found: true, offset: offset + result.offset }
-      offset += result.offset
-    }
-    return { found: false, offset }
-  }
-
-  return walk(editor).offset
-}
-
 function getTextBeforeCaret() {
   const editor = editorRef.value
   const sel = window.getSelection()
@@ -328,7 +297,7 @@ function setCaretByTextOffset(targetOffset: number) {
   const sel = window.getSelection()
   if (!sel) return
 
-  function placeInText(node: Text, offset: number) {
+  const placeInText = (node: Text, offset: number) => {
     const range = document.createRange()
     range.setStart(node, Math.max(0, Math.min(offset, node.nodeValue?.length || 0)))
     range.collapse(true)
@@ -337,7 +306,7 @@ function setCaretByTextOffset(targetOffset: number) {
     placed = true
   }
 
-  function placeAfter(node: Node) {
+  const placeAfter = (node: Node) => {
     const range = document.createRange()
     range.setStartAfter(node)
     range.collapse(true)
@@ -837,8 +806,8 @@ watch(() => props.value, () => {
 
 // 向外暴露原有兼容的方法签名
 defineExpose({
-  insertChip: () => {},     // 由外部数据流驱动
-  removeChipById: () => {}, // 由外部数据流驱动
+  insertChip: (_chip: FocusChip) => {},     // 由外部数据流驱动
+  removeChipById: (_chipId: string) => {}, // 由外部数据流驱动
   editorRef
 })
 </script>

@@ -12,7 +12,7 @@ export function fetchCanvasSharedToMe(data: { page: number; size: number; order?
   return get({ url: '/canvas/list-shared-to-me', data })
 }
 
-export function fetchCanvasListByTeam<T>(data: { teamId: number; page: number; size: number; order?: 'asc' | 'desc'; q?: string }): Promise<T> {
+export function fetchCanvasListByTeam<T>(data: { teamId: number; page: number; size: number; order?: 'asc' | 'desc'; q?: string }) {
   return get<T>({ url: '/canvas/list-team', data })
 }
 
@@ -80,8 +80,8 @@ export function fetchCanvasPublicDetail(data: { canvasId: string; share: string 
   return get({ url: '/canvas/public/detail', data })
 }
 
-export function fetchCanvasClone(data: { sourceCanvasId: string; title?: string; share?: string }): Promise<{ canvasId: string }> {
-  return post({ url: '/canvas/clone', data })
+export function fetchCanvasClone(data: { sourceCanvasId: string; title?: string; share?: string }) {
+  return post<{ canvasId: string }>({ url: '/canvas/clone', data })
 }
 
 export function fetchCanvasUpdate(data: { canvasId: string; title?: string; snapshotUrl?: string; workUrl?: string; description?: string; tags?: string[]; category?: string }) {
@@ -101,24 +101,24 @@ export function fetchCanvasShareInfo(data: { canvasId: string }) {
   return get({ url: '/canvas/share/info', data })
 }
 
-export function fetchCanvasTeamShareMembers<T>(canvasId: string): Promise<T> {
+export function fetchCanvasTeamShareMembers<T>(canvasId: string) {
   return get<T>({ url: '/canvas/team/share-members', data: { canvasId } })
 }
 
-export function setCanvasTeamShareMembers<T>(data: { canvasId: string; list: Array<{ userId: number; active: boolean }> }): Promise<T> {
+export function setCanvasTeamShareMembers<T>(data: { canvasId: string; list: Array<{ userId: number; active: boolean }> }) {
   return post<T>({ url: '/canvas/team/share-members', data })
 }
 
-export function fetchCanvasExploreCategories<T>(): Promise<T> {
+export function fetchCanvasExploreCategories<T>() {
   return get<T>({ url: '/canvas/explore/categories' })
 }
 
-export function fetchCanvasExploreList<T>(data: { page: number; size: number; category?: string; tag?: string; q?: string; order?: 'asc' | 'desc' }): Promise<T> {
+export function fetchCanvasExploreList<T>(data: { page: number; size: number; category?: string; tag?: string; q?: string; order?: 'asc' | 'desc' }) {
   return get<T>({ url: '/canvas/explore/list', data })
 }
 
 // 探索页精选（Hero/Feed）列表
-export function fetchCanvasShowcaseList<T>(data: { type?: string; size?: number }): Promise<T> {
+export function fetchCanvasShowcaseList<T>(data: { type?: string; size?: number }) {
   return get<T>({ url: '/canvas/explore/showcase', data })
 }
 
@@ -132,15 +132,15 @@ export function fetchCanvasSnapshotDetail(id: number) {
 
 // ========== 标签相关 API ==========
 
-export function fetchCanvasTags<T>(group?: string): Promise<T> {
+export function fetchCanvasTags<T>(group?: string) {
   return get<T>({ url: '/canvas-tags/list', data: group ? { group } : {} })
 }
 
-export function fetchCanvasTagsHot<T>(limit?: number): Promise<T> {
+export function fetchCanvasTagsHot<T>(limit?: number) {
   return get<T>({ url: '/canvas-tags/hot', data: limit ? { limit } : {} })
 }
 
-export function fetchCanvasTagsSearch<T>(q: string, limit?: number): Promise<T> {
+export function fetchCanvasTagsSearch<T>(q: string, limit?: number) {
   return get<T>({ url: '/canvas-tags/search', data: { q, limit } })
 }
 
@@ -149,7 +149,7 @@ export function fetchProjectCreate(data: { name: string; description?: string; t
   return post({ url: '/canvas/project/create', data })
 }
 
-export function fetchProjectList<T>(data: { teamId?: number }): Promise<T> {
+export function fetchProjectList<T>(data: { teamId?: number }) {
   return get<T>({ url: '/canvas/project/list', data })
 }
 
@@ -167,7 +167,7 @@ export function fetchMoveCanvas(data: { canvasId: string; canvasProjectId?: numb
 
 // ========== 回收站相关 API ==========
 
-export function fetchTrashList<T>(data: { teamId: number; page?: number; size?: number; order?: 'asc' | 'desc' }): Promise<T> {
+export function fetchTrashList<T>(data: { teamId: number; page?: number; size?: number; order?: 'asc' | 'desc' }) {
   return get<T>({ url: '/canvas/trash/list', data })
 }
 

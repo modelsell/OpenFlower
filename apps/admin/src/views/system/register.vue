@@ -73,7 +73,7 @@ function fotmatSetting(settings: any) {
 const firstSendRules = computed(() => {
   return [
     {
-      required: formInline.firstRegisterSendStatus,
+      required: Number(formInline.firstRegisterSendStatus) === 1,
       message: '开启优先注册赠送选项后需填写此项',
       trigger: 'change',
     },
@@ -91,7 +91,7 @@ const inviteRules = computed(() => {
 const registerSendRules = computed(() => {
   return [
     {
-      required: formInline.registerSendStatus,
+      required: Number(formInline.registerSendStatus) === 1,
       message: '开启注册赠送选项后需填写此项',
       trigger: 'change',
     },

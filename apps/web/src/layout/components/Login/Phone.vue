@@ -17,9 +17,6 @@ import {
 } from "@/api";
 import { useAppStore, useAuthStore } from "@/store";
 import { ss } from "@/utils/storage";
-import Send from "./send.vue";
-import { SvgIcon } from "@/components/common";
-import Motion from "@/utils/motion/index";
 import { useRoute } from "vue-router";
 
 const route = useRoute();
@@ -106,12 +103,6 @@ const logTips = computed(() =>
 );
 const phoneRegisterStatus = computed(
   () => Number(authStore.globalConfig.phoneRegisterStatus) === 1
-);
-const phoneLoginStatus = computed(
-  () => Number(authStore.globalConfig.phoneLoginStatus) === 1
-);
-const emailLoginStatus = computed(
-  () => Number(authStore.globalConfig.emailLoginStatus) === 1
 );
 
 //  定时器改变倒计时时间方法

@@ -1,13 +1,11 @@
 <script setup lang='ts'>
-import { computed, onMounted, onUnmounted, ref,watch } from 'vue'
+import { computed, onUnmounted, ref,watch } from 'vue'
 import { useRoute } from 'vue-router'
-import {   useDialog, useMessage } from 'naive-ui'
 
 import { useScroll } from '../chat/hooks/useScroll'
-import { useChat } from '../chat/hooks/useChat'
+import { useImageChat } from './useImageChat'
 import { useUsingContext } from '../chat/hooks/useUsingContext'
-import { useBasicLayout } from '@/hooks/useBasicLayout'
-import { homeStore, useChatStore, usePromptStore } from '@/store'
+import { homeStore, useChatStore } from '@/store'
 import {   mlog,subTask,localSaveAny, subGPT } from '@/api'
 import { t } from '@/locales'
 
@@ -16,20 +14,12 @@ let controller = new AbortController()
 //const openLongReply = import.meta.env.VITE_GLOB_OPEN_LONG_REPLY === 'true'
 
 const route = useRoute()
-const dialog = useDialog()
-const ms = useMessage()
-
 const chatStore = useChatStore()
+const uuid = Number(route.params.uuid) || chatStore.active || 1003
+const { dataSources, addChat, updateChatSome, getChatByUuidAndIndex } = useImageChat(() => uuid)
+const { scrollToBottom, scrollToBottomIfAtBottom } = useScroll()
+const { usingContext } = useUsingContext()
 
-const { isMobile } = useBasicLayout()
-const { addChat, updateChat, updateChatSome, getChatByUuidAndIndex } = useChat()
-const { scrollRef, scrollToBottom, scrollToBottomIfAtBottom } = useScroll()
-const { usingContext, toggleUsingContext } = useUsingContext()
-
-const { uuid } = route.params as { uuid: string } // || chatStore.$state.active || '1003'
-//if(!uuid) uuid= chatStore.$state.active ;
-mlog('uuid', uuid, chatStore.$state.active) ;
-const dataSources = computed(() => [])
 const conversationList = computed(() => dataSources.value.filter(item => (!item.inversion && !!item.conversationOptions)))
 
 const prompt = ref<any>(null)
@@ -71,7 +61,6 @@ async function onConversation() {
     let promptMsg: Chat.Chat= getInitChat( t('mjchat.face')); //'换脸'
     try{
           let images= await localSaveAny( JSON.stringify( [message.data.sourceBase64,message.data.targetBase64 ] )  ) ;
-          mlog('key', images );
           promptMsg.opt= {images:[images]}
      }catch(e){
          mlog('localSaveAny error',e);
@@ -84,7 +73,6 @@ async function onConversation() {
      let promptMsg: Chat.Chat= getInitChat(t('mjchat.blend') );//'混图'
      try{
           let images= await localSaveAny( JSON.stringify( message.data.base64Array )  ) ;
-          mlog('key', images );
           promptMsg.opt= {images:[images]}
      }catch(e){
          mlog('localSaveAny error',e);
@@ -102,7 +90,6 @@ async function onConversation() {
        // promptMsg.opt={  images: message.fileBase64 }
        try{
             let images= await localSaveAny( JSON.stringify( message.fileBase64)  ) ;
-            mlog('key', images );
             promptMsg.opt= {images:[images]}
        }catch(e){
            mlog('localSaveAny error',e);
@@ -178,7 +165,7 @@ async function onConversation() {
       return
     }
 
-    updateChat(
+    updateChatSome(
       +uuid,
       dataSources.value.length - 1,
       {
@@ -206,16 +193,14 @@ onUnmounted(() => {
 watch(()=>homeStore.myData.act,(n)=>{
     if(n=='draw') {
         prompt.value=homeStore.myData.actData;
-        mlog('draw', homeStore.myData.actData.drawText );
         handleSubmit();
     }
     if(n=='updateChat'){
         let dchat= homeStore.myData.actData as Chat.Chat;
         mlog("动作更新",'updateChat' ,  dchat.uuid,dchat.index );
-        if(  dchat.uuid && dchat.index ) {
+        if (dchat.uuid != null && dchat.index != null) {
             dchat.dateTime= new Date().toLocaleString();
-            updateChat( +dchat.uuid, +dchat.index, dchat );
-            mlog('updateChat 动作更新',dchat.model , dchat.opt?.progress, dchat.opt?.imageUrl  );
+            updateChatSome( +dchat.uuid, +dchat.index, dchat );
             if( dchat.opt?.progress&& dchat.opt?.progress=='100%' && dchat.opt?.imageUrl ){
                // url2base64(dchat.opt?.imageUrl ,'img:'+dchat.mjID ).then(()=>{}).catch((e)=>mlog('url2base64 error',e));
                //homeStore.setMyData{{act}}

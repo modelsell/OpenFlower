@@ -12,7 +12,6 @@
           >
             <WishScrollBar
               hide-bg
-              ref="scrollRef"
             >
               <div class="text-[16px] font-[600] text-[#000] dark:text-[#fff] text-center pt-[20px] pb-[0px]">
                 Midjourney批量创建任务
@@ -162,7 +161,6 @@
 
                       <div class="flex items-center space-x-4">
                         <NUpload
-                          ref="uploadRef"
                           accept=".txt"
                           :max="1"
                           :custom-request="handleUpload"
@@ -391,7 +389,7 @@ import { useAuthStoreWithout } from '@/store'
 import { SvgIcon } from '@/components/common'
 import WishDrivider from '@/components/common/WishDrivider.vue'
 import { useIsDark } from '@/hooks/useIsDark'
-import { NRadioGroup, NRadioButton, NCollapse, NCollapseItem, NGrid, NGridItem, NSelect, NDataTable, NButton, NTag, type DataTableColumns, NImage, NUpload, NInput, type UploadFileInfo } from 'naive-ui'
+import { NRadioGroup, NRadioButton, NGrid, NGridItem, NSelect, NDataTable, NButton, NTag, type DataTableColumns, NImage, NUpload, NInput, type UploadFileInfo } from 'naive-ui'
 
 const useAuthStore = useAuthStoreWithout()
 const globalConfig = computed(() => useAuthStore.globalConfig)
@@ -402,7 +400,6 @@ const isDark = useIsDark()
 const message = useMessage()
 const loading = ref(false)
 const formRef = ref<FormInst | null>(null)
-const scrollRef = ref(null)
 const activeTab = ref('ai-assist')
 
 const qualityOptions = [
@@ -777,7 +774,7 @@ async function handleSubmit() {
           .split('\n')
           .map(line => line.trim())
           .filter(line => line.length > 0)
-        : null
+        : undefined
     }
 
     // 移除不需要提交的字段
@@ -829,14 +826,12 @@ async function fetchTaskList() {
     tableLoading.value = true
     const params = {
       page: pagination.value.page,
-      pageSize: pagination.value.pageSize
+      size: pagination.value.pageSize
     }
     const { data } = await getBatchTaskList(params)
     if (data) {
-      console.log('获取到的任务列表数据:', data)
       taskList.value = data.items || []
       pagination.value.itemCount = data.total || 0
-      console.log('处理后的 taskList:', taskList.value)
       console.log('当前分页信息:', pagination.value)
     }
   }
@@ -865,10 +860,8 @@ async function handleViewDetails(row: MjBatchTaskItem) {
     detailLoading.value = true
 
     const response = await getBatchTaskDetail(row.id)
-    console.log('详情接口返回数据:', response)
 
     if (response.code === 200 && response.data?.subTasks) {
-      console.log('子任务列表数据:', response.data.subTasks)
       detailList.value = response.data.subTasks
     } else {
       console.warn('未获取到子任务数据')
@@ -990,7 +983,6 @@ async function handleRefreshTask(row: MjBatchTaskItem) {
 
 // 添加以下响应式变量
 const batchPrompts = ref('')
-const uploadRef = ref<InstanceType<typeof NUpload> | null>(null)
 
 // 添加以下函数来处理文件上传
 function handleUpload(options: { file: UploadFileInfo; onFinish: (reason?: string) => void }) {

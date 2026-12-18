@@ -1,9 +1,9 @@
 import api from '../index'
 
 export default {
-  querySalesOrder: params => api.get('sales/salesOrder', { params }),
-  salesAuditOrder: data => api.post('sales/auditOrder', data),
-  updateSalesUser: data => api.post('sales/updateUserSales', data),
-  queryRecords: params => api.get('sales/inviteRecords', { params }),
-  querySalesUserList: params => api.get('sales/salesUserList', { params }),
+  querySalesOrder: (params: Api.ListQuery) => api.get('sales/salesOrder', { params }),
+  salesAuditOrder: (data: { id: number; status: number }) => api.post('sales/auditOrder', data),
+  updateSalesUser: (data: Api.SalesUserSettings) => api.post('sales/updateUserSales', data),
+  queryRecords: (params: Api.ListQuery) => api.get('sales/inviteRecords', { params }),
+  querySalesUserList: (params: Api.ListQuery) => api.get('sales/salesUserList', { params }),
 }

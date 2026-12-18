@@ -4,10 +4,8 @@ import type { FormInst, FormRules } from "naive-ui";
 import { NButton, NForm, NFormItem, NInput, useMessage } from "naive-ui";
 import { fetchCaptchaImg, fetchLoginAPI, fetchRegisterAPI } from "@/api";
 import { useAppStore, useAuthStore } from "@/store";
-import Motion from "@/utils/motion/index";
 import { ss } from "@/utils/storage";
 import { SvgIcon } from "@/components/common";
-import Send from "./send.vue";
 import { useRoute } from "vue-router";
 
 const route = useRoute();
@@ -95,9 +93,6 @@ const logTips = computed(() =>
   isLogin.value ? "还没账号? 点击注册，新用户赠送算力" : "已有账户去登录！"
 );
 
-const phoneLoginStatus = computed(
-  () => Number(authStore.globalConfig.phoneLoginStatus) === 1
-);
 const emailRegisterStatus = computed(
   () => Number(authStore.globalConfig.emailRegisterStatus) === 1
 );

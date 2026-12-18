@@ -1,3 +1,5 @@
+type ChatMessage = Chat.Chat
+
 declare namespace Chat {
 	interface Chat {
 		mjID?: number
@@ -48,7 +50,7 @@ declare namespace Chat {
 		baseConfig: any
 		chat?: { uuid: number; data: Chat[] }[]
 		groupList: GroupInfo[]
-		chatList: Tp.Chat[]
+		chatList: Chat[]
 		toolList?: any
 		novelList?:any
 		groupKeyWord?: string

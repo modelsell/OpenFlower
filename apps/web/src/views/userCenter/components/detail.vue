@@ -1,12 +1,10 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { NAvatar, NButton } from 'naive-ui'
 import { useAuthStore } from '@/store'
 import defaultAvatar from '@/assets/avatar.png'
 
 const authStore = useAuthStore()
-const router = useRouter()
 
 const { userBalance } = authStore
 const email = computed(() => authStore.userInfo.email || '')

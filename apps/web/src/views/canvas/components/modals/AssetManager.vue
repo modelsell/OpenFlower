@@ -95,7 +95,6 @@ function filterByBase(list: AssetItem[]) {
 }
 
 // Infinite Scroll
-const scrollContainer = ref<HTMLElement | null>(null)
 const displayCount = ref(20)
 const displayList = computed(() => currentList.value.slice(0, displayCount.value))
 
@@ -423,7 +422,7 @@ async function handleRemoveFromTeam(id: string) {
         </div>
 
         <!-- Asset Grid -->
-        <div class="flex-1 overflow-y-auto min-h-0 pr-2" ref="scrollContainer" @scroll="onScroll">
+        <div class="flex-1 overflow-y-auto min-h-0 pr-2" @scroll="onScroll">
           <NSpin :show="loading">
             <div v-if="displayList.length === 0 && !loading" class="flex flex-col items-center justify-center h-40 text-gray-400">
               <NEmpty :description="t('canvas.assetManager.noAssets')" />

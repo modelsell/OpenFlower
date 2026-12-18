@@ -14,7 +14,7 @@ const message = useMessage()
 const { globalMenus } = useToRefsAppStore()
 
 async function queryMenu() {
-	const res: any = await fetchQueryMenuAPI({ menuPlatform: 0 })
+	const res = await fetchQueryMenuAPI<Tp.MenuItem[]>({ menuPlatform: 0 })
 	if (!res.success) return
 	// menuLista.value = res.data
 	const normalizedMenus = normalizeMenuItems(res.data)

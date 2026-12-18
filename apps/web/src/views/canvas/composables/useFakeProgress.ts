@@ -77,7 +77,7 @@ export function createFakeProgress(deps: {
   }
 
   function bump(id: string, real: number): number {
-    if (!isFinite(real) || real < 0) return getValue(id)
+    if (!isFinite(real) || real < 0) return getCurrentValue(id) ?? 0
     const s = states.get(id)
     if (!s) return real
     if (real <= s.lastValue) return s.lastValue

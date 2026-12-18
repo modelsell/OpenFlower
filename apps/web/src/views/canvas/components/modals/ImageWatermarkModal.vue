@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick } from 'vue'
-import { NModal, NButton, NSpin } from 'naive-ui'
+import { NModal, NSpin } from 'naive-ui'
 import { t } from '@/locales'
 import { useAuthStore } from '@/store'
 
@@ -17,7 +17,6 @@ const emit = defineEmits<{
 
 const loading = ref(false)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-const containerRef = ref<HTMLDivElement | null>(null)
 const imageLoaded = ref(false)
 const imageLoading = ref(false)
 const imageError = ref(false)
@@ -271,7 +270,7 @@ const modalStyle = computed(() => ({
         </div>
         <!-- 无图片状态 -->
         <div v-else-if="!imageLoaded" class="text-gray-400 text-sm">{{ t('canvas.cropper.noImage') }}</div>
-        <div v-else ref="containerRef" class="relative">
+        <div v-else class="relative">
           <canvas
             ref="canvasRef"
             class="cursor-crosshair"

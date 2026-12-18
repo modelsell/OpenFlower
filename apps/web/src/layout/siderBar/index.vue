@@ -1,27 +1,14 @@
 <script setup lang="ts">
-import {
-	computed,
-	defineAsyncComponent,
-	ref,
-	shallowRef,
-	watch,
-	onMounted,
-	nextTick,
-	defineComponent,
-} from 'vue'
-import { NAvatar, NIcon, NTooltip, useMessage, NScrollbar, NUl } from 'naive-ui'
-import { PersonAddOutline, PersonRemoveOutline } from '@vicons/ionicons5'
+import { computed, defineAsyncComponent, ref, watch, onMounted, nextTick } from 'vue'
+import { NTooltip, useMessage, NScrollbar } from 'naive-ui'
 import { useRoute, useRouter } from 'vue-router'
-import { HoverButton, SvgIcon } from '@/components/common'
-import defaultAvatar from '@/assets/avatar.png'
+import { SvgIcon } from '@/components/common'
 import { newFetchQueryMenuAPI } from '@/api/config'
 import { handleRouterData } from '@/utils/wishCommon'
 import lightDarkLogo from '@/components/lightDarkLogo.vue'
 import { useAppStore, useAuthStore, useGlobalStoreWithOut } from '@/store'
 import { useBasicLayout } from '@/hooks/useBasicLayout'
 import { useToRefsAppStore } from '@/store/wishAppStore'
-import { Rotate } from '@icon-park/vue-next'
-import { VantResolver } from 'unplugin-vue-components/resolvers'
 import { normalizeMenuItems } from '@/router/paths'
 const Setting = defineAsyncComponent(
 	() => import('@/components/common/Setting/index.vue')
@@ -34,74 +21,34 @@ const useGlobalStore = useGlobalStoreWithOut()
 const message = useMessage()
 const track = ref(null)
 appStore.setEnv()
-const globalConfigLoading = computed(() => authStore.globalConfigLoading)
-const avatar = computed(() => authStore.userInfo.avatar)
 const route = useRoute()
 const router = useRouter()
 const show = ref(false)
 const isLogin = computed(() => authStore.isLogin)
 const darkMode = computed(() => appStore.theme === 'dark')
-const logInIcon = shallowRef(PersonAddOutline)
-const logOutIcon = shallowRef(PersonRemoveOutline)
 const globalConfig = computed(() => authStore.globalConfig);
 defineProps<{
 	showUser?: boolean
 }>()
-// 扁平
-function flattenArray(arr: any) {
-	return arr.reduce((acc, val) => {
-		if (Array.isArray(val)) {
-			// 如果当前元素是数组，则递归扁平化它
-			acc.push(...flattenArray(val))
-		} else {
-			// 如果当前元素不是数组，则直接添加到结果数组中
-			acc.push(val)
-		}
-		return acc
-	}, [])
-}
-
-const arrayAll = ref([])
-async function queryMenu() {
-	const res: any = await newFetchQueryMenuAPI()
-	if (!res.success) return
-	res.data.rows.forEach((item: any) => {
-		arrayAll.value.push(normalizeMenuItems(item.menus))
-	})
-	globalMenus.value = flattenArray(arrayAll.value)
-	//globalMenus.value = res.data.rows
-	const normalizedRows = res.data.rows.map((item: any) => ({ ...item, menus: normalizeMenuItems(item.menus) }))
-	const { masterList } = handleRouterData(normalizedRows)
-	menuList.value = [...masterList]
-	//menuList.value = [...masterList].splice(0, 3)
-
-	nextTick(() => {
-		calcExceededTotalWidth()
-	})
-}
-
-interface MenuItem {
-	id: number
-	menuName: string
-	menuPath: string
-	menuIcon: string
-	menuTipText: string
-	isNeedAuth: boolean
-	name: string
-}
-
+type MenuItem = Tp.MenuItem
 const menuList = ref<MenuItem[]>([])
+
+async function queryMenu() {
+	const res = await newFetchQueryMenuAPI<{ rows: MenuItem[] }>({})
+	if (!res.success) return
+	const rows = res.data.rows.map(item => ({ ...item, menus: normalizeMenuItems(item.menus) }))
+	globalMenus.value = rows.flatMap(item => item.menus)
+	menuList.value = handleRouterData(rows).masterList
+	await nextTick()
+	calcExceededTotalWidth()
+}
+
 const isNeedScroll = ref(false)
 // 操作
 onMounted(() => {
 	queryMenu()
 })
 
-
-function toggleLogin() {
-	if (isLogin.value) authStore.logOut()
-	else authStore.setLoginDialog(true)
-}
 let isAct = ref('dark')
 function checkMode(type: string) {
 	isAct.value = type
@@ -111,19 +58,11 @@ function checkMode(type: string) {
 	appStore.setTheme(mode)
 }
 
-function setting() {
-	if (!isLogin.value) authStore.setLoginDialog(true)
-	else show.value = true
-}
 const { isMobile } = useBasicLayout()
 
 const activeRoutePath = computed(() => {
 	return route.fullPath
 })
-
-function toPath(name: string) {
-	router.push({ name })
-}
 
 const mobileSafeArea = computed(() => {
 	if (isMobile.value) {
@@ -158,7 +97,6 @@ function handleClickMenu(menu: MenuItem) {
 	}
 	return router.push(menuPath)
 }
-
 
 function calcExceededTotalWidth() {
 	if (!track.value) return
@@ -212,8 +150,7 @@ const oprate = ref([
 	{ id: 1, tit: '通知', icon: 'ep:bell' },
 	{ id: 3, tit: '会员', icon: 'icon-park-outline:vip-one' },
 ])
-function otherClick(item) {
-	console.log(item)
+function otherClick(item: (typeof oprate.value)[number]) {
 
 	if (item.tit == '通知') {
 		useGlobalStore.updateNoticeDialog(true)

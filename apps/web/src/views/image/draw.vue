@@ -27,7 +27,6 @@ const loading = ref(false)
 const isCollapse = ref(false)
 const currentAiMode = ref('')
 const creationWorkspace = ref<'generations' | 'examples'>('generations')
-const scrollRef = ref()
 let timer: ReturnType<typeof setTimeout> | undefined
 
 const hasMore = computed(() => totalCount.value > size.value)
@@ -167,7 +166,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer))
           <button v-if="isMobile" type="button" @click="isCollapse = false">{{ t('creation.image.openPanel') }}</button>
         </div>
 
-        <WishScrollBar v-else ref="scrollRef" @touch-end="loadMore">
+        <WishScrollBar v-else @touch-end="loadMore">
           <div class="result-grid" :style="{ '--result-columns': creationGridColumns(isMobile) }">
             <drawShowCardNew
               v-for="item in drawList"

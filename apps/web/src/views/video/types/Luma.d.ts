@@ -67,7 +67,7 @@ declare namespace lumaVideo {
   }
   interface camera_control{
     config:controlList
-    type: 'simple' | 'down_back' | 'forward_up' | 'right_turn_forward' | 'left_turn_forward'
+    type: '' | 'simple' | 'down_back' | 'forward_up' | 'right_turn_forward' | 'left_turn_forward'
   }
   interface controlList{
     horizontal:number

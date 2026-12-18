@@ -1,3 +1,4 @@
+import request from '@/utils/request/axios'
 import { post } from '@/utils/request'
 
 export interface WorkflowListParams {
@@ -317,11 +318,9 @@ export function getTaskLogs(id: string) {
 
 // 下载任务输出文件
 export function downloadTaskFile(taskId: string, fileId: string) {
-  return post<any>({
-    url: '/workflow/task/download',
-    data: { taskId, fileId },
+  return request.post<Blob>('/workflow/task/download', { taskId, fileId }, {
     responseType: 'blob'
-  })
+  }).then(response => response.data)
 }
 
 // 批量删除任务记录

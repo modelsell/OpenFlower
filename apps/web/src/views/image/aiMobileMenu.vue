@@ -4,7 +4,6 @@ import { homeStore } from '@/store'
 import { computed, watch, ref } from 'vue'
 import { router } from '@/router'
 
-import aiDrawInput from './aiDrawInput.vue'
 import { NDrawerContent, NDrawer } from 'naive-ui'
 const st = ref({ show: true })
 
@@ -12,12 +11,6 @@ const goHome = computed(() => {
 	//router.push('/')
 	return router.currentRoute.value.name
 })
-function drawSent(e: any) {
-	st.value.show = false
-	//$emit('drawSent', e)
-	homeStore.setMyData({ act: 'draw', actData: e })
-}
-
 watch(
   () => homeStore.myData.act,
   (n: string) => {

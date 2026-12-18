@@ -1,7 +1,7 @@
 import { get } from '@/utils/request'
 
 /* get rechargeLog */
-export function fetchGetRechargeLogAPI<T>(data: { page?: number; size?: number }): Promise<T> {
+export function fetchGetRechargeLogAPI<T>(data: { page?: number; size?: number }) {
   return get<T>({
     url: '/balance/rechargeLog',
     data,
@@ -9,7 +9,7 @@ export function fetchGetRechargeLogAPI<T>(data: { page?: number; size?: number }
 }
 
 /* get usageLog */
-export function fetchGetUsageLogAPI<T>(data: { page?: number; size?: number; operatorName?: string; period?: string }): Promise<T> {
+export function fetchGetUsageLogAPI<T>(data: { page?: number; size?: number; operatorName?: string; period?: string }) {
   return get<T>({
     url: '/balance/usageLog',
     data,
@@ -17,7 +17,7 @@ export function fetchGetUsageLogAPI<T>(data: { page?: number; size?: number; ope
 }
 
 /* get usage summary by dimension */
-export function fetchGetUsageSummaryAPI<T>(data: { groupBy: 'project' | 'canvas' | 'operator'; period?: string; operatorName?: string; page?: number; size?: number }): Promise<T> {
+export function fetchGetUsageSummaryAPI<T>(data: { groupBy: 'project' | 'canvas' | 'operator'; period?: string; operatorName?: string; page?: number; size?: number }) {
   return get<T>({
     url: '/balance/usageSummary',
     data,
@@ -25,7 +25,7 @@ export function fetchGetUsageSummaryAPI<T>(data: { groupBy: 'project' | 'canvas'
 }
 
 /* export usageLog as JSON */
-export function exportUsageLogAPI<T>(data: { operatorName?: string; period?: string; mode?: 'detail' | 'summary'; groupBy?: 'project' | 'canvas' | 'operator' }): Promise<T> {
+export function exportUsageLogAPI<T>(data: { operatorName?: string; period?: string; mode?: 'detail' | 'summary'; groupBy?: 'project' | 'canvas' | 'operator' }) {
   return get<T>({
     url: '/balance/exportUsageLog',
     data,
@@ -33,7 +33,7 @@ export function exportUsageLogAPI<T>(data: { operatorName?: string; period?: str
 }
 
 /* query balance */
-export function fetchGetBalanceQueryAPI<T>(): Promise<T> {
+export function fetchGetBalanceQueryAPI<T>() {
   return get<T>({
     url: '/balance/query',
   })

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import WishLayoutSilder from "@/components/common/WishLayoutSilder.vue"
-import Copyright from "@/components/base/Copyright.vue"
 import emptyDataSvg from "@/components/common/emptyDataSvg.vue"
 import { ref, onMounted, computed } from "vue"
 import type { ResData } from "@/api/types"
@@ -10,9 +9,6 @@ import {
   sliderNumProvideKey,
   defaultSliderNum,
 } from "../imgActions/provideKeys"
-import img1 from "@/assets/cloth.png"
-import img2 from "@/assets/rep_pic.png"
-import img3 from "@/assets/bg_change.png"
 import { useBasicLayout } from "@/hooks/useBasicLayout"
 import cloth from "./components/cloth.vue"
 import extendImage from "./components/extandImage.vue"
@@ -26,9 +22,8 @@ const { isMobile } = useBasicLayout()
 const route = useRoute()
 const authStore = useAuthStore()
 const globalConfig = computed(() => authStore.globalConfig)
-const ms = useMessage()
-let isLoopIn = false
-let timer: any = null
+let timer: ReturnType<typeof setTimeout> | undefined
+onBeforeUnmount(() => clearTimeout(timer))
 const isCollapse = ref(false)
 const size = ref(10)
 const drawList = ref<Tp.ReplicateInfo[]>([])
@@ -37,11 +32,6 @@ const isMore = computed(() => totalCount.value > size.value)
 const sliderNum = defaultSliderNum
 provide(sliderNumProvideKey, defaultSliderNum)
 const modelVal = ref(0)
-const modelList = ref([
-  { title: "虚拟试衣", img: img1 },
-  { title: "图像扩展", img: img2 },
-  { title: "背景替换", img: img3 },
-])
 const conType = ref("cloth")
 const changeModel = (val: number) => {
   modelVal.value = val
@@ -75,7 +65,7 @@ const createImg = async (type: string) => {
 }
 //获取列表
 async function getRepList() {
-  isLoopIn = true
+  clearTimeout(timer)
   const res: ResData = await getReplicateApi({
     page: 1,
     pageSize: size.value,
@@ -91,7 +81,6 @@ async function getRepList() {
     timer = setTimeout(() => {
       getRepList()
     }, 3000)
-  else isLoopIn = false
 }
 
 const touchEnd = () => {

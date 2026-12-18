@@ -1,28 +1,9 @@
 <script setup lang="ts">
-import {
-  NCountdown,
-  NIcon,
-  NImage,
-  NModal,
-  NSkeleton,
-  NSpin,
-  useMessage,
-  NInput,
-  NSelect,
-  NCascader,
-  NCollapse,
-  NCollapseItem,
-  NButton,
-  NSlider,
-  NTooltip,
-  NTag,
-  FormRules,
-  FormInst,
-} from "naive-ui"
-import { ref, onMounted, computed, watch, h } from "vue"
+import { NIcon, NModal, useMessage, NInput, NCollapse, NCollapseItem, NButton, NSlider, FormRules, FormInst } from "naive-ui"
+import { ref, onMounted, computed, watch } from "vue"
 import { CloseOutline, SettingsOutline } from "@vicons/ionicons5"
 import { fetchQueryModelsListAPI } from "@/api/models"
-import { useAuthStore, useGlobalStoreWithOut, useChatStore } from "@/store"
+import { useGlobalStoreWithOut, useChatStore } from "@/store"
 import { fetchUpdateGroupAPI } from "@/api/group"
 import useModelWidth from "@/useHooks/useModelWidth"
 
@@ -33,7 +14,6 @@ interface ModelType {
 }
 
 const useGlobalStore = useGlobalStoreWithOut()
-const authStore = useAuthStore()
 const chatStore = useChatStore()
 const loading = ref(false)
 const formRef = ref<FormInst | null>()
@@ -122,27 +102,6 @@ function compilerConfig(val: any) {
 }
 
 /* 应用只可以使用openai模型 */
-const options = computed(() => {
-  const data = !activeGroupAppId.value
-    ? modelTypeListCache
-    : modelTypeListCache.filter((item: any) => Number(item.val) === 1)
-  return Array.isArray(data)
-    ? data.map((item: any) => {
-        const { label, val } = item
-        return {
-          label,
-          value: val,
-          children: modelMapsCache[val].map((item: any) => {
-            const { model, modelName } = item
-            return {
-              label: modelName,
-              value: `${val}----${model}`,
-            }
-          }),
-        }
-      })
-    : []
-})
 
 async function queryModelsList() {
   try {
@@ -249,15 +208,6 @@ async function handleUpdateConfig() {
   } catch (error) {
     loading.value = false
   }
-}
-
-function renderLabel(option: { value?: string | number; label?: string }) {
-  return () =>
-    h(NTooltip, { placement: "bottom", trigger: "hover" }, [
-      h("template", { slot: "trigger" }, h("span", null, option.label)),
-      h("span", null, option.label),
-    ])
-  // return `prefix ${option.label}`
 }
 
 function handleCloseDialog() {

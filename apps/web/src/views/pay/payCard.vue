@@ -10,7 +10,7 @@ const globalConfig = computed(() => authStore.globalConfig)
 const message = useMessage()
 const { isMobile, isSmallLg } = useBasicLayout()
 defineProps<{
-  packageList: any
+  packageList: Pkg[]
   extendClass?: string
 }>()
 
@@ -69,7 +69,7 @@ async function handleBuyGoods(pkg: Pkg) {
   if (await tryWechatPayment(pkg.id, payPlatform.value)) return
 
   /* 其他场景打开支付窗口 */
-  useGlobalStore.updateOrderInfo({ pkgInfo: pkg })
+  useGlobalStore.updateOrderInfo({ pkgInfo: { ...pkg, price: String(pkg.price) } })
   useGlobalStore.updateGoodsDialog(false)
   useGlobalStore.updatePayDialog(true)
 }

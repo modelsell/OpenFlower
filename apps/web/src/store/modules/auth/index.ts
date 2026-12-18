@@ -1,14 +1,13 @@
 import { defineStore } from "pinia"
 import { useChatStore } from "../chat"
 
-import type { AuthState, GlobalConfig, UserBalance } from "./helper"
+import type { AuthState, GlobalConfig, UserBalance, UserInfo } from "./helper"
 import { getToken, removeToken, setToken } from "./helper"
 import { isAuthorizedLoginToken, isEmbeddedAuthorizedLoginToken } from "./loginSource"
 import { store } from "@/store"
 import { fetchGetInfo } from "@/api"
 import { fetchQueryConfigAPI } from "@/api/config"
 import { fetchGetBalanceQueryAPI } from "@/api/balance"
-import type { ResData } from "@/api/types"
 import { useToRefsAppStore, useAppStore } from "@/store/wishAppStore"
 
 export const useAuthStore = defineStore("auth-store", {
@@ -32,11 +31,11 @@ export const useAuthStore = defineStore("auth-store", {
   },
 
   actions: {
-    async getUserInfo(): Promise<T> {
+    async getUserInfo() {
       try {
         if (!this.loadInit) await this.getglobalConfig()
 
-        const res = await fetchGetInfo()
+        const res = await fetchGetInfo<{ userInfo: UserInfo; userBalance: UserBalance }>()
         if (!res) return Promise.resolve(res)
         const { data } = res
         const { userInfo, userBalance } = data
@@ -53,7 +52,7 @@ export const useAuthStore = defineStore("auth-store", {
     },
 
     async getUserBalance() {
-      const res: ResData = await fetchGetBalanceQueryAPI()
+      const res = await fetchGetBalanceQueryAPI<UserBalance>()
       const { success, data } = res
       if (success) this.userBalance = data
     },

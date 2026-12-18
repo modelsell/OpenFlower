@@ -66,7 +66,7 @@ const dialogButtonChatBoxType = computed(() => {
   return activeChatBoxTypeId.value ? '确认更新' : '确认新增'
 })
 
-const chatBoxTypeData = ref([])
+const chatBoxTypeData = ref<Api.NamedOption[]>([])
 const chatBoxData = ref([])
 
 /* 查询所有内容 */
@@ -126,7 +126,7 @@ function handleEditChatbox(row: any) {
   visibleChatBox.value = true
 }
 
-function changeTab(name: string) {
+function changeTab(name: string | number) {
   if (name === 'chatBoxType') {
     queryAllChatBoxType()
   }

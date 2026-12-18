@@ -36,7 +36,7 @@ async function getProxyData(){
 const eraserTip = computed(() => isEraserEnabled.value ? '橡皮擦模式' : '画笔模式')
 
 function checkMode(){
-	drawImg.value = null
+	drawImg.value = ''
 	mode.value = mode.value === 1 ? 2 : 1
 }
 
@@ -52,7 +52,7 @@ function clear (){
 	canvasRef.value?.clear()
 }
 
-function updateFileInfo(data){
+function updateFileInfo(data: unknown){
 	fileInfo.value = data
 }
 

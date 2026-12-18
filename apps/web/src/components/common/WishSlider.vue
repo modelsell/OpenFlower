@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { defineModel } from 'vue'
 import { sliderNumProvideKey } from '@/views/imgActions/provideKeys'
 
 const sliderNum = inject(sliderNumProvideKey, ref(4))

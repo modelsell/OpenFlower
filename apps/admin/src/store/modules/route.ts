@@ -4,7 +4,6 @@ import useSettingsStore from './settings'
 import useUserStore from './user'
 import { resolveRoutePath } from '@/utils'
 import { systemRoutes } from '@/router/routes'
-import apiApp from '@/api/modules/app'
 import type { Route } from '#/global'
 
 const useRouteStore = defineStore(
@@ -178,35 +177,6 @@ const useRouteStore = defineStore(
       }
       isGenerate.value = true
     }
-    // 格式化后端路由数据
-    function formatBackRoutes(routes: any, views = import.meta.glob('../../views/**/*.vue')): Route.recordMainRaw[] {
-      return routes.map((route: any) => {
-        switch (route.component) {
-          case 'Layout':
-            route.component = () => import('@/layouts/index.vue')
-            break
-          default:
-            if (route.component) {
-              route.component = views[`../../views/${route.component}`]
-            }
-        }
-        if (route.children) {
-          route.children = formatBackRoutes(route.children, views)
-        }
-        return route
-      })
-    }
-    // 根据权限动态生成路由（后端获取）
-    async function generateRoutesAtBack() {
-      await apiApp.routeList().then(async (res) => {
-        // 设置 routes 数据
-        routesRaw.value = formatBackRoutes(res.data)
-        if (settingsStore.settings.app.enablePermission) {
-          userStore.getPermissions()
-        }
-        isGenerate.value = true
-      }).catch(() => {})
-    }
     // 根据权限动态生成路由（文件系统生成）
     async function generateRoutesAtFilesystem(asyncRoutes: RouteRecordRaw[]) {
       // 设置 routes 数据
@@ -239,7 +209,6 @@ const useRouteStore = defineStore(
       flatRoutes,
       flatSystemRoutes,
       generateRoutesAtFront,
-      generateRoutesAtBack,
       generateRoutesAtFilesystem,
       setCurrentRemoveRoutes,
       removeRoutes,

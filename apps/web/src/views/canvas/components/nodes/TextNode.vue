@@ -6,7 +6,7 @@ import { NModal, NTooltip } from 'naive-ui'
 import { computed, onMounted, watch, nextTick, ref } from 'vue'
 import MarkdownIt from 'markdown-it'
 import mdKatex from '@traptitech/markdown-it-katex'
-import mila from 'markdown-it-link-attributes'
+import { externalLinks } from '@/utils/markdown'
 import hljs from 'highlight.js'
 import { useVueFlow } from '@vue-flow/core'
 import { t } from '@/locales'
@@ -26,7 +26,7 @@ const mdi = new MarkdownIt({
     return hljs.highlightAuto(code).value
   }
 })
-mdi.use(mila, { attrs: { target: '_blank', rel: 'noopener' } })
+mdi.use(externalLinks)
 mdi.use(mdKatex, { blockClass: 'katexmath-block primaryRadius p-[10px] rounded-md', errorColor: ' #cc0000' })
 
 const renderedHtml = computed(() => sanitizeHtml(mdi.render(String((props.data || {}).content || ''))))

@@ -18,14 +18,13 @@ import { createGptImage26Options, isGptImage26Model, type GptImage26Options } fr
 import SeedreamAdvancedOptions from '@/views/image/SeedreamAdvancedOptions.vue'
 
 type ModelOption = { label: string; value: string; icon?: string; desc?: string; deduct?: number; eta?: string; priceLabel?: string; capabilities?: Record<string, any> }
-type ModelMeta = { label: string; value: string }
 type MediaMentionOption = { token: string; label: string; mediaType: 'image' | 'video' | 'audio'; url: string; index: number; sourceNodeId?: string; title?: string }
 
 const props = defineProps<{ activeId: string | null; pos: { x: number; y: number } | null; prompt: string; mode: string; scale: string; size: string; background?: string; quantity?: number; seedreamOptions?: Partial<SeedreamImageOptions>; gptImage26Options?: Partial<GptImage26Options>; modelOptions?: ModelOption[]; refImages: string[]; styleRefImages?: string[]; charRefImages?: string[]; omniRefImages?: string[]; refWeightIw?: number; styleWeightSw?: number; charWeightCw?: number; omniWeightOw?: number; textRefs?: Array<{ id: string; label: string; content: string }>; isLoading: boolean; readonly?: boolean; embedded?: boolean; focusRefs?: FocusChip[]; mediaMentionOptions?: MediaMentionOption[]; referencedImageIndices?: number[]; canvasId?: string; refreshBalance?: () => void | Promise<void> }>()
 const emit = defineEmits<{ (e: 'update:gptImage26Options', v: GptImage26Options): void; (e: 'update:seedreamOptions', v: SeedreamImageOptions): void; (e: 'update:prompt', v: string): void; (e: 'update:mode', v: string): void; (e: 'update:scale', v: string): void; (e: 'update:size', v: string): void; (e: 'update:background', v: string): void; (e: 'update:quantity', v: number): void; (e: 'update:refWeightIw', v: number): void; (e: 'update:styleWeightSw', v: number): void; (e: 'update:charWeightCw', v: number): void; (e: 'update:omniWeightOw', v: number): void; (e: 'send'): void; (e: 'stop'): void; (e: 'drag-start', payload: { group: 'ref'|'style'|'char'|'omni'; index: number; url: string }): void; (e: 'drop', payload: { group: 'ref'|'style'|'char'|'omni'; index?: number }): void; (e: 'reorder-ref', payload: { group: 'ref'; urls: string[] }): void; (e: 'remove-ref', payload: { group: 'ref'|'style'|'char'|'omni'; url: string }): void; (e: 'preview', url: string): void; (e: 'prompt-blur'): void; (e: 'text-drag-start', i: number): void; (e: 'text-drop', i: number): void; (e: 'enter-focus-pick'): void; (e: 'enter-inpaint-pick'): void; (e: 'update:focusRefs', val: FocusChip[]): void; (e: 'media-mention', option: MediaMentionOption): void }>()
 
 // ── 焦点编辑 ──
-const { isPickingMode, selectedChips, removeChip, exitPickingMode } = useFocusEdit()
+const { isPickingMode, removeChip, exitPickingMode } = useFocusEdit()
 
 // ── 局部重绘 ──
 import { useInpaintEdit } from '@/views/canvas/composables/useInpaintEdit'
@@ -98,8 +97,8 @@ const focusPromptInputRef = ref<InstanceType<typeof FocusPromptInput> | null>(nu
 
 
 const authStore = useAuthStore()
-const globalConfig = computed(() => authStore.globalConfig || {})
-function toNum(v: any, d = 0) { const n = Number(v); return isNaN(n) ? d : n }
+const globalConfig = computed<Readonly<Record<string, unknown>>>(() => authStore.globalConfig || {})
+function toNum(v: unknown, d = 0) { const n = Number(v); return isNaN(n) ? d : n }
 
 // 5 个 flux 系列模型不展示尺寸/比例控件，提交时也不传 size/scale
 const FLUX_FAMILY = ['flux', 'flux-dev', 'flux-pro', 'flux-kontext-max', 'flux-kontext-pro'] as const
@@ -329,16 +328,6 @@ function onRefItemPointerDown(e: PointerEvent, index: number, url: string) {
 }
 
 onBeforeUnmount(() => cleanupRefPointerSort(false))
-
-function onRefItemDragStart(e: DragEvent, group: 'ref' | 'style' | 'char' | 'omni', index: number, url: string) {
-  try {
-    e.dataTransfer?.setData('text/plain', url)
-    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
-    const el = e.currentTarget as HTMLElement | null
-    if (el && e.dataTransfer) e.dataTransfer.setDragImage(el, 20, 20)
-  } catch {}
-  emit('drag-start', { group, index, url })
-}
 
 function appendPromptPreset(v: string, mode?: 'append' | 'replace') {
   if (mode === 'replace') {

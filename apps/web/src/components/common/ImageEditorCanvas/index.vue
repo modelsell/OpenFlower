@@ -10,7 +10,7 @@ import { onMounted, ref, watch } from "vue";
 // 定义接收的属性
 const props = defineProps({
 	src: String,
-	selectColor: String,
+	selectColor: { type: String, default: "#000000" },
 	maxSteps: Number,
 	updateFileInfo: Function,
 });
@@ -18,7 +18,7 @@ const props = defineProps({
 const canvas = ref<HTMLCanvasElement | null>(null);
 const ctx = ref<CanvasRenderingContext2D | null>(null);
 let modifiedPixels = new Set<string>();
-const history = ref<ImageData[]>([]);
+const history = ref<{ imageData: ImageData; currentModifiedPixels: Set<string> }[]>([]);
 const maxHistorySteps = ref(10);
 
 watch(
@@ -209,6 +209,7 @@ async function getBase() {
 function undo() {
 	if (history.value.length === 0 || !ctx.value || !canvas.value) return;
 	const previousState = history.value.pop();
+	if (!previousState) return;
 	ctx.value.putImageData(previousState.imageData, 0, 0);
 	modifiedPixels = new Set(previousState.currentModifiedPixels);
 }
@@ -227,12 +228,12 @@ function clear() {
 }
 
 /* 设置记录栈最大存储步数 防止存储过多 */
-function setMaxHistorySteps(steps) {
+function setMaxHistorySteps(steps: number) {
 	maxHistorySteps.value = steps;
 }
 
 /* 检测、超出限制移除老的数据 */
-function addAction(imageData) {
+function addAction(imageData: ImageData) {
 	const currentModifiedPixels = new Set(modifiedPixels); // 创建 modifiedPixels 的一个副本
 	history.value.push({ imageData, currentModifiedPixels }); // 保存 imageData 和 modifiedPixels
 	if (history.value.length > maxHistorySteps.value) {
@@ -241,6 +242,7 @@ function addAction(imageData) {
 }
 
 defineExpose({
+	setMaxHistorySteps,
 	getBase,
 	undo,
 	clear,

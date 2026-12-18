@@ -92,9 +92,10 @@ const changShow = (is: boolean) => {
         </template>
       </el-table-column>
       <el-table-column label="对应单词" prop="word" align="center" />
+      <!-- @vue-generic {Api.SunoStyle.Info} -->
       <el-table-column label="操作" prop="id" align="center">
         <template #default="{ row }">
-          <el-button type="primary" size="mini" @click="Edit(row)"
+          <el-button type="primary" size="small" @click="Edit(row)"
             >编辑</el-button
           >
           <el-popconfirm
@@ -104,7 +105,7 @@ const changShow = (is: boolean) => {
             @confirm="del(row.id)"
           >
             <template #reference>
-              <el-button type="danger" size="mini">删除</el-button>
+              <el-button type="danger" size="small">删除</el-button>
             </template>
           </el-popconfirm>
         </template>

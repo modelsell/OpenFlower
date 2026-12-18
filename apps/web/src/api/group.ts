@@ -1,7 +1,7 @@
 import { get, post } from '@/utils/request'
 
 /* 创建新的对话组 */
-export function fetchCreateGroupAPI<T>(data?: { appId?: number }): Promise<T> {
+export function fetchCreateGroupAPI<T>(data?: { appId?: number }) {
   return post<T>({
     url: '/group/create',
     data,
@@ -9,7 +9,7 @@ export function fetchCreateGroupAPI<T>(data?: { appId?: number }): Promise<T> {
 }
 
 /* 查询对话组列表 */
-export function fetchQueryGroupAPI<T>(): Promise<T> {
+export function fetchQueryGroupAPI<T>() {
   return get<T>({ url: '/group/query' })
 }
 
@@ -19,7 +19,7 @@ export function fetchUpdateGroupAPI<T>(data?: {
   title?: string
   isSticky?: boolean,
 	config?: string
-}): Promise<T> {
+}) {
   return post<T>({
     url: '/group/update',
     data,
@@ -27,7 +27,7 @@ export function fetchUpdateGroupAPI<T>(data?: {
 }
 
 /* 删除对话组 */
-export function fetchDelGroupAPI<T>(data?: { groupId: number }): Promise<T> {
+export function fetchDelGroupAPI<T>(data?: { groupId: number }) {
   return post<T>({
     url: '/group/del',
     data,
@@ -35,7 +35,7 @@ export function fetchDelGroupAPI<T>(data?: { groupId: number }): Promise<T> {
 }
 
 /* 删除全部对话组 */
-export function fetchDelAllGroupAPI<T>(data?: { groupId: number }): Promise<T> {
+export function fetchDelAllGroupAPI<T>(data?: { groupId: number }) {
   return post<T>({
     url: '/group/delAll',
     data,

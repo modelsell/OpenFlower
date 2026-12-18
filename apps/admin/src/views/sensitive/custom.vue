@@ -27,7 +27,7 @@ const formInline = reactive({
 const theme = computed(() => {
   return settingsStore.settings.app.colorScheme
 })
-const badWordList = ref([])
+const badWordList = ref<{ id: number; word: string }[]>([])
 
 async function queryBadWordList() {
   try {
@@ -115,7 +115,7 @@ async function handleInputConfirm() {
         class="mr-3 mb-3"
         closable
         hit
-        :effect="theme"
+        :effect="theme || undefined"
         :disable-transitions="true"
         @close="handleDel(item.id)"
       >

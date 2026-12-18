@@ -74,6 +74,7 @@ export async function fetchSSE(
     parser.feed(chunk)
   }
 
+  if (!res.body) throw new types.ChatGPTError('Missing response stream')
   if (!res.body.getReader) {
     // Vercel polyfills `fetch` with `node-fetch`, which doesn't conform to
     // web standards, so this is a workaround...

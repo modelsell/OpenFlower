@@ -103,6 +103,23 @@ describe('image task owner and canvas identity', () => {
     f.expectNoEffects()
   })
 
+  it.each(['task', 'db'])('persists a completed %s image stream exactly once with the originating run ID', (kind) => {
+    const f = fixture()
+    if (kind === 'task') void f.image.resumeByTask('node', 'task-42')
+    else void f.image.resumeByDbId('node', 42)
+    const stream = api.sse.mock.calls[0][1]
+    imageResult(stream)
+    imageResult(stream)
+
+    expect(f.deps.safeSendCanvasCollabEvent).toHaveBeenCalledTimes(1)
+    expect(f.deps.safeSendCanvasCollabEvent).toHaveBeenCalledWith('node_update', expect.objectContaining({
+      id: 'node',
+      durable: true,
+      generation: { kind: 'image', nodeId: 'node', runId: kind === 'task' ? 'task:task-42' : 'db:42' },
+      patch: { data: expect.objectContaining({ content: 'https://example.com/result.png', isLoading: false, progress: 100 }) },
+    }))
+  })
+
   it.each(['task', 'db'])('blocks stale %s stream messages and queued retries from using a new account', async (kind) => {
     const f = fixture()
     if (kind === 'task') void f.image.resumeByTask('node', 'task-42')

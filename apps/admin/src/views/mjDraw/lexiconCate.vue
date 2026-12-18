@@ -75,7 +75,7 @@ async function recommendDrawImg(id: number) {
   queryDrawList()
 }
 
-async function handleDelChatLog(id) {
+async function handleDelChatLog(id: number) {
   const res = await ApiChat.delChatLog({ id })
   ElMessage.success(res.data)
   queryDrawList()
@@ -200,6 +200,7 @@ onMounted(() => {
           align="center"
           label="分类名称"
         />
+        <!-- @vue-generic {Tp.LexiconCate} -->
         <el-table-column prop="status" align="center" label="状态">
           <template #default="scope">
             <el-switch
@@ -215,6 +216,7 @@ onMounted(() => {
           align="center"
           label="排序"
         />
+        <!-- @vue-generic {Tp.LexiconCate} -->
         <el-table-column prop="userInfo" align="center" label="操作">
           <template #default="scope">
             <el-button type="primary" @click="editAc(scope.row)">

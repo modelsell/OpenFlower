@@ -6,7 +6,7 @@ export default class LexiconApi {
 		})
 	}
 	static getLexiconList(data:{ page:number, size:number,category?:number }) {
-		return get<Tp.Lexicon[]>({
+		return get<{ total: number; list: Tp.Lexicon[] }>({
 			url: '/thesaurus',
 			data
 		})

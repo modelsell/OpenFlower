@@ -251,8 +251,8 @@ function onResolutionChange(v: string) {
 }
 
 const authStore = useAuthStore()
-const globalConfig = computed(() => authStore.globalConfig || {})
-function toNum(v: any, d = 0) { const n = Number(v); return isNaN(n) ? d : n }
+const globalConfig = computed<Readonly<Record<string, unknown>>>(() => authStore.globalConfig || {})
+function toNum(v: unknown, d = 0) { const n = Number(v); return isNaN(n) ? d : n }
 
 const promptExtraEl = ref<HTMLElement | null>(null)
 const promptExtraElOld = ref<HTMLElement | null>(null)
@@ -481,16 +481,6 @@ function insertSubjectMention(subject: SubjectOption) {
   subjectQuery.value = ''
 }
 
-function onPromptInput(v: string) {
-  emit('update:prompt', v)
-  updateSubjectMenuFromText(String(v || ''))
-}
-
-function onPromptRichInput() {
-  const next = extractPromptFromRich(promptRichEl.value)
-  emit('update:prompt', next)
-  updateSubjectMenuFromText(String(next || ''))
-}
 function onPromptRichInputOld() {
   const next = extractPromptFromRich(promptRichElOld.value)
   emit('update:prompt', next)
@@ -514,7 +504,7 @@ onMounted(() => {
 })
 
 // Price calculation helpers
-function getPriceRange(baseKey: string, modelType: 'vidu' | 'kling' | 'wan' | 'seedance' = 'vidu'): string {
+function getPriceRange(baseKey: string, modelType: 'vidu' | 'kling' | 'wan' | 'seedance' | 'minimax' = 'vidu'): string {
   const base = toNum(globalConfig.value[baseKey], 0)
 
   if (modelType === 'vidu') {
@@ -647,8 +637,8 @@ const defaultModelOptions = computed<ModelOption[]>(() => {
     { label: 'Wan 2.6', value: 'wan2.6', desc: '阿里万相实验室发布的视频生成模型，支持文生/首尾帧生视频与参考音频/视频', icon: 'https://registry.npmmirror.com/@lobehub/icons-static-png/1.75.0/files/dark/bailian-color.png', deduct: toNum(globalConfig.value.videoWanPrice, 4), priceLabel: getPriceRange('wan26Price', 'wan'), eta: '2min' },
     { label: 'Wan 2.5', value: 'wan2.5', desc: '阿里万相实验室发布的视频生成模型', icon: 'https://registry.npmmirror.com/@lobehub/icons-static-png/1.75.0/files/dark/bailian-color.png', deduct: toNum(globalConfig.value.videoWanPrice, 4), priceLabel: getPriceRange('videoWanPrice', 'wan'), eta: '2min' },
   ]
-  const cfg = globalConfig.value || {}
-  const statusMap: Record<string, any> = {
+  const cfg = globalConfig.value
+  const statusMap: Record<string, unknown> = {
     'sora2': cfg['sora2Status'],
     'ray-2': cfg['lumaStatus'],
     'pika-2.0': cfg['lumaPikaModelStatus'],
@@ -732,7 +722,7 @@ watch(() => props.mode, (m) => {
 const isKling26 = computed(() => props.mode === 'kling-video-v2-6')
 const isKlingAudioCapable = computed(() => isKling26.value)
 
-const MODEL_UI: Record<string, { showAspect: boolean; durationControl: 'none'|'select'|'buttons'|'input'; resolutionKind: 'none'|'seedance'|'wan'|'vidu'|'minimax'|'veo'; supportHead: boolean; supportTail: boolean; supportRefs: boolean; refsLimit: number; priceKind: 'seedance'|'wan'|'vidu'|'minimax'|'minimax-s2v'|null }> = {
+const MODEL_UI: Record<string, { showAspect: boolean; durationControl: 'none'|'select'|'buttons'|'input'; resolutionKind: 'none'|'seedance'|'wan'|'vidu'|'minimax'|'veo'; supportHead: boolean; supportTail: boolean; supportRefs: boolean; refsLimit: number; priceKind: 'seedance'|'wan'|'vidu'|'kling'|'minimax'|'minimax-s2v'|null }> = {
   'seedance-2.0': { showAspect: true, durationControl: 'select', resolutionKind: 'seedance', supportHead: true, supportTail: true, supportRefs: true, refsLimit: 9, priceKind: 'seedance' },
   'seedance-2.0-fast': { showAspect: true, durationControl: 'select', resolutionKind: 'seedance', supportHead: true, supportTail: true, supportRefs: true, refsLimit: 9, priceKind: 'seedance' },
   'seedance-lite': { showAspect: true, durationControl: 'select', resolutionKind: 'seedance', supportHead: true, supportTail: true, supportRefs: true, refsLimit: 4, priceKind: 'seedance' },
@@ -835,7 +825,6 @@ const refsLimitLabel = computed(() => {
 const images = computed(() => props.refImages || [])
 const referencedImageSet = computed(() => new Set((props.referencedImageIndices || []).map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0)))
 const referencedVideoSet = computed(() => new Set((props.referencedVideoIndices || []).map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0)))
-const refVideoDragIndex = ref<number | null>(null)
 function refImageThumbClass(index: number) {
   return referencedImageSet.value.has(index + 1)
     ? '!border-[#edcf83] ring-2 ring-[#edcf83]/60 shadow-[0_0_10px_rgba(237,207,131,0.35)]'
@@ -983,38 +972,6 @@ function onRefItemPointerDown(e: PointerEvent, mediaType: SortMediaType, index: 
 
 onBeforeUnmount(() => cleanupRefPointerSort(false))
 
-function onRefVideoDragStart(index: number) {
-  refVideoDragIndex.value = index
-}
-function onRefImageDragStart(e: DragEvent, index: number, url: string) {
-  try {
-    e.dataTransfer?.setData('text/plain', url)
-    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
-    const el = e.currentTarget as HTMLElement | null
-    if (el && e.dataTransfer) e.dataTransfer.setDragImage(el, 20, 20)
-  } catch {}
-  emit('drag-start', 'refs', index, url)
-}
-function onRefVideoDragStartEvent(e: DragEvent, index: number, url: string) {
-  try {
-    e.dataTransfer?.setData('text/plain', url)
-    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
-    const el = e.currentTarget as HTMLElement | null
-    if (el && e.dataTransfer) e.dataTransfer.setDragImage(el, 20, 20)
-  } catch {}
-  onRefVideoDragStart(index)
-}
-function onRefVideoDrop(index: number) {
-  const from = refVideoDragIndex.value
-  if (from === null || from === index) { refVideoDragIndex.value = null; return }
-  const list = [...(props.refVideos || [])]
-  const [item] = list.splice(from, 1)
-  if (!item) { refVideoDragIndex.value = null; return }
-  list.splice(index, 0, item)
-  refVideoDragIndex.value = null
-  emit('update:refVideos', list)
-  emit('refs-reordered', 'video')
-}
 function removeReferenceAudio(url: string) {
   const target = String(url || '').trim()
   if (!target) return
@@ -1146,27 +1103,27 @@ const finalPrice = computed(() => {
   if (ui.value.priceKind === 'wan') {
     if (m === 'happyhorse') {
       // HappyHorse 按秒计费：price = ceil(duration * rate)
-      const cfg = globalConfig.value || {} as any
+      const cfg = globalConfig.value
       const rUpper = r ? r.replace('p', 'P') : '720P'
       if (rUpper === '1080P') {
-        const rate = toNum((cfg as any).happyhorseRate1080P, 16)
+        const rate = toNum(cfg.happyhorseRate1080P, 16)
         return Math.ceil(s * rate)
       } else {
-        const rate = toNum((cfg as any).happyhorseRate720P, 9)
+        const rate = toNum(cfg.happyhorseRate720P, 9)
         return Math.ceil(s * rate)
       }
     }
     if (m === 'wan2.7') {
       // Wan2.7 动态公式计费：从配置读取 base 和 step
-      const cfg = globalConfig.value || {} as any
+      const cfg = globalConfig.value
       const rUpper = r ? r.replace('p', 'P') : '1080P'
       if (rUpper === '1080P') {
-        const base = toNum((cfg as any).wan27Base1080P, 20)
-        const step = toNum((cfg as any).wan27Step1080P, 10)
+        const base = toNum(cfg.wan27Base1080P, 20)
+        const step = toNum(cfg.wan27Step1080P, 10)
         return base + Math.max(0, s - 2) * step
       } else {
-        const base = toNum((cfg as any).wan27Base720P, 12)
-        const step = toNum((cfg as any).wan27Step720P, 6)
+        const base = toNum(cfg.wan27Base720P, 12)
+        const step = toNum(cfg.wan27Step720P, 6)
         return base + Math.max(0, s - 2) * step
       }
     }
@@ -1201,7 +1158,7 @@ const finalPrice = computed(() => {
     const val = globalConfig.value[key]
     if (val !== undefined && val !== null && val !== '') return toNum(val)
     // 兜底：若当前组合未配置价格，取该前缀下所有已配置价格的最大值
-    const cfg = globalConfig.value || {}
+    const cfg = globalConfig.value
     const maxConfigured = Object.keys(cfg)
       .filter(k => k.startsWith(`${prefix}_`))
       .map(k => toNum(cfg[k]))
@@ -1466,7 +1423,6 @@ function buildRequest() {
       if (wanAudioUrl) body.audio_url = wanAudioUrl
 
       const hasHead = !!effectiveHeadImage.value
-      const hasTail = !!effectiveTailImage.value
       const hasRefImages = refImgs.length > 0
       const hasRefVideos = refVideos.length > 0
 
@@ -1522,7 +1478,6 @@ function buildRequest() {
 
     // Images
     const clean = (u: any) => String(u || '').replace(/`/g, '').trim()
-    const imgs: string[] = []
 
     if (ui.value.supportHead && effectiveHeadImage.value) {
        body.image_url = clean(effectiveHeadImage.value) // Head frame usually maps to image_url
@@ -2060,7 +2015,7 @@ defineExpose({
       <div v-if="!subjectImages.length && refImages.length" class="flex-1 flex flex-col gap-1">
         <div class="text-xs text-gray-500">{{ t('canvas.videoPanel.refImageWithLimit', { limit: 1 }) }}</div>
         <div class="flex items-center gap-2 overflow-x-auto pb-1">
-          <img v-for="(u,i) in refImages.slice(0,1)" :key="u" :src="u" class="w-10 h-10 object-cover rounded" @dblclick="emit('preview',u)" />
+          <img v-for="u in refImages.slice(0,1)" :key="u" :src="u" class="w-10 h-10 object-cover rounded" @dblclick="emit('preview',u)" />
         </div>
       </div>
       <div v-if="subjectImages.length" class="flex flex-col gap-1">

@@ -66,7 +66,7 @@ async function updateUserInfo(options: { avatar?: string; username?: string }) {
     const res: ResData = await fetchUpdateInfoAPI(options)
     btnDisabled.value = false
     if (!res.success)
-      return ms.error(res.message)
+      return ms.error(res.message || '更新用户信息失败')
     ms.success(t('common.updateUserSuccess'))
     authStore.getUserInfo()
   }

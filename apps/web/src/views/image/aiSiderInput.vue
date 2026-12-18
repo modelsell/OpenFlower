@@ -49,7 +49,7 @@ defineExpose({
 				<aiDrawInput
 					@draw-sent="drawSent"
 					:button-disabled="isLoading"
-					@changeTabs="(e) => $emit('changeTabs', e)"
+					@changeTabs="$emit('changeTabs', $event)"
 					@drawCreate="$emit('drawCreate')"
 				/>
 			</n-drawer-content>
@@ -66,7 +66,7 @@ defineExpose({
 			<aiDrawInput
 				@draw-sent="drawSent"
 				:button-disabled="isLoading"
-				@changeTabs="(e) => $emit('changeTabs', e)"
+				@changeTabs="$emit('changeTabs', $event)"
 				@drawCreate="$emit('drawCreate')"
 			/>
 		</div>

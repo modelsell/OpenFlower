@@ -87,7 +87,7 @@ const createSeconds: {
   sora2Model:[10, 15]
 }
 
-const formState = reactive<lumaVideo.lumaBody>({
+const formState = reactive<Omit<lumaVideo.lumaBody, 'cnPrompt' | 'enPrompt' | 'model'>>({
   aspect_ratio: "16:9",
   user_prompt: "",
   image_url: "",
@@ -196,8 +196,8 @@ const creationWorkspace = computed<'generations' | 'examples'>({
   get: () => demoTab.value === 'all' ? 'generations' : 'examples',
   set: value => { demoTab.value = value === 'generations' ? 'all' : 'demo' },
 })
-const demoChangeTab = (e) => {
-	demoTab.value = e
+const demoChangeTab = (e: string | number) => {
+	demoTab.value = String(e)
 }
 const getList = async (isReturn = true) => {
   if (
@@ -298,25 +298,22 @@ onMounted(() => {
 const videoMod = ref([
   { title:'高性能',val:'std'},
 { title:'高表现',val:'pro'}])
-const yjControlOpts=ref([
+const yjControlOpts: { label: string; value: lumaVideo.camera_control['type'] }[] = [
   { label:'请选择',value:''},
   { label:'简单运镜',value:'simple'},
   { label:'镜头下压并后退->下移拉远',value:'down_back'},
   { label:'镜头前进并上仰->推进上移',value:'forward_up'},
   { label:'先右旋转后前进->右旋推进',value:'right_turn_forward'},
   { label:'先左旋并前进左->旋推进',value:'left_turn_forward'},
-])
-const cameraControlVal=ref('')
-const handleCameraControlOpts=(val:string)=>{
-  // 如果选了运镜控制,就只能生成五秒视频
-    if(val !== ''){
-      formState.seconds = 5
-      createSeconds.keling = [5]
-    }else{
-      createSeconds.keling = [5,10]
-    }
-    console.log(val);
-    cameraControlVal.value=val
+]
+
+const handleCameraControlOpts = (value: string | number | null) => {
+  const option = yjControlOpts.find(item => item.value === value)
+  if (!option) return
+  formState.camera_control.type = option.value
+  // 运镜控制仅支持 5 秒视频。
+  if (option.value) formState.seconds = 5
+  createSeconds.keling = option.value ? [5] : [5, 10]
 }
 // 'horizontal'|'vertical'|"pan"|"tilt"|"roll"|"zoom"
 const yjTypeOpts=([
@@ -762,12 +759,12 @@ const demoVideos = ref([
               <div class="flex flex-col gap-[10px]">
                 <div class="font-bold">运镜控制</div>
                 <CreationFieldSelect placeholder="请选择" :value="formState.camera_control.type" :options="yjControlOpts"
-                  @update:value="value => { formState.camera_control.type = String(value); handleCameraControlOpts(String(value)) }" />
+                  @update:value="handleCameraControlOpts" />
               </div>
-              <template v-if="cameraControlVal=='simple'">
+              <template v-if="formState.camera_control.type === 'simple'">
                 <div class="flex flex-col gap-[10px]">
                   <div class="font-bold">运镜类型</div>
-                  <CreationFieldSelect placeholder="请选择" :value="cameraControlVal" :options="yjTypeOpts" @update:value="value => handleyjTypeOpts(String(value))" />
+                  <CreationFieldSelect placeholder="请选择" :value="yjTypeVal" :options="yjTypeOpts" @update:value="value => handleyjTypeOpts(String(value))" />
                 </div>
                 <div class="flex flex-col space-y-[15px]">
                   <div class="flex justify-between font-[600] items-start">
@@ -863,7 +860,7 @@ const demoVideos = ref([
                     </NPopover>
                   </div>
                   <div class="flex w-[40px]">
-                    <n-input v-model:value="formState.frameRate" disabled />
+                    <n-input :value="String(formState.frameRate)" disabled />
                   </div>
                 </div>
                 <n-slider v-model:value="formState.frameRate" :max="24" :min="8" :step="1" />
@@ -884,7 +881,7 @@ const demoVideos = ref([
                     </NPopover>
                   </div>
                   <div class="flex w-[40px]">
-                    <n-input v-model:value="formState.motion" disabled />
+                    <n-input :value="String(formState.motion)" disabled />
                   </div>
                 </div>
                 <n-slider v-model:value="formState.motion" :max="4" :min="0" :step="1" />
@@ -905,7 +902,7 @@ const demoVideos = ref([
                     </NPopover>
                   </div>
                   <div class="flex w-[40px]">
-                    <n-input v-model:value="formState.guidanceScale" disabled />
+                    <n-input :value="String(formState.guidanceScale)" disabled />
                   </div>
                 </div>
                 <n-slider v-model:value="formState.guidanceScale" :max="25" :min="5" :step="1" />
@@ -970,7 +967,7 @@ const demoVideos = ref([
 				<n-tabs class="legacy-workspace-tabs"
 					type="line"
 					animated
-					tabs-padding=10
+					:tabs-padding="10"
 					tab-style="padding: 12px 15px;"
 					pane-style="overflow:hidden; height:100%;"
 					v-bind:value="demoTab"

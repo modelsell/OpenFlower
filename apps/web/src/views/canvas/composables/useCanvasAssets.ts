@@ -17,8 +17,12 @@ type UseCanvasAssetsOptions = {
   updateNodeData: (id: string, patch: any) => void
   updateNodeInternals: (ids: string[]) => void
   findNode: (id: string) => any
-  createNodeAt: (type: string, data: any, opts?: any) => string
-  getNodeRect: (id: string) => DOMRect | null
+  createNodeAt: (
+    type: 'image' | 'video' | 'music',
+    data: { title: string; content: string },
+    opts?: { screenPos?: { x: number; y: number }; flowPos?: { x: number; y: number } },
+  ) => string
+  getNodeRect: (id: string) => Pick<DOMRect, 'left' | 'top' | 'width' | 'height'> | null
   screenToFlowCoordinate?: (pos: { x: number; y: number }) => { x: number; y: number }
   onConnect: (connection: any) => void
   propagateImageToConnectedImages: (id: string) => void

@@ -22,7 +22,7 @@ const p = ref(0)
 watch(
 	() => props.progress,
 	(v) => {
-		v && (p.value = v)
+		p.value = v ?? 0
 	}
 )
 const changeSlider = (v: number) => {

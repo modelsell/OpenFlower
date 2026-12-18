@@ -373,7 +373,7 @@ export const getSeed = async (cchat: Chat.Chat, message: any) => {
 	else {
 		try {
 			message.info("获取中...");
-			const res: any = await mjSeed(cchat.mjID);
+			const res: any = await mjSeed(String(cchat.mjID));
 			seed = res.result;
 			if (seed > 0) {
 				if (cchat.opt) {

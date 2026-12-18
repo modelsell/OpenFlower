@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import ConfigNumberInput from '@/components/ConfigNumberInput.vue'
 import { onMounted, reactive, ref } from "vue"
 import { ElMessage } from "element-plus"
 import type { FormInstance, FormRules } from "element-plus"
@@ -93,60 +94,60 @@ onMounted(() => {
 
             <el-form-item label="抠图" prop="segmentationPrice">
               <div class="w-[70%] rounded border p-4">
-                <el-input-number
+                <ConfigNumberInput
                   controls-position="right"
                   v-model="formInline.segmentationPrice"
                   placeholder="请输入key"
-                ></el-input-number>
+                ></ConfigNumberInput>
               </div>
             </el-form-item>
             <el-form-item label="图片放大" prop="scalePrice">
               <div class="w-[70%] rounded border p-4">
-                <el-input-number
+                <ConfigNumberInput
                   controls-position="right"
                   v-model="formInline.scalePrice"
                   placeholder="请输入key"
-                ></el-input-number>
+                ></ConfigNumberInput>
               </div>
             </el-form-item>
 
             <el-form-item label="图片修复" prop="enhancePrice">
               <div class="w-[70%] rounded border p-4">
-                <el-input-number
+                <ConfigNumberInput
                   controls-position="right"
                   v-model="formInline.enhancePrice"
                   placeholder="请输入key"
-                ></el-input-number>
+                ></ConfigNumberInput>
               </div>
             </el-form-item>
 
             <el-form-item label="图片上色" prop="colorizePrice">
               <div class="w-[70%] rounded border p-4">
-                <el-input-number
+                <ConfigNumberInput
                   controls-position="right"
                   v-model="formInline.colorizePrice"
                   placeholder="请输入key"
-                ></el-input-number>
+                ></ConfigNumberInput>
               </div>
             </el-form-item>
 
             <el-form-item label="风格迁移" prop="imgStylePrice">
               <div class="w-[70%] rounded border p-4">
-                <el-input-number
+                <ConfigNumberInput
                   controls-position="right"
                   v-model="formInline.imgStylePrice"
                   placeholder="请输入key"
-                ></el-input-number>
+                ></ConfigNumberInput>
               </div>
             </el-form-item>
 
             <el-form-item label="创意海报" prop="imgposterPrice">
               <div class="w-[70%] rounded border p-4">
-                <el-input-number
+                <ConfigNumberInput
                   controls-position="right"
                   v-model="formInline.imgposterPrice"
                   placeholder="请输入积分"
-                ></el-input-number>
+                ></ConfigNumberInput>
               </div>
             </el-form-item>
 

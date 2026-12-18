@@ -1,3 +1,5 @@
+import type { NodeCallbacks } from '../components/nodes/nodeTypes'
+
 export type NodeCallbacksDeps = {
   updateNodeData: (id: string, patch: any) => void
   selectGroupOnly?: (id: string) => void
@@ -9,8 +11,8 @@ export type NodeCallbacksDeps = {
   openNoteColorMenu: (id: string) => void
   onTextFocus: (id: string) => void
   onTextBlur: (id: string) => void
-  onConnectStart: (id: string, type: string) => void
-  onConnectStartLeft: (id: string, type: string) => void
+  onConnectStart: NodeCallbacks['onConnectStart']
+  onConnectStartLeft: NodeCallbacks['onConnectStartLeft']
   startEditTitle: (id: string) => void
   commitEditTitle: (id: string, e: FocusEvent) => void
   onUploadImage: (id: string, e: Event) => void
@@ -18,14 +20,14 @@ export type NodeCallbacksDeps = {
   onMediaLoaded: (id: string) => void
   openImagePreview: (url: string | string[]) => void
   onImageSegment: (id: string) => void
-  onImageUpscale: (id: string, factor: number) => void
+  onImageUpscale: NodeCallbacks['onUpscale']
   onImageCrop: (id: string) => void
   onImageExpand: (id: string) => void
   onImageSplit: (id: string) => void
   onImageAngle: (id: string) => void
   onImageCollage: (id: string) => void
   onRemoveWatermark: (id: string) => void
-  addActiveNodeContentToAssets: (id: string, type: string) => void
+  addActiveNodeContentToAssets: NodeCallbacks['onAddToAssets']
   onUploadVideo: (id: string, e: Event) => void
   onVideoLoaded: (id: string, e: Event) => void
   onVideoMouseEnter: (id: string) => void

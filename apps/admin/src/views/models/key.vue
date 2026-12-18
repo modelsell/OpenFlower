@@ -18,6 +18,8 @@ import { aiCateApi } from "@/api/modules/ai"
 import ImagesUpload from "@/components/ImageUpload/index.vue"
 // import { QuestionFilled } from "@element-plus/icons-vue/dist/types";
 
+interface ModelKeyRow { keyType: keyof typeof MODELSMAP }
+
 const formBlukRef = ref<FormInstance>()
 const formRef = ref<FormInstance>()
 const total = ref(0)
@@ -39,7 +41,7 @@ const formPackageRef = ref<FormInstance>()
 const actionUrl = import.meta.env.VITE_APP_API_BASEURL + "/upload/file"
 const activeModelKeyId = ref(0)
 const formPackage = reactive({
-  keyType: 1,
+  keyType: 1 as keyof typeof MODELSMAP,
   modelName: "",
   key: "",
   secret: null,
@@ -266,7 +268,7 @@ onMounted(async () => {
           >
             <el-option
               v-for="item in MODELTYPELIST"
-              :key="item"
+              :key="item.value"
               :label="item.label"
               :value="item.value"
             />
@@ -328,6 +330,7 @@ onMounted(async () => {
         style="width: 100%"
         size="large"
       >
+        <!-- @vue-generic {ModelKeyRow} -->
         <el-table-column prop="keyType" label="模型类型" width="120">
           <template #default="scope">
             <el-tag type="success">

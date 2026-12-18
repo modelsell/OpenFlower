@@ -2,11 +2,7 @@
 import {
   NAvatar,
   NButton,
-  NCard,
   NDataTable,
-  NGrid,
-  NGridItem,
-  NSpace,
   useMessage,
 } from "naive-ui"
 import { computed, h, onMounted, reactive, ref } from "vue"
@@ -129,7 +125,7 @@ const data = ref([])
 
 async function genMyInviteCode() {
   const res: ResData = await fetchGenInviteCodeAPI()
-  if (!res.data) return ms.error(res.message)
+  if (!res.data) return ms.error(res.message || '加载邀请信息失败，请重试')
   ms.success("生成邀请链接成功")
   authStore.getUserInfo()
 }

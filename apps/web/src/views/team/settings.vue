@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { useMessage, NCard, NButton, NInput, NAvatar, NTable, NSpace, NModal, NSkeleton } from 'naive-ui'
+import { useMessage, NInput, NAvatar, NTable, NModal, NSkeleton } from 'naive-ui'
 import { useAuthStore } from '@/store'
 import { initTeamAPI, getTeamMembersAPI, searchUserExactAPI, addTeamMemberAPI, removeTeamMemberAPI, getMyJoinedTeamsAPI, getTeamInfoAPI, updateTeamInfoAPI } from '@/api/team'
 import { t } from '@/locales'

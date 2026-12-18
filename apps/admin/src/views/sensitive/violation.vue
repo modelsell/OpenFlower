@@ -12,7 +12,7 @@ import ApiBadWords from '@/api/modules/badWords'
 import ApiUsre from '@/api/modules/user'
 import { utcToShanghaiTime } from '@/utils/utcformatTime'
 import 'highlight.js/styles/github.css'
-import { TYPEORIGINLIST, USER_STATUS_MAP, USER_STATUS_OPTIONS, USER_STATUS_TYPE_MAP } from '@/constants/index'
+import { type UserStatus, TYPEORIGINLIST, USER_STATUS_MAP, USER_STATUS_OPTIONS, USER_STATUS_TYPE_MAP } from '@/constants/index'
 
 const render = new marked.Renderer()
 marked.setOptions({
@@ -23,7 +23,7 @@ marked.setOptions({
   // highlight: (code, lang) => hljs.highlight(code, { language: lang || 'javascript' }).value,
 })
 const loading = ref(false)
-const userList = ref([])
+const userList = ref<Api.UserOption[]>([])
 
 const formRef = ref<FormInstance>()
 const total = ref(0)
@@ -35,16 +35,21 @@ const formInline = reactive({
   size: 10,
 })
 
-const tableData = ref([])
+interface ViolationRow {
+  userId: number
+  userInfo?: { status: UserStatus }
+}
+const tableData = ref<ViolationRow[]>([])
 const visible = ref(false)
 const form = reactive({
   status: 0,
   id: 0,
 })
 
-function handleUpdateStatus(row: any) {
+function handleUpdateStatus(row: ViolationRow) {
+  if (!row.userInfo) return
   visible.value = true
-  form.status = row.status
+  form.status = row.userInfo.status
   form.id = row.userId
 }
 
@@ -131,9 +136,10 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column prop="userInfo.email" label="邮箱" width="200" />
-        <el-table-column prop="status" label="用户状态" width="120" align="center">
-          <template #default="{ row }: { row: { status: UserStatus } }">
-            <el-tag :type="USER_STATUS_TYPE_MAP[row.userInfo.status]">
+        <!-- @vue-generic {ViolationRow} -->
+        <el-table-column prop="userInfo.status" label="用户状态" width="120" align="center">
+          <template #default="{ row }">
+            <el-tag v-if="row.userInfo" :type="USER_STATUS_TYPE_MAP[row.userInfo.status]">
               {{ USER_STATUS_MAP[row.userInfo.status] }}
             </el-tag>
           </template>
@@ -176,9 +182,10 @@ onMounted(() => {
             {{ utcToShanghaiTime(scope.row.createdAt, 'YYYY-MM-DD hh:mm:ss') }}
           </template>
         </el-table-column>
+        <!-- @vue-generic {ViolationRow} -->
         <el-table-column fixed="right" label="操作" width="120" align="center">
           <template #default="scope">
-            <el-button link type="primary" size="small" @click="handleUpdateStatus(scope.row)">
+            <el-button link type="primary" size="small" :disabled="!scope.row.userInfo" @click="handleUpdateStatus(scope.row)">
               变更用户状态
             </el-button>
           </template>

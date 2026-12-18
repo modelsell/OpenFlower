@@ -24,7 +24,7 @@ const displayItem = computed(() => {
   const child = children[0];
   return {
     ...child,
-    path: resolveRoutePath(props.item.path, child.path),
+    path: resolveRoutePath(props.item.path ?? '', child.path),
     meta: { ...props.item.meta, ...child.meta, icon: child.meta?.icon || props.item.meta?.icon },
   };
 });

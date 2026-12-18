@@ -2,14 +2,7 @@
 import { computed, ref } from 'vue'
 import { t } from '@/locales'
 
-interface TemplateItem {
-  id: number
-  title: string
-  description: string
-  coverUrl: string
-  category?: string
-  tags?: string[]
-}
+import type { CanvasTemplateItem as TemplateItem } from '@/api/canvasTemplate'
 
 const props = defineProps<{
   show: boolean

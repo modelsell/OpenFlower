@@ -36,6 +36,7 @@ interface OrderItem {
 	goodsId: number
 	id: number
 	orderId: string
+	payPlatform: keyof typeof PAY_PLATFORM_MAP
 	paydAt: Date
 	price: number
 	status: number
@@ -232,6 +233,7 @@ onMounted(() => {
 					label="订单总价"
 					width="110"
 					align="center" />
+				<!-- @vue-generic {OrderItem} -->
 				<el-table-column
 					prop="total"
 					label="支付平台"
@@ -261,6 +263,7 @@ onMounted(() => {
 						{{ utcToShanghaiTime(scope.row.createdAt, 'YYYY-MM-DD hh:mm:ss') }}
 					</template>
 				</el-table-column>
+				<!-- @vue-generic {OrderItem} -->
 				<el-table-column
 					fixed="right"
 					label="操作">

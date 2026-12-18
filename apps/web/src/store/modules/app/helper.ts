@@ -39,7 +39,7 @@ export function defaultSetting(): AppState {
 
 export function getLocalSetting(): AppState {
 	const localSetting: AppState | undefined = ss.get(LOCAL_NAME)
-	const setting = { ...defaultSetting(), ...localSetting, theme: 'dark' }
+	const setting: AppState = { ...defaultSetting(), ...localSetting, theme: 'dark' }
 	setting.language = normalizeLanguage(setting.language) || 'zh-CN'
 	return setting
 }

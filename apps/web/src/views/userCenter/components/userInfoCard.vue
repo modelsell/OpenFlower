@@ -20,7 +20,7 @@ async function updateUserInfo(options: {
 		btnDisabled.value = true
 		const res: ResData = await fetchUpdateInfoAPI(options)
 		btnDisabled.value = false
-		if (!res.success) return ms.error(res.message)
+		if (!res.success) return ms.error(res.message || '操作失败，请重试')
 		ms.success(`更新成功`)
 		authStore.getUserInfo()
 	} catch (error) {

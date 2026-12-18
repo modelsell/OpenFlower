@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { NModal, NCard, NList, NListItem, NThing, NButton, NPopconfirm, NSpin, NEmpty, NIcon, NTag } from 'naive-ui'
+import { NModal, NList, NListItem, NButton, NPopconfirm, NSpin, NEmpty, NIcon, NTag } from 'naive-ui'
 import { fetchCanvasSnapshots, fetchCanvasSnapshotDetail } from '@/api/canvasProject'
 import { TimeOutline, RefreshOutline, CloudUploadOutline } from '@vicons/ionicons5'
 

@@ -1,6 +1,6 @@
 import { ref, type Ref, nextTick } from 'vue'
 
-type CanvasConnectNodeType = 'text' | 'image' | 'video' | 'music'
+export type CanvasConnectNodeType = 'text' | 'image' | 'video' | 'music'
 type ConnectMenuItem = { type: CanvasConnectNodeType; label: string }
 type ExistingTargetItem = { id: string; type: CanvasConnectNodeType; label: string; locked: boolean; preview?: string }
 

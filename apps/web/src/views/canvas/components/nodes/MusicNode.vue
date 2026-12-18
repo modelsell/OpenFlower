@@ -9,6 +9,10 @@ const emit = defineEmits<{ (e: 'start-edit-title'): void; (e: 'commit-edit-title
 const audioRefs = ref<Record<number, HTMLAudioElement | null>>({})
 const audioControlsVisible = ref<Record<number, boolean>>({})
 const fileInput = ref<HTMLInputElement | null>(null)
+const visibleTrackUrls = computed<string[]>(() => {
+  const urls = props.data?.musicGenInfo?.musicUrls
+  return Array.isArray(urls) ? urls.slice(0, 2) : []
+})
 const hasAudio = computed(() => {
   const data: any = props.data || {}
   const info: any = data.musicGenInfo || {}
@@ -17,7 +21,6 @@ const hasAudio = computed(() => {
 })
 function setAudioRef(i: number, el: HTMLAudioElement | null) { audioRefs.value[i] = el }
 function play(i: number) { const a = audioRefs.value[i]; a && a.play?.() }
-function pause(i: number) { const a = audioRefs.value[i]; a && a.pause?.() }
 function showControls(i: number) { audioControlsVisible.value[i] = true }
 function hideControls(i: number) { audioControlsVisible.value[i] = false }
 function triggerAudioUpload() { fileInput.value?.click() }
@@ -81,7 +84,7 @@ function triggerAudioUpload() { fileInput.value?.click() }
           </template>
           <template v-else>
             <div class="flex flex-col gap-2 w-full">
-              <div v-for="(u,i) in (data || {}).musicGenInfo?.musicUrls.slice(0,2)" :key="String(u)+i" class="relative w-full h-[200px] rounded-lg overflow-hidden border border-black/5 dark:border-white/10 group/item" @mouseenter="showControls(i)" @mouseleave="hideControls(i)">
+              <div v-for="(u,i) in visibleTrackUrls" :key="String(u)+i" class="relative w-full h-[200px] rounded-lg overflow-hidden border border-black/5 dark:border-white/10 group/item" @mouseenter="showControls(i)" @mouseleave="hideControls(i)">
                 <template v-if="(((data || {}).musicGenInfo?.imageUrls || []).length) || (data || {}).musicGenInfo?.imageUrl">
                   <img :src="((((data || {}).musicGenInfo?.imageUrls && (data || {}).musicGenInfo?.imageUrls.length) ? (data || {}).musicGenInfo.imageUrls[i] : (data || {}).musicGenInfo.imageUrl) || '')" class="w-full h-full object-cover" />
                 </template>

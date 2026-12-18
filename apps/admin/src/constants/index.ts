@@ -17,7 +17,7 @@ export const USER_STATUS_TYPE_MAP = {
 	1: 'success',
 	2: 'danger',
 	3: 'danger',
-}
+} as const
 
 // 充值类型map 1: 注册赠送  2: 受邀请赠送  3: 邀请人赠送  4: 购买套餐赠送  5: 管理员赠送 6：扫码支付 7: 绘画失败退款 8: 签到奖励
 export const RECHARGE_TYPE_MAP = {
@@ -55,7 +55,7 @@ export const IS_OPTIONS = {
 export const IS_TYPE_MAP = {
 	0: 'danger',
 	1: 'success',
-}
+} as const
 
 export const PACKAGE_TYPE_OPTIONS = [
 	{ value: 0, label: '禁用' },

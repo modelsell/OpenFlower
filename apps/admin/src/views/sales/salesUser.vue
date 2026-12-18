@@ -175,6 +175,7 @@ onMounted(() => {
             </template>
           </el-table-column> -->
 
+        <!-- @vue-generic {SalesUser} -->
         <el-table-column fixed="right" label="操作" width="100" align="center">
           <template #default="scope">
             <el-button link type="primary" size="small" @click="handleUpdateUser(scope.row)">

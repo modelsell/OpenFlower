@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useVueFlow } from '@vue-flow/core'
 import { NodeResizer } from '@vue-flow/node-resizer'
 import { Handle, Position } from '@vue-flow/core'
 import { ref, computed, watch, inject, type Ref } from 'vue'
@@ -21,7 +20,7 @@ const emit = defineEmits<{
   (e: 'connect-start'): void
   (e: 'connect-start-left'): void
   (e: 'segment'): void
-  (e: 'upscale', factor: number): void
+  (e: 'upscale', factor: 2 | 4): void
   (e: 'add-to-assets'): void
   (e: 'crop'): void
   (e: 'expand'): void
@@ -31,7 +30,6 @@ const emit = defineEmits<{
   (e: 'remove-watermark'): void
   (e: 'delete-node'): void
 }>()
-const { viewport } = useVueFlow()
 import { useFocusEdit } from '@/views/canvas/composables/useFocusEdit'
 import { useInpaintEdit } from '@/views/canvas/composables/useInpaintEdit'
 const showGallery = ref(false)
@@ -97,12 +95,6 @@ function pointToContainerStyle(px: number, py: number) {
 const watermarkPendingNodeIds = inject<Ref<Set<string>>>('watermarkPendingNodeIds', ref(new Set()))
 const isWatermarkPending = computed(() => watermarkPendingNodeIds.value.has(props.id))
 
-function toAccel(url: string) {
-  const accel = (authStore.globalConfig as any)?.aliOssAcceleratedDomain
-  if (!accel || typeof accel !== 'string') return url
-  const host = /^http(s)?:\/\//.test(accel) ? accel : `https://${accel}`
-  return url.replace(/(http[s]?:\/\/)[^\/\s]*/, host)
-}
 function isOssLikeUrl(url: string) {
   if (!url || typeof url !== 'string') return false
   if (url.includes('x-oss-process=')) return true

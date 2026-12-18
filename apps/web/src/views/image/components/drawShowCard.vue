@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import {} from 'vue'
 // import avatarImg from "@/assets/avatar.png";
-// import { useAuthStore } from "@/store";
 import { drawReImg, fetchDownloadImg, getSeedFromText,translateChina } from '@/api'
 import type { ResData } from '@/api/types'
 import { useMessage, useDialog, NInput, NInputNumber } from 'naive-ui'
@@ -9,13 +7,10 @@ import WishAvatar from '@/layout/components/WishAvatar.vue'
 import { copyText } from '@/utils/format'
 import CanvasMask from '@/components/common/CanvasMask/index.vue'
 import { useBasicLayout } from '@/hooks/useBasicLayout'
-import { useAuthStore } from '@/store'
 // import { removeImgUrl } from '@/utils/wishCommon'
 import { removeImgUrl, removeSrefCref } from '@/utils/wishCommon'
 import errorSvg from '@/components/common/errorSvg.vue'
 const width = document.documentElement.clientWidth - 50 //获取屏幕宽度
-const authStore = useAuthStore()
-const globalConfig = computed(() => authStore.globalConfig)
 const dialog = useDialog()
 const { isMobile } = useBasicLayout()
 const ms = useMessage()
@@ -24,21 +19,21 @@ const props = defineProps<{
 	prompt?: string
 	engPrompt?: string
 	img?: string
-	info: Tp.DrawImgInfo
+	info?: Tp.DrawImgInfo
 }>()
 
 const emit = defineEmits(['queryData'])
 /* 删除图片 */
-async function handleDeleteDraw(item: any) {
+async function handleDeleteDraw() {
+	if (!props.info) return
 	const { id } = props.info
 	const res: ResData = await fetchDownloadImg({ id })
-	if (!res.success) return ms.error(res.message)
+	if (!res.success) return ms.error(res.message || '删除绘制记录失败，请重试')
 	ms.success('删除绘制记录成功！')
 	emit('queryData')
 }
-// const authStore = useAuthStore();
 const statusType = computed(() => {
-	const { status } = props.info
+	const status = props.info?.status
 	if (status === 2 || status == 1) return 'info'
 	if (status === 3) return 'primary'
 	if (status === 4) return 'error'
@@ -54,7 +49,7 @@ const getImg = (info: Tp.DrawImgInfo) => {
 	}
 	if (fileInfo && typeof fileInfo === 'object') {
 		const { cosUrl } = fileInfo
-		return cosUrl ? cosUrl : imgSeedInfo.value?.imageUrl
+		return cosUrl || imgSeedInfo.value?.imageUrl || ''
 	}
 	return ''
 }
@@ -143,6 +138,7 @@ const cateBtns = ref<{
 	},
 })
 const getSeed = async () => {
+	if (!props.info?.messageInfo) return
 	if (typeof props.info.messageInfo == 'object') {
 		imgSeedInfo.value = props.info.messageInfo
 	} else {
@@ -209,7 +205,6 @@ const getSeed = async () => {
 		objCateBtnsCopy[item.title].btns = item.btns
 	})
 	cateBtns.value = objCateBtnsCopy
-	console.log('cateBtns', cateBtns.value)
 
 	// console.log('first imgSeedInfo', imgSeedInfo.value)
 }
@@ -237,7 +232,6 @@ const resetDraw = async (info: Tp.Button | null) => {
 	if (!props.info || !imgSeedInfo.value || !info)
 		return console.log('没有获取到操作信息!')
 	const actionName = getKeysToChinese(info)
-	console.log('actionName',props.info, actionName)
 	if (actionName == '局部重绘') {
 		pageState.isShow = true
 		customId.value = info.customId
@@ -277,7 +271,6 @@ const resetDraw = async (info: Tp.Button | null) => {
 		action: info.customId,
 		model:props.info.model,
 	}
-	console.log('data', data)
 	await drawReImg(data)
 	emit('queryData')
 	ms.success('操作成功!')
@@ -288,7 +281,7 @@ const updateFileInfo = () => {
 const speedCode = ref(0)
 const isGetSeedNow = ref(false)
 const sendGetSeed = async () => {
-	copyText(props.info.seed_id || '')
+	if (!props.info) return
 	if (speedCode.value || props.info.seed_id) {
 		copyText(speedCode.value || props.info.seed_id)
 		return ms.success('已复制种子码到剪切板!')
@@ -319,7 +312,8 @@ const getKeysToChinese = (info: Tp.Button) => {
 }
 const canvasRef = ref()
 const resetDrawVal = ref('')
-const canvasActions = async (type: String) => {
+const canvasActions = async (type: string) => {
+	if (!props.info) return
 	switch (type) {
 		case 'clear':
 			canvasRef.value.clear()
@@ -347,7 +341,12 @@ onMounted(() => {
 })
 </script>
 <template>
-	<div class="w-full mt-2">
+	<div v-if="!info" class="w-full mt-2 space-y-2">
+		<p v-if="prompt">{{ prompt }}</p>
+		<p v-if="engPrompt" class="text-[#7B7D80]">{{ engPrompt }}</p>
+		<n-image v-if="img" :src="img" :alt="prompt || engPrompt" />
+	</div>
+	<div v-else class="w-full mt-2">
 		<div
 			class="w-full relative bg-[white] dark:bg-[#1C1E24] primaryRadius"
 			:class="`${isMobile ? 'p-[10px]' : 'p-[20px]'}`">

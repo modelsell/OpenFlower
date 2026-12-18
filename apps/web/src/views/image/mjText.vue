@@ -5,12 +5,11 @@ import { computed, ref, watch } from 'vue'
 import { flechTask, localGet, mlog, url2base64, mjImgUrl } from '@/api'
 import { homeStore } from '@/store'
 import aiCanvas from './aiCanvas.vue'
-import MarkdownIt from 'markdown-it'
 import { t } from '@/locales'
 
 interface Props {
 	chat: Chat.Chat
-	mdi: MarkdownIt
+	mdi: { render: (text: string) => string }
 }
 const { isMobile } = useBasicLayout()
 const ms = useMessage()
@@ -196,7 +195,7 @@ const load = async (isFlash = false) => {
 				base64 = ubase64.base64
 				mlog('图片已保存>>', ubase64.key)
 			}
-			st.value.uri_base64 = base64
+			st.value.uri_base64 = typeof base64 === 'string' ? base64 : ''
 		}
 	} catch (error) {
 		mlog('图片保存失败', error)

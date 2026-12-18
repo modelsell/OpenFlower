@@ -1,271 +1,143 @@
 <script setup lang="ts">
-import { LazyImg, Waterfall } from 'vue-waterfall-plugin-next'
-import 'vue-waterfall-plugin-next/dist/style.css'
-//import { ajax } from '@/api'
 import { ref, nextTick } from 'vue'
 import { NSpin, NEmpty, NImage, NTag } from 'naive-ui'
-//import {copyText3} from "@/utils/format";
-//import { copyText } from 'vue3-clipboard'
-//import { copyToClip } from "@/utils/copy";
-//import AiMsg from "@/views/aidutu/aiMsg.vue";
 import { homeStore, useChatStore } from '@/store'
-import { useBasicLayout } from '@/hooks/useBasicLayout'
-//import { ViewCard } from 'vue-waterfall-plugin-next/dist/types/types/waterfall'
-import { getMjAll, localGet, mlog, loadGallery, url2base64 } from '@/api'
+import { getMjAll, localGet, loadGallery, url2base64More } from '@/api'
+
+defineEmits(['close'])
+
+interface GallerySource {
+	imageUrl?: string
+	imageUrls?: Array<string | { url: string }>
+	prompt?: string
+	promptEn?: string
+	action?: string
+	startTime: number
+}
+
+interface GalleryImage {
+	key: string
+	src: string
+	prompt?: string
+	action?: string
+	time: number
+	loaded: boolean
+}
 
 const chatStore = useChatStore()
+const loading = ref(false)
+const previewUrl = ref('')
+const showImg = ref<InstanceType<typeof NImage>>()
+const list = ref<GalleryImage[]>([])
 
-const { isMobile } = useBasicLayout()
-
-const emit = defineEmits(['close'])
-//import {hom}
-
-const st = ref({ show: true, showImg: '', isLoad: false })
-
-const showImg = ref<typeof NImage>()
-
-const list = ref<any[]>([])
-
-const breakpoints = {
-	2000: {
-		//当屏幕宽度小于等于1200
-		rowPerView: 6,
-	},
-	1600: {
-		//当屏幕宽度小于等于1200
-		rowPerView: 5,
-	},
-	1200: {
-		//当屏幕宽度小于等于1200
-		rowPerView: 4,
-	},
-	800: {
-		//当屏幕宽度小于等于800
-		rowPerView: 3,
-	},
-	500: {
-		//当屏幕宽度小于等于500
-		rowPerView: 2,
-	},
-}
-
-const loadImg = () => {
-	//mlog('local',homeStore.myData.session.isApiGallery );
-	if (homeStore.myData.session.isApiGallery) loadApiGallery()
-	else loadImagFormLocal()
-}
-
-const loadApiGallery = async () => {
-	st.value.isLoad = true
-	let d = await loadGallery()
-	mlog('loadApiGallery', d)
-	st.value.isLoad = false
-	if (!d || d.length == 0) return
-	let rz: any[] = []
-	d.forEach((v: any) => {
-		// 处理多张图片的情况
-		if (v.imageUrls && Array.isArray(v.imageUrls) && v.imageUrls.length > 0) {
-			// 如果有多张图片，为每张图片创建一个条目
-			v.imageUrls.forEach((imageUrl: string, index: number) => {
-				rz.push({
-					mjID: `${v.id}_${index}`,
-					src: imageUrl,
-					isLoad: 0,
-					prompt: v.prompt,
-					image_url: imageUrl,
-					action: v.action,
-					time: v.startTime,
-					originalId: v.id,
-					imageIndex: index
-				})
-			})
-		} else if (v.imageUrl) {
-			// 兼容原有的单张图片格式
-			rz.push({
-				mjID: v.id,
-				src: v.imageUrl,
-				isLoad: 0,
-				prompt: v.prompt,
-				image_url: v.imageUrl,
-				action: v.action,
-				time: v.startTime,
-			})
-		}
+function galleryImages(id: string | number, source: GallerySource): GalleryImage[] {
+	const urls = Array.isArray(source.imageUrls) && source.imageUrls.length
+		? source.imageUrls
+		: undefined
+	return (urls ?? [source.imageUrl]).flatMap((image, index) => {
+		const src = typeof image === 'string' ? image : image?.url
+		if (!src) return []
+		return [{
+			key: 'img:' + id + (urls ? '_' + index : ''),
+			src,
+			prompt: source.prompt || source.promptEn,
+			action: source.action,
+			time: source.startTime,
+			loaded: false,
+		}]
 	})
-	for (let i in rz) {
-		let v = rz[i]
-		try {
-			if (v.image_url) {
-				//await loadImg(chat.value.opt?.imageUrl);
-				// 对于多张图片，使用包含索引的键值
-				let key = v.originalId && v.imageIndex !== undefined
-					? `img:${v.originalId}_${v.imageIndex}`
-					: `img:${v.mjID}`
-				let base64 = await localGet(key)
-				if (!base64) {
-					url2base64(v.image_url, key).then((v: any) => {
-						mlog('图片已保存>>', key)
-					})
-				} else {
-					rz[i].image_url = rz[i].src = base64
-				}
-			}
-		} catch (error) {
-			mlog('图片保存失败', error)
-		}
+}
+
+async function loadImages() {
+	loading.value = true
+	try {
+		const images = homeStore.myData.session.isApiGallery
+			? (await loadGallery()).flatMap(item => galleryImages(item.id, item))
+				.sort((a, b) => b.time - a.time)
+			: (await getMjAll(chatStore.$state)).flatMap(item =>
+				item.mjID && item.opt ? galleryImages(item.mjID, item.opt) : [])
+		await Promise.all(images.map(async item => {
+			const cached = await localGet(item.key).catch(() => null)
+			if (typeof cached === 'string' && cached) item.src = cached
+		}))
+		list.value = images
+	} catch {
+		list.value = []
+	} finally {
+		loading.value = false
 	}
-
-	list.value = rz.sort((a: any, b: any) => b.time - a.time)
 }
 
-const loadImagFormLocal = async () => {
-	let d = await getMjAll(chatStore.$state)
-	if (!d || d.length == 0) return
-	//mlog('loadImg', d );
-
-	let rz: any[] = []
-	d.filter((v: any) => v.opt && (v.opt.imageUrl || (v.opt.imageUrls && v.opt.imageUrls.length > 0)))
-		.forEach((v: any) => {
-			// 处理多张图片的情况
-			if (v.opt.imageUrls && Array.isArray(v.opt.imageUrls) && v.opt.imageUrls.length > 0) {
-				v.opt.imageUrls.forEach((imageUrl: string, index: number) => {
-					rz.push({
-						mjID: `${v.mjID}_${index}`,
-						src: imageUrl,
-						isLoad: 0,
-						prompt: v.opt.promptEn,
-						image_url: imageUrl,
-						action: v.opt.action,
-						time: v.opt.startTime,
-						originalId: v.mjID,
-						imageIndex: index
-					})
-				})
-			} else if (v.opt.imageUrl) {
-				// 兼容原有的单张图片格式
-				rz.push({
-					mjID: v.mjID,
-					src: v.opt.imageUrl,
-					isLoad: 0,
-					prompt: v.opt.promptEn,
-					image_url: v.opt.imageUrl,
-					action: v.opt.action,
-					time: v.opt.startTime,
-				})
-			}
-		})
-	list.value = []
-	for (let v of rz) {
-		// 对于多张图片，使用包含索引的键值
-		let key = v.originalId && v.imageIndex !== undefined
-			? `img:${v.originalId}_${v.imageIndex}`
-			: `img:${v.mjID}`
-		try {
-			let base64 = await localGet(key)
-			if (base64) v.image_url = base64
-		} catch (e) {}
-		list.value.push(v)
+function onImageLoad(item: GalleryImage) {
+	item.loaded = true
+	if (homeStore.myData.session.isApiGallery && !item.src.startsWith('data:')) {
+		// Cache only visible images and keep signed URLs on the original host.
+		void url2base64More(item.src, item.key).catch(() => {})
 	}
-
-	// list.value
-
-	// ajax({  url: '/chatgpt/mj/gallery' })
-	//     .then((d) => {
-	//         // st.value.style= d.data.style
-	//         // st.value.example= d.data.example
-	//         console.log(d)
-	//         list.value= d.data.images.map((v:any)=>{
-	//             v.isLoad=0
-	//             return  v;
-	//         })
-	//     } )
 }
-const goShow = (item: any) => {
-	//console.log('goShow', isMobile );
-	if (isMobile.value) return
-	st.value.show = true
-	st.value.showImg = item.image_url
-	//console.log('goShow', item);
-	nextTick(() => showImg.value?.click())
-}
-// function copy( item:any){
-//   //console.log('copy', item.prompt );
-// 	//copyText3(  item.prompt ).then(()=>msgRef.value.showMsg('复制成功！'));
-//   homeStore.setMyData({act:'copy',actData: {text: item.prompt } });
-// 	//copyToClip(  item.prompt ).then(()=>msgRef.value.showMsg('复制成功！'));
-// }
 
-//画同款
-const same = (item: any, act: string) => {
-	//console.log('same',item);
-	homeStore.setMyData({ act, actData: JSON.parse(JSON.stringify(item)) }) //:'same'
-	emit('close')
+async function goShow(item: GalleryImage) {
+	previewUrl.value = item.src
+	await nextTick()
+	showImg.value?.click()
 }
-loadImg()
+
+void loadImages()
 </script>
 <template>
-	<Waterfall
-		:list="list"
-		:breakpoints="breakpoints"
-		class="!bg-transparent"
-		v-if="list.length">
-		<template #item="{ item, url, index }">
+	<div v-if="list.length" class="gallery">
+		<div v-for="item in list" :key="item.key"
+			class="gallery-card bg-white dark:bg-[#24272e] primaryRadius overflow-hidden cursor-pointer group/item relative">
+			<img
+				:src="item.src"
+				:alt="item.prompt || item.action || ''"
+				class="block w-full"
+				loading="lazy"
+				@load="onImageLoad(item)"
+				@error="item.loaded = true"
+				@click="goShow(item)" />
 			<div
-				class="bg-white dark:bg-[#24272e] primaryRadius overflow-hidden cursor-pointer group/item relative">
-				<LazyImg
-					:url="item.image_url"
-					@success="item.isLoad = 1"
-					@click="goShow(item)" />
-				<!-- <LazyImg :url="item.image_hd_url"  @success="item.isLoad=1" /> -->
-				<div
-					class="absolute top-0 left-0 right-0 bottom-0"
-					v-if="item.isLoad == 0">
-					<div class="flex justify-center items-center w-full h-full">
-						<n-spin size="large" />
-					</div>
+				class="absolute inset-0 pointer-events-none"
+				v-if="!item.loaded">
+				<div class="flex justify-center items-center w-full h-full">
+					<n-spin size="large" />
 				</div>
-				<div
-					class="absolute w-full bottom-0 backdrop-blur-sm text-white/70 invisible group-hover/item:visible">
-					<div class="p-3">
-						<div class="line-clamp-2 text-[13px]">
-							<template v-if="item.prompt">{{ item.prompt }}</template>
-							<NTag
-								v-else-if="item.action == 'SWAP_FACE'"
-								type="success"
-								size="small"
-								round
-								v-safe-html="$t('mjchat.face')"></NTag>
-							<NTag
-								v-else-if="item.action == 'BLEND'"
-								type="success"
-								size="small"
-								round
-								v-safe-html="$t('mjchat.blend')"></NTag>
-							<NTag
-								v-else
-								type="success"
-								size="small"
-								round
-								>{{ item.action }}</NTag
-							>
-						</div>
-						<div class="line-clamp-1 text-[12px] text-right">
-							{{ new Date(item.time).toLocaleString() }}
-						</div>
-						<div class="space-x-2">
-							<!-- <NButton type="primary" size="small" @click="copy(item )" >复制</NButton> -->
-
-							<!-- <NButton type="primary" size="small" @click="same(item,'same2' )" >引用</NButton>
-                <NButton type="primary" size="small"  @click="same(item,'same' )">画同款</NButton> -->
-						</div>
-					</div>
-				</div>
-				<!-- <p class="text">这是具体内容</p> -->
 			</div>
-		</template>
-	</Waterfall>
+			<div
+				class="absolute pointer-events-none w-full bottom-0 backdrop-blur-sm text-white/70 invisible group-hover/item:visible">
+				<div class="p-3">
+					<div class="line-clamp-2 text-[13px]">
+						<template v-if="item.prompt">{{ item.prompt }}</template>
+						<NTag
+							v-else-if="item.action == 'SWAP_FACE'"
+							type="success"
+							size="small"
+							round
+							v-safe-html="$t('mjchat.face')"></NTag>
+						<NTag
+							v-else-if="item.action == 'BLEND'"
+							type="success"
+							size="small"
+							round
+							v-safe-html="$t('mjchat.blend')"></NTag>
+						<NTag
+							v-else
+							type="success"
+							size="small"
+							round
+							>{{ item.action }}</NTag
+						>
+					</div>
+					<div class="line-clamp-1 text-[12px] text-right">
+						{{ new Date(item.time).toLocaleString() }}
+					</div>
+
+				</div>
+			</div>
+		</div>
+	</div>
 	<div
-		v-else-if="st.isLoad"
+		v-else-if="loading"
 		class="w-full h-full flex justify-center items-center">
 		<n-spin size="large" />
 		<div>Loading....</div>
@@ -277,27 +149,26 @@ loadImg()
 	</div>
 
 	<NImage
-		:src="st.showImg"
+		:src="previewUrl"
 		ref="showImg"
-		v-if="st.showImg"
+		v-if="previewUrl"
 		:width="1" />
-	<!-- <NButton type="primary" size="small" @click="copy2('abdd' )" >复制</NButton> -->
-
-	<!-- <div @click="copy2('abdd' )">复制测试</div> -->
 </template>
 
-<style>
-.lazy__img[lazy='loading'] {
-	padding: 5em 0;
-	width: 48px;
+<style scoped>
+.gallery {
+	column-count: 6;
+	column-gap: 10px;
 }
 
-.lazy__img[lazy='loaded'] {
-	width: 100%;
+.gallery-card {
+	break-inside: avoid;
+	min-height: 80px;
+	margin-bottom: 10px;
 }
 
-.lazy__img[lazy='error'] {
-	padding: 5em 0;
-	width: 48px;
-}
+@media (max-width: 1600px) { .gallery { column-count: 5; } }
+@media (max-width: 1200px) { .gallery { column-count: 4; } }
+@media (max-width: 800px) { .gallery { column-count: 3; } }
+@media (max-width: 500px) { .gallery { column-count: 2; } }
 </style>
