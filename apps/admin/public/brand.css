@@ -1,0 +1,19 @@
+.openflower-logo-spinner {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 0;
+  transform-origin: 50% 50%;
+  animation: openflower-logo-rotate 2.4s linear infinite;
+}
+
+@keyframes openflower-logo-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .openflower-logo-spinner {
+    animation: none;
+  }
+}

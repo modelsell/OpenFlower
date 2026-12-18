@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS `project` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `userId` INT NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `cover` VARCHAR(500) NULL,
+  `status` INT DEFAULT 0,
+  `extra` TEXT NULL,
+  `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deletedAt` DATETIME NULL,
+  PRIMARY KEY (`id`),
+  INDEX `IDX_project_userId` (`userId`),
+  INDEX `IDX_project_updatedAt` (`updatedAt`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

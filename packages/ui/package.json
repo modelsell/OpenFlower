@@ -1,0 +1,30 @@
+{
+  "name": "@openflower/ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared safe HTML rendering and product homepage for OpenFlower",
+  "exports": {
+    "./auth-turnstile": {
+      "types": "./auth-turnstile.d.ts",
+      "default": "./auth-turnstile.js"
+    },
+    "./auth-turnstile.css": "./auth-turnstile.css",
+    "./safe-html": {
+      "types": "./safe-html.d.ts",
+      "default": "./safe-html.js"
+    },
+    "./home": "./home/index.mjs",
+    "./home/styles.css": "./home/styles.css",
+    "./home/assets/*": "./home/assets/*"
+  },
+  "scripts": {
+    "build": "node --check safe-html.js && node --check home/index.mjs && node --check home/content.mjs",
+    "typecheck": "node --check safe-html.js && node --check home/index.mjs && node --check home/content.mjs",
+    "test": "node --test"
+  },
+  "type": "module",
+  "dependencies": {
+    "dompurify": "3.5.0"
+  },
+  "license": "SEE LICENSE IN OpenFlower-LICENSE.txt"
+}

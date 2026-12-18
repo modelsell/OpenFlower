@@ -1,0 +1,3 @@
+ALTER TABLE `models`
+  ADD COLUMN `order` INT DEFAULT 100 AFTER `icon`,
+  ADD COLUMN `desc` TEXT NULL AFTER `order`;

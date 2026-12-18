@@ -1,0 +1,171 @@
+OpenFlower Non-Commercial Share-Alike License 1.0
+OpenFlower 非商业用途与公开源码许可证 1.0
+Short name: OF-NC-SA-1.0
+
+Copyright (c) 2026 OpenFlower contributors
+
+This is a custom source-available license with commercial-use restrictions. It is
+not an OSI-approved open-source license, nor a version of or additional terms to
+MIT, GPL, or AGPL.
+This English translation is provided for reference only. The Chinese text is the
+binding license and prevails in case of any discrepancy. It is available as
+LICENSE in the source repository, OpenFlower-LICENSE.txt in application packages,
+or LICENSE.txt in static distributions. README files and examples are explanatory.
+
+I. Scope and definitions
+
+1. "Licensor" means a rightsholder who owns the copyright or holds other necessary
+   authorization for the relevant software material and is entitled to license
+   it under these terms. "You" means an individual or organization that uses,
+   modifies, or makes the Software available.
+2. "Software" means original OpenFlower code, documentation, and build files
+   expressly provided under this license, and copyright-protected modifications
+   and derivative works of that material. Existing rights in third-party material
+   separately designated under other licenses, and in material lawfully licensed
+   previously under other terms, are not changed by this license.
+3. "Internal Use" means personal use, or an organization's use of the Software
+   for its own internal development, testing, evaluation, office work, and business
+   activities, including internal use by a for-profit organization. Contractors
+   acting solely for that organization's internal development or operations,
+   without the right to use that copy for themselves or other clients, are within
+   the scope of Internal Use. Customers, external service users, and software
+   purchasers do not become internal users merely by signing a contract or being
+   subject to login restrictions.
+4. "External Provision" means distributing, publishing, or delivering the Software
+   or its derivative works outside the internal scope above, or allowing external
+   users to use its functionality through a website, API, hosted platform, or
+   other network access. This definition applies regardless of modifications,
+   charges, delivery of binary files, or registration requirements.
+5. "Corresponding Source" means the editable source for the version You actually
+   distribute or run, including all modifications to the Software, extensions and
+   integrations that are derivative works, dependency manifests, lockfiles, and
+   scripts and instructions needed to build, install, and run it. Minified,
+   obfuscated, or compiled-only files do not constitute Corresponding Source.
+   System components, independent third-party services, unrelated independent
+   programs, secrets, user data, and business data need not be disclosed. Replace
+   sensitive configuration with configuration templates and necessary instructions
+   so that the source can be reproduced.
+
+II. License grant and Internal Use
+
+Subject to this license, the Licensor grants You a worldwide, non-exclusive,
+royalty-free right to read, run, copy, and modify the Software, and to make it
+available externally in accordance with Section IV.
+
+You may modify the Software for Internal Use and keep internal modifications and
+internal integration code private. An organization's for-profit status, employment
+of developers, or payment for labor solely for internal development and operations
+does not in itself make that Internal Use prohibited commercialization.
+
+This exception does not permit customer deliveries, external hosting, software
+sales, or services providing the Software's functionality externally to be labeled
+as "Internal Use." External Provision must satisfy both Sections III and IV.
+
+III. Prohibition of commercialization
+
+This license does not grant rights to commercialize the Software or its derivative
+works. Except for Internal Use expressly permitted in Section II, obtaining direct
+or indirect commercial revenue from the Software or its functionality is
+prohibited, including but not limited to:
+
+1. Selling, renting, or reselling the Software, modified versions, deployment
+   packages, images, or licenses to use it;
+2. Providing paid websites, SaaS, APIs, hosting, or white-label or rebranded
+   services, or charging external users through memberships, subscriptions,
+   request volume, quotas, credits, per-use fees, or similar arrangements;
+3. Including the Software or its functionality in paid products, service bundles,
+   or customer deliverables, or using other paid items to circumvent this section;
+   the personnel arrangements solely for internal development and operations
+   described in Section II are excepted;
+4. Commercially operating the Software or external services based on it through
+   advertising, commissions, monetized referrals, or similar means.
+
+A lack of profit motive, cost recovery alone, or publication of source does not
+automatically exempt a use from these restrictions. Uses beyond the scope of this
+license require separate written permission from rightsholders authorized to grant
+that permission.
+
+IV. Public source and the same license are required for External Provision
+
+External Provision is limited to non-commercial purposes and must satisfy all of
+the following conditions:
+
+1. No later than the time of External Provision, make the complete Corresponding
+   Source available in a public code repository or at a download address where
+   anyone can obtain it free of charge, without payment or a nondisclosure
+   agreement. Providing only unmodified upstream source while withholding changes
+   to the version actually running, or privately delivering source to only a few
+   customers, does not satisfy this condition.
+2. When distributing source, binaries, or images, identify the corresponding
+   version and source address in accompanying documentation. For websites, APIs,
+   and other network services, provide a clear source link in the interface or
+   service documentation. Keep the Corresponding Source available for at least
+   as long as You provide, distribute, or run the relevant version.
+3. Continue to apply this license to the Software and derivative modifications
+   that You are authorized to license. Do not replace it with a closed-source
+   license or add conditions preventing others from reading, modifying, or
+   distributing it non-commercially under this license. Recipients obtain the
+   rights granted by this license directly from the respective Licensor.
+4. Preserve copyright, license, and third-party notices, describe Your changes in
+   modified versions, and include the full text of this license and applicable
+   third-party licenses. Do not imply that the original authors endorse a
+   modified version.
+5. Third-party material remains under its original license. This section does not
+   impose this license on independent third-party material or independent programs
+   that communicate with the Software only through general-purpose protocols. If
+   a component's licensing obligations cannot be satisfied together with the
+   planned distribution method, obtain the necessary authorization or remove the
+   component first.
+
+V. Existing licenses and third-party rights
+
+This license covers only rights the Licensor is authorized to grant. It does not
+revoke, retroactively restrict, or replace MIT or other licenses lawfully granted
+previously. Rights already obtained in earlier versions or upstream components
+remain exercisable under their respective licenses. Adding this license does not
+mean that the Licensor owns the copyright in all historical contributions or
+third-party material.
+
+Preserved third-party notices are in NOTICE and each relevant application's
+THIRD-PARTY-LICENSE. The previous OpenFlower MIT text is archived in the source
+repository at licenses/legacy/OpenFlower-MIT.txt. That archive does not separately
+grant an MIT license for new material in the current version.
+
+Your lawful statutory rights are not limited by this license. Ordinary output of
+the Software that does not contain its protected code does not become a derivative
+work of the Software merely because the Software generated it. Output, models,
+and assets may still be subject to other rights or agreements. This does not
+permit operating paid generation platforms or other commercial services in
+circumvention of Section III.
+
+VI. Patents and trademarks
+
+To the extent the Licensor is authorized to grant it, this license also grants a
+patent license necessary to use the Software under these terms. That license does
+not cover patents introduced by independent combinations, nor does it grant
+independent rights to use project names, logos, or trademarks. If You assert a
+patent infringement claim concerning the Software, the patent license granted
+to You by the relevant Licensor terminates.
+
+VII. Breach and termination
+
+Compliance with the conditions of this license is a prerequisite to its grants.
+A breach automatically terminates the relevant rights. After the first written
+notice of breach, those rights may be reinstated if You stop the breach, fully
+correct it, and reasonably remedy the past breach within thirty days. Repeated
+breaches or failure to cure within that period require written consent from the
+rightsholder for reinstatement. Termination does not change the rights of other
+recipients who obtained their copies in compliance with this license.
+
+VIII. Disclaimer and limitation of liability
+
+To the maximum extent permitted by applicable law, the Software is provided
+"AS IS," without express or implied warranties, including warranties of
+merchantability, fitness for a particular purpose, or non-infringement. The
+Licensor and contributors are not liable for losses, claims, or other liability
+arising from the Software or this license, except where liability cannot lawfully
+be excluded or limited.
+
+If part of this license is held invalid, the remaining provisions continue to
+apply to the extent permitted by law. Without the Licensor's express authorization,
+do not make a modified license text available under the unchanged license name.

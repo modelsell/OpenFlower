@@ -1,0 +1,96 @@
+import { baseRequest } from '@/common/utils/baseRequest';
+import { GlobalConfigService } from '@/modules/globalConfig/globalConfig.service';
+import { HttpException, HttpStatus, Logger } from '@nestjs/common';
+
+/**
+ * 获取tripo3d baseUrl
+ */
+export const getTripo3dUrl = async (GlobalConfigService: GlobalConfigService, path: string): Promise<string> => {
+  const baseUrl = await GlobalConfigService.getConfigs(['tripo3dUrl']);
+  return path ? baseUrl + path : baseUrl;
+};
+
+/**
+ * 获取tripo3d token
+ */
+export const getTripo3dToken = async (GlobalConfigService: GlobalConfigService): Promise<string> => {
+  return await GlobalConfigService.getConfigs(['tripo3dToken']);
+};
+
+export type UploadFileRes = {
+  type: 'png' | 'jpeg';
+  file_token: string;
+};
+/**
+ * tripo3d上传文件
+ * @param fileUrl 文件地址
+ * @param GlobalConfigService 全局配置服务
+ * @returns
+ */
+export const uploadFile = async (GlobalConfigService: GlobalConfigService, fileUrl: string): Promise<UploadFileRes> => {
+  try {
+    /**判断文件类型 */
+    const types = ['png', 'jpeg'];
+    const type = fileUrl.split('.').pop() as UploadFileRes['type'];
+    if (!types.includes(type)) {
+      throw new Error('文件类型错误,当前仅支持png和jpeg类型文件');
+    }
+
+    const token = await getTripo3dToken(GlobalConfigService);
+
+    // 获取上传文件请求地址
+    const baseUrl = await getTripo3dUrl(GlobalConfigService, '/upload');
+
+    // 获取远程图片,转为buffer
+    const res = await fetch(fileUrl);
+    const arrayBuffer = await res.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    // 上传文件
+    const formData = new FormData();
+    formData.append('file', new Blob([buffer], { type: `image/${type}` }));
+
+    const response = await baseRequest<{
+      code: number;
+      data: {
+        image_token: string;
+      };
+    }>({
+      url: baseUrl,
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      data: formData,
+    });
+
+    return {
+      type,
+      file_token: response.data.image_token,
+    };
+  } catch (error) {
+    Logger.error('Tripo3D file upload failed', 'Modeling');
+    throw error;
+  }
+};
+
+/**
+ * tripo3d 查询任务状态
+ */
+export const getTripo3dTaskInfo = async (task_id: string, tripo3dUrl: string, tripo3dToken: string) => {
+  try {
+    const url = `${tripo3dUrl}/task/${task_id}`;
+
+    const res = await baseRequest<Modeling.ModelingTaskInfo>({
+      url,
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${tripo3dToken}`,
+      },
+    });
+
+    return res.data;
+  } catch (err) {
+    throw new HttpException('获取Tripo3d任务失败!', HttpStatus.BAD_REQUEST);
+  }
+};

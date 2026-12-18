@@ -1,0 +1,63 @@
+import { ss } from "@/utils/storage";
+
+const LOCAL_NAME = "SECRET_TOKEN";
+
+export function getToken() {
+	return ss.get(LOCAL_NAME);
+}
+
+export function setToken(token: string) {
+	return ss.set(LOCAL_NAME, token);
+}
+
+export function removeToken() {
+	return ss.remove(LOCAL_NAME);
+}
+
+export interface UserBalance {
+	isMember: boolean;
+	model3Count: number;
+	model4Count: number;
+	drawMjCount: number;
+	packageId?: number;
+	memberModel3Count: number;
+	memberModel4Count: number;
+	memberDrawMjCount: number;
+	useModel3Count: number;
+	useModel4Count: number;
+	useModel3Token: number;
+	useModel4Token: number;
+	useDrawMjToken: number;
+	sumModel3Count: number;
+	sumModel4Count: number;
+	sumDrawMjCount: number;
+	expirationTime: Date;
+}
+
+export interface GlobalConfig extends Tp.mjDrawConfig {
+	payStripeStatus?: number | string;
+	payMpayStatus?: number | string;
+	payMpayChannel?: string;
+}
+export interface AuthState {
+	token: string | undefined;
+	loginDialog: boolean;
+	globalConfigLoading: boolean;
+	loadInit: boolean;
+	userInfo: {
+		username: string;
+		email: string;
+		role: string;
+		id: number;
+		avatar?: string;
+		sign?: string;
+		inviteCode: string;
+		canUseWechatJsapiPay?: boolean;
+		consecutiveDays: number;
+		phone: number | null
+		status: number;
+		pwdIsNull: boolean;
+	};
+	userBalance: UserBalance;
+	globalConfig: GlobalConfig;
+}

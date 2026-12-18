@@ -1,0 +1,232 @@
+html,
+body,
+#app {
+	height: 100%;
+}
+
+:root {
+	--brand-accent: #edcf83;
+	--brand-accent-hover: #f6dda0;
+	--brand-accent-pressed: #d7b667;
+	--brand-accent-soft: rgba(237,207,131, 0.12);
+	--brand-on-accent: #171610;
+	--brand-background: #10100f;
+	--brand-surface: #181816;
+	--primaryColor: var(--brand-accent);
+	--darkPrimaryColor: var(--brand-accent);
+}
+
+@font-face {
+	font-family: 'OpenFlower';
+	src: url('//at.alicdn.com/wf/webfont/KDHmc7Mx03dG/NkbQEk5ZpA2z.woff2')
+			format('woff2'),
+		url('//at.alicdn.com/wf/webfont/KDHmc7Mx03dG/MG5Fkb82nDmI.woff')
+			format('woff');
+	font-display: swap;
+}
+
+* {
+	// font-family: "OpenFlower";
+	font-family: 'fantasy';
+}
+
+body {
+	padding-bottom: constant(safe-area-inset-bottom);
+	padding-bottom: env(safe-area-inset-bottom);
+}
+
+* :focus {
+	outline: none;
+}
+
+.tem {
+	// .n-slider .n-slider-rail{
+	// 	width: 4px !important;
+	// }
+
+	.n-slider-rail__fill {
+		width: 4px;
+	}
+
+	.n-slider.n-slider--vertical .n-slider-rail .n-slider-rail__fill {
+		left: -2px;
+	}
+}
+::selection {
+	color: var(--brand-on-accent);
+	background: var(--brand-accent);
+}
+
+.ele-drag {
+	-webkit-app-region: drag;
+	// background-color: red;
+}
+
+// 自动移滚动条样式
+::-webkit-scrollbar {
+	width: 3px;
+	height: 3px;
+}
+// 滑块部分
+::-webkit-scrollbar-thumb {
+	border-radius: 1em;
+	background-color: rgba(50, 50, 50, 0.3);
+}
+// 辊道部分
+::-webkit-scrollbar-track {
+	border-radius: 1em;
+	background-color: rgba(50, 50, 50, 0.1);
+}
+
+.driver-popover.driverjs-theme {
+	background-color: var(--brand-accent);
+	color: #000;
+  }
+
+  .driver-popover.driverjs-theme .driver-popover-title {
+	font-size: 20px;
+  }
+
+  .driver-popover.driverjs-theme .driver-popover-title,
+  .driver-popover.driverjs-theme .driver-popover-description,
+  .driver-popover.driverjs-theme .driver-popover-progress-text {
+	color: #000;
+  }
+
+  .driver-popover.driverjs-theme button {
+	flex: 1;
+	text-align: center;
+	background-color: #000 !important;
+	color: #ffffff;
+	border: 2px solid #000;
+	text-shadow: none;
+	font-size: 14px;
+	padding: 5px 8px;
+	border-radius: 6px;
+  }
+
+  .driver-popover.driverjs-theme .driver-popover-prev-btn {
+	background-color: var(--brand-accent) !important;
+	border: 2px solid #000000;
+	color: #000000;
+  }
+
+  .driver-popover.driverjs-theme button:hover {
+	background-color: #000;
+	color: #ffffff;
+  }
+  .driver-popover.driverjs-theme .driver-popover-close-btn:hover {
+	color: #000000;
+  }
+
+  .driver-popover.driverjs-theme .driver-popover-navigation-btns {
+	justify-content: space-between;
+	gap: 3px;
+  }
+
+  .driver-popover.driverjs-theme .driver-popover-close-btn {
+	color: #9b9b9b;
+  }
+
+
+
+  .driver-popover.driverjs-theme .driver-popover-prev-btn:hover {
+	color: #000000;
+  }
+  .driver-popover.driverjs-theme .driver-popover-arrow-side-left.driver-popover-arrow {
+	border-left-color: var(--brand-accent);
+  }
+
+  .driver-popover.driverjs-theme .driver-popover-arrow-side-right.driver-popover-arrow {
+	border-right-color: var(--brand-accent);
+  }
+
+  .driver-popover.driverjs-theme .driver-popover-arrow-side-top.driver-popover-arrow {
+	border-top-color: var(--brand-accent);
+  }
+
+  .driver-popover.driverjs-theme .driver-popover-arrow-side-bottom.driver-popover-arrow {
+	border-bottom-color: var(--brand-accent);
+  }
+
+.text-gradient {
+
+        /* 设置字体透明 */
+        color: transparent;
+        /* 设置线性渐变，从红色渐变到蓝色 */
+        background-image: linear-gradient(100deg, #f6dda0, #edcf83 52%, #b59753);
+        /* 使用 -webkit-background-clip 属性将背景剪裁至文本形状 */
+        -webkit-background-clip: text;
+        /* 非Webkit内核浏览器需要使用标准前缀 */
+        background-clip: text;
+        /* 把当前元素设置为行内块，以便能够应用背景 */
+        display: inline-block;
+
+
+}
+
+.carousel-img {
+  object-fit: fill;
+}
+.custom-arrow {
+  width: 100%;
+
+  display: flex;
+  justify-content: space-between;
+  position: absolute;
+  /* bottom: 25px; */
+  top: 50%;
+  transform: translateY(-50%);
+  display: none;
+  /* right: 10px; */
+}
+
+.custom-arrow button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 33px;
+  margin: 0 12px;
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.6);
+  border-width: 0;
+  border-radius: 33px;
+  transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+.n-carousel:hover .custom-arrow {
+  display: flex;
+}
+.custom-arrow button:hover {
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+.custom-arrow button:active {
+  transform: scale(0.95);
+  transform-origin: center;
+}
+.custom-dots {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+}
+
+.custom-dots li {
+  display: inline-block;
+  width: 12px;
+  height: 4px;
+  margin: 0 3px;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.4);
+  transition: width 0.3s, background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.custom-dots li.is-active {
+  width: 40px;
+  background: #fff;
+}

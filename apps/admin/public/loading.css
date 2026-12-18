@@ -1,0 +1,22 @@
+#app {
+  height: 100%;
+}
+
+.openflower-admin-home {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+  user-select: none;
+  color: #edcf83;
+  background: #050505;
+}
+
+.openflower-admin-home .text {
+  font: 500 18px/1.5 system-ui, sans-serif;
+  letter-spacing: 0.02em;
+}

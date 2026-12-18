@@ -1,0 +1,300 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { effectScope, reactive } from 'vue'
+import { flushPromises } from '@vue/test-utils'
+import { webcrypto } from 'node:crypto'
+import { useCreativeAgent } from '../src/views/creativeChat/agent/useCreativeAgent'
+import { callChat } from '../src/views/creativeChat/agent/api'
+import { submitTool, watchTool, prepareTool } from '../src/views/creativeChat/agent/tools'
+const storage = vi.hoisted(() => ({ values: new Map<string, any>(), getItem: vi.fn(), setItem: vi.fn() }))
+vi.mock('localforage', () => ({ default: { createInstance: () => storage } }))
+vi.mock('../src/views/creativeChat/agent/api', () => ({ callChat: vi.fn() }))
+vi.mock('../src/views/creativeChat/agent/tools', () => ({
+  prepareTool: vi.fn(),
+  submitTool: vi.fn(),
+  watchTool: vi.fn(),
+  toolFingerprint: (value: any) => JSON.stringify(value),
+  TaskFailed: class extends Error {},
+}))
+vi.mock('../src/api/modelDisplayConfig', () => ({ fetchModelDisplayConfig: vi.fn(), fetchAudioModels: vi.fn() }))
+vi.mock('../src/utils/request', () => ({ post: vi.fn() }))
+const models: any[] = [
+  { key: 'create_text:writer', tool: 'create_text', model: 'writer', name: 'writer', capabilities: {} },
+  { key: 'create_image:image', tool: 'create_image', model: 'image', name: 'image', capabilities: {} },
+]
+const call = (id = 'image') => ({
+  id,
+  tool: 'create_image',
+  model: 'image',
+  title: '生成海报',
+  prompt: '花店海报',
+  assetIds: [],
+  inputSteps: [],
+  parameters: {},
+})
+const plan = (calls: any[]) =>
+  JSON.stringify({ message: calls.length ? '开始创作' : '作品已经完成', calls, done: !calls.length })
+const scopes: ReturnType<typeof effectScope>[] = []
+const until = async (predicate: () => boolean) => {
+  for (let i = 0; i < 100; i++) {
+    await flushPromises()
+    if (predicate()) return
+    await new Promise((resolve) => setTimeout(resolve, 3))
+  }
+  throw new Error('condition not reached')
+}
+beforeEach(() => {
+  vi.stubGlobal('crypto', webcrypto)
+  storage.values.clear()
+  storage.getItem.mockImplementation(async (key) => structuredClone(storage.values.get(key) || null))
+  storage.setItem.mockImplementation(async (key, value) => storage.values.set(key, structuredClone(value)))
+  vi.mocked(callChat)
+    .mockReset()
+    .mockResolvedValueOnce(plan([call()]))
+    .mockResolvedValue(plan([]))
+  vi.mocked(prepareTool).mockReset().mockReturnValue({
+    model: 'image',
+    prompt: '花店海报',
+    kind: 'image',
+    async: 'image',
+    path: '/queue/addMjDrawQueue',
+  })
+  vi.mocked(submitTool)
+    .mockReset()
+    .mockResolvedValue({ task: { kind: 'image', id: '42', by: 'id' }, outputs: [] })
+  vi.mocked(watchTool)
+    .mockReset()
+    .mockResolvedValue([{ id: 'output', kind: 'image', url: 'https://cdn.example/a.png', name: '海报' }])
+})
+afterEach(async () => {
+  scopes.splice(0).forEach((scope) => scope.stop())
+  await flushPromises()
+  vi.clearAllMocks()
+  vi.unstubAllGlobals()
+})
+async function setup() {
+  const identity = reactive({ id: '42', token: 'signed-token' })
+  const scope = effectScope()
+  scopes.push(scope)
+  const agent = scope.run(() =>
+    useCreativeAgent({ userId: () => identity.id, token: () => identity.token, models: () => models }),
+  )!
+  await flushPromises()
+  return { agent, identity, scope }
+}
+describe('Bounded durable creative Agent', () => {
+  it('completes a plan, saves submission before charging, feeds observations back and blocks double-click', async () => {
+    const { agent } = await setup()
+    vi.mocked(submitTool).mockImplementation(async () => {
+      expect(storage.values.get('user:42').sessions[0].runs[0].steps[0].state).toBe('submitting')
+      return { task: { kind: 'image', id: '42' }, outputs: [] }
+    })
+    await Promise.all([agent.send('画一张海报', 'writer', [], false), agent.send('画一张海报', 'writer', [], false)])
+    await until(() => !agent.busy.value)
+    expect(submitTool).toHaveBeenCalledOnce()
+    expect(watchTool).toHaveBeenCalledOnce()
+    expect(callChat).toHaveBeenCalledTimes(2)
+    expect(vi.mocked(callChat).mock.calls[1][1]).toContain('output')
+    expect(agent.activeSession.value?.runs[0].state).toBe('completed')
+  })
+  it('executes no creation until an entire review plan is approved', async () => {
+    const { agent } = await setup()
+    await agent.send('海报', 'writer', [], true)
+    await until(() => !agent.busy.value)
+    const run = agent.activeSession.value!.runs[0]
+    expect(run.state).toBe('review')
+    expect(submitTool).not.toHaveBeenCalled()
+    await agent.resume(run)
+    expect(submitTool).toHaveBeenCalledOnce()
+    expect(run.state).toBe('completed')
+  })
+  it('resumes a disconnected task after reload by querying its existing ID only', async () => {
+    vi.mocked(watchTool).mockRejectedValueOnce(new Error('connection closed'))
+    const first = await setup()
+    await first.agent.send('海报', 'writer', [], false)
+    await until(() => !first.agent.busy.value)
+    first.scope.stop()
+    const second = await setup()
+    const run = second.agent.activeSession.value!.runs[0]
+    expect(run.state).toBe('paused')
+    expect(run.steps[0].task?.id).toBe('42')
+    await second.agent.resume(run)
+    expect(submitTool).toHaveBeenCalledOnce()
+    expect(watchTool).toHaveBeenCalledTimes(2)
+    expect(run.state).toBe('completed')
+  })
+  it('never automatically repeats a submission with an unknown outcome', async () => {
+    vi.mocked(submitTool).mockRejectedValue(new Error('timeout'))
+    const { agent } = await setup()
+    await agent.send('海报', 'writer', [], false)
+    await until(() => !agent.busy.value)
+    const run = agent.activeSession.value!.runs[0]
+    expect(run.state).toBe('uncertain')
+    await agent.resume(run)
+    expect(submitTool).toHaveBeenCalledOnce()
+    expect(watchTool).not.toHaveBeenCalled()
+  })
+  it('preserves a returned task ID when stopped during submission and continues without resubmitting', async () => {
+    let resolve: any
+    vi.mocked(submitTool).mockImplementation(() => new Promise((r) => (resolve = r)))
+    const { agent } = await setup()
+    await agent.send('海报', 'writer', [], false)
+    await until(() => !!resolve)
+    agent.stop()
+    resolve({ task: { kind: 'image', id: 'paused-id' }, outputs: [] })
+    await until(() => !agent.busy.value)
+    const run = agent.activeSession.value!.runs[0]
+    expect(run.state).toBe('paused')
+    expect(run.steps[0].task?.id).toBe('paused-id')
+    expect(watchTool).not.toHaveBeenCalled()
+    await agent.resume(run)
+    expect(submitTool).toHaveBeenCalledOnce()
+    expect(run.state).toBe('completed')
+  })
+  it('does not mix accounts or start a dependent task after account change', async () => {
+    let resolve: any
+    vi.mocked(submitTool).mockImplementation(() => new Promise((r) => (resolve = r)))
+    const { agent, identity } = await setup()
+    await agent.send('私人海报', 'writer', [], false)
+    await until(() => !!resolve)
+    identity.id = '43'
+    identity.token = 'other-token'
+    await flushPromises()
+    resolve({ task: { kind: 'image', id: 'owned-42' }, outputs: [] })
+    await flushPromises()
+    expect(agent.sessions.value.every((session) => !session.runs.length)).toBe(true)
+    expect(watchTool).not.toHaveBeenCalled()
+    await until(() => storage.values.get('user:42')?.sessions[0]?.runs[0]?.steps[0]?.task?.id === 'owned-42')
+    expect(storage.values.get('user:43').sessions.every((s: any) => !s.runs.length)).toBe(true)
+  })
+  it('blocks paid execution when durable storage fails', async () => {
+    const { agent } = await setup()
+    await flushPromises()
+    storage.setItem.mockRejectedValue(new Error('quota'))
+    await agent.send('海报', 'writer', [], false)
+    await until(() => !agent.busy.value)
+    expect(callChat).not.toHaveBeenCalled()
+    expect(submitTool).not.toHaveBeenCalled()
+    expect(agent.storageError.value).toContain('保存失败')
+  })
+  it('feeds a prior step output to the next tool and enforces a pinned model', async () => {
+    vi.mocked(callChat)
+      .mockReset()
+      .mockResolvedValueOnce(
+        plan([
+          { ...call('write'), tool: 'create_text', model: 'writer' },
+          { ...call(), inputSteps: ['write'] },
+        ]),
+      )
+      .mockResolvedValue(plan([]))
+    vi.mocked(prepareTool).mockImplementation((call) => ({
+      model: call.model,
+      prompt: call.id,
+      kind: 'image',
+      path: '/queue/test',
+    }))
+    vi.mocked(submitTool)
+      .mockResolvedValueOnce({ outputs: [{ id: 'script', kind: 'text', name: 'script', text: '花店宣传文案' }] })
+      .mockResolvedValueOnce({
+        outputs: [{ id: 'image', kind: 'image', name: 'image', url: 'https://cdn.example/a.png' }],
+      })
+    const { agent } = await setup()
+    await agent.send('写文案再画图', 'writer', [], false)
+    await until(() => !agent.busy.value)
+    expect(vi.mocked(prepareTool).mock.calls[1][2][0].text).toBe('花店宣传文案')
+    expect(submitTool).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('Agent guardrails and run limits', () => {
+  it('blocks a changed model in the whole plan when the user pins a model', async () => {
+    const { agent } = await setup()
+    await agent.send('海报', 'writer', [], false, 'create_image:missing-model')
+    await until(() => !agent.busy.value)
+    expect(submitTool).not.toHaveBeenCalled()
+    expect(agent.activeSession.value?.runs[0].error).toContain('指定模型')
+  })
+  it('does not charge earlier valid calls when a later call contains an invented model', async () => {
+    vi.mocked(callChat)
+      .mockReset()
+      .mockResolvedValue(plan([call(), { ...call('bad'), model: 'invented' }]))
+    const { agent } = await setup()
+    await agent.send('两张海报', 'writer', [], false)
+    await until(() => !agent.busy.value)
+    expect(submitTool).not.toHaveBeenCalled()
+  })
+  it('restores a submission marker as uncertain and never retries it', async () => {
+    const { agent, scope } = await setup()
+    await agent.send('海报', 'writer', [], true)
+    await until(() => !agent.busy.value)
+    scope.stop()
+    const saved = storage.values.get('user:42')
+    saved.sessions[0].runs[0].state = 'running'
+    saved.sessions[0].runs[0].steps[0].state = 'submitting'
+    const next = await setup()
+    const run = next.agent.activeSession.value!.runs[0]
+    expect(run.state).toBe('uncertain')
+    await next.agent.resume(run)
+    expect(submitTool).not.toHaveBeenCalled()
+  })
+  it('stops the plan at a preflight error without charging that or later steps', async () => {
+    vi.mocked(prepareTool).mockImplementation(() => {
+      throw new Error('unsupported reference')
+    })
+    const { agent } = await setup()
+    await agent.send('海报', 'writer', [], false)
+    await until(() => !agent.busy.value)
+    expect(agent.activeSession.value?.runs[0].state).toBe('failed')
+    expect(submitTool).not.toHaveBeenCalled()
+  })
+  it('limits a run to six creations even if the planner could continue', async () => {
+    vi.mocked(callChat)
+      .mockReset()
+      .mockResolvedValue(plan(Array.from({ length: 6 }, (_, i) => call(`step${i}`))))
+    vi.mocked(prepareTool).mockImplementation((call) => ({
+      model: call.model,
+      prompt: call.id,
+      kind: 'image',
+      path: '/queue/test',
+    }))
+    const { agent } = await setup()
+    await agent.send('六张不同海报', 'writer', [], false)
+    await until(() => !agent.busy.value)
+    expect(submitTool).toHaveBeenCalledTimes(6)
+    expect(callChat).toHaveBeenCalledOnce()
+    expect(agent.activeSession.value?.runs[0].state).toBe('limited')
+  })
+  it('blocks duplicate requests with different step IDs', async () => {
+    vi.mocked(callChat)
+      .mockReset()
+      .mockResolvedValue(plan([call('one'), call('two')]))
+    const { agent } = await setup()
+    await agent.send('两次同样的创作', 'writer', [], false)
+    await until(() => !agent.busy.value)
+    expect(submitTool).toHaveBeenCalledOnce()
+    expect(agent.activeSession.value?.runs[0].steps[1].error).toContain('重复')
+  })
+})
+
+it('reloads the latest run before accepting an old review page to prevent duplicate paid calls across tabs', async () => {
+  const first = await setup()
+  await first.agent.send('海报', 'writer', [], true)
+  await until(() => !first.agent.busy.value)
+  const second = await setup()
+  const stale = second.agent.activeSession.value!.runs[0]
+  expect(stale.state).toBe('review')
+  await first.agent.resume(first.agent.activeSession.value!.runs[0])
+  expect(submitTool).toHaveBeenCalledOnce()
+  await second.agent.resume(stale)
+  expect(stale.state).toBe('completed')
+  expect(submitTool).toHaveBeenCalledOnce()
+})
+it('does not let a stale tab selecting history overwrite a completed run', async () => {
+  const first = await setup()
+  await first.agent.send('海报', 'writer', [], true)
+  await until(() => !first.agent.busy.value)
+  const second = await setup()
+  await first.agent.resume(first.agent.activeSession.value!.runs[0])
+  second.agent.newSession()
+  await flushPromises()
+  expect(storage.values.get('user:42').sessions.flatMap((s: any) => s.runs)[0].state).toBe('completed')
+})

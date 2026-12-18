@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-256 -256 512 512" role="img" aria-labelledby="openflower-title">
+  <title id="openflower-title">OpenFlower</title>
+  <defs>
+    <linearGradient id="openflower-gold" x1="-240" y1="-240" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E6B342"/>
+      <stop offset="0.23" stop-color="#EEC966"/>
+      <stop offset="0.5" stop-color="#FFF5A8"/>
+      <stop offset="0.77" stop-color="#F0CD6A"/>
+      <stop offset="1" stop-color="#E6B342"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#openflower-gold)" fill-rule="evenodd" d="
+    M 240 0
+    A 240 240 0 1 0 -240 0
+    A 240 240 0 1 0 240 0 Z
+    M 0 -180
+    C 38.1356 -143.3898 64.0678 -88.4746 36.6102 -36.6102
+    C 88.4746 -64.0678 143.3898 -38.1356 180 0
+    C 143.3898 38.1356 88.4746 64.0678 36.6102 36.6102
+    C 64.0678 88.4746 38.1356 143.3898 0 180
+    C -38.1356 143.3898 -64.0678 88.4746 -36.6102 36.6102
+    C -88.4746 64.0678 -143.3898 38.1356 -180 0
+    C -143.3898 -38.1356 -88.4746 -64.0678 -36.6102 -36.6102
+    C -64.0678 -88.4746 -38.1356 -143.3898 0 -180 Z
+    M 24.4068 0
+    A 24.4068 24.4068 0 1 0 -24.4068 0
+    A 24.4068 24.4068 0 1 0 24.4068 0 Z
+  "/>
+</svg>

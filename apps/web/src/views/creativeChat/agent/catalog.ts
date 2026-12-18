@@ -1,0 +1,89 @@
+import { fetchModelDisplayConfig, fetchAudioModels } from '@/api/modelDisplayConfig'
+import { isEnabled, modelSettings } from '../generation'
+import { canvasAgentVideoUnavailableReason } from '../../canvas/agent/canvasAgentVideo'
+import type { AgentModel, ToolName } from './types'
+export async function loadAgentCatalog(
+  config: Record<string, any>,
+): Promise<{ models: AgentModel[]; errors: string[] }> {
+  const scenes = ['chat', 'image', 'video'] as const
+  const responses = await Promise.allSettled([...scenes.map(fetchModelDisplayConfig), fetchAudioModels()])
+  const models: AgentModel[] = [],
+    errors: string[] = []
+  responses.forEach((result, index) => {
+    if (result.status === 'rejected') {
+      errors.push(['对话', '图片', '视频', '音频'][index])
+      return
+    }
+    for (const row of result.value.data || []) {
+      if (!isEnabled(row.enabled) || !isEnabled(row.visible)) continue
+      const tool: ToolName =
+        index === 0
+          ? 'create_text'
+          : index === 1
+            ? 'create_image'
+            : index === 2
+              ? 'create_video'
+              : (row as any).mode === 'asr'
+                ? 'transcribe_audio'
+                : 'synthesize_speech'
+      let disabledReason = ''
+      if (index === 2 && !isKlingCatalog(row))
+        disabledReason = canvasAgentVideoUnavailableReason(row as any) ? '该协议暂未适配，请使用视频工作台' : ''
+      if (
+        index === 3 &&
+        !((row as any).mode === 'tts' && row.model === 'mimo-v2.5-tts') &&
+        !((row as any).mode === 'asr' && row.model === 'mimo-v2.5-asr')
+      )
+        disabledReason = '服务端尚未开放该模型的调用通道'
+      models.push({
+        key: `${tool}:${row.model}`,
+        model: row.model,
+        name: row.displayName || row.model,
+        tool,
+        description: row.description,
+        disabledReason,
+        capabilities: {
+          ...(row.capabilities || {}),
+          ...(index === 1
+            ? { ratios: modelSettings(row as any).ratios, sizes: modelSettings(row as any).resolutions }
+            : {}),
+          ...(index === 2
+            ? {
+                ratios: modelSettings(row as any).ratios,
+                resolutions: modelSettings(row as any).resolutions,
+                durations: modelSettings(row as any).durations,
+                ...(isKlingCatalog(row) ? { maxRefImages: 2, maxRefVideos: 0, supportsRefVideo: false } : {}),
+              }
+            : {}),
+        },
+        ...(index < 3 ? { config: row as any } : {}),
+      })
+    }
+  })
+  // These are the versioned adapters actually exposed by the site's existing workbenches.
+  models.push({
+    key: 'create_music:suno-v6',
+    model: 'suno-v6',
+    name: 'Suno v6',
+    tool: 'create_music',
+    capabilities: { version: 'v6', mv: 'chirp-hawk', instrumental: true },
+    description: '歌曲、歌词与纯音乐',
+  })
+  for (const version of ['v2.0-20240919', 'v1.4-20240625', 'v1.3-20240522'])
+    models.push({
+      key: `create_3d:${version}`,
+      model: version,
+      name: `Tripo 3D · ${version}`,
+      tool: 'create_3d',
+      capabilities: { maxRefImages: 1 },
+      disabledReason: String(config.tripo3dStatus) === '1' ? '' : '管理员尚未开启 3D 生成',
+    })
+  return { models, errors }
+}
+export const isKlingCatalog = (row: { model: string; capabilities?: Record<string, any> }) =>
+  row.capabilities?.runtimeMode === 'keling' || /^kling[-_]/i.test(row.model)
+export function findAgentModel(models: AgentModel[], tool: ToolName, model: string): AgentModel {
+  const entry = models.find((item) => item.tool === tool && item.model === model && !item.disabledReason)
+  if (!entry) throw new Error('所选模型当前不可用，请刷新模型目录或换一个模型')
+  return entry
+}

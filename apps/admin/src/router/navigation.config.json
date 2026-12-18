@@ -1,0 +1,388 @@
+[
+  {
+    "title": "运营概览",
+    "groups": [
+      {
+        "key": "overview",
+        "title": "运营概览",
+        "icon": "sidebar-client",
+        "items": [
+          {
+            "path": "/control",
+            "title": "运营总览"
+          }
+        ]
+      },
+      {
+        "key": "monitor",
+        "title": "任务监控",
+        "icon": "menu-history",
+        "items": [
+          {
+            "path": "/statistic/task-failures",
+            "title": "任务失败排查"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "模型与创作",
+    "groups": [
+      {
+        "key": "models",
+        "title": "模型与生成配置",
+        "icon": "sidebar-ai",
+        "items": [
+          {
+            "path": "/ai/chatConfig",
+            "title": "对话模型配置"
+          },
+          {
+            "path": "/ai/gitsConfig",
+            "title": "GPTs 接入配置"
+          },
+          {
+            "path": "/function/aiImage",
+            "title": "图像生成配置"
+          },
+          {
+            "path": "/mj/mjDrawConig",
+            "title": "Midjourney 配置"
+          },
+          {
+            "path": "/function/aiVideo",
+            "title": "视频生成配置"
+          },
+          {
+            "path": "/function/musicConfig",
+            "title": "音乐生成配置"
+          },
+          {
+            "path": "/audio/models",
+            "title": "音频模型配置"
+          },
+          {
+            "path": "/function/modeling",
+            "title": "3D 生成配置"
+          }
+        ]
+      },
+      {
+        "key": "tools",
+        "title": "提示词与工具",
+        "icon": "menu-model",
+        "items": [
+          {
+            "path": "/mj/lexiconConig",
+            "title": "提示词库"
+          },
+          {
+            "path": "/secure/auto-reply",
+            "title": "自动回复预设"
+          },
+          {
+            "path": "/function/imgManage",
+            "title": "图像处理工具"
+          },
+          {
+            "path": "/function/replicate",
+            "title": "图像增强配置"
+          }
+        ]
+      },
+      {
+        "key": "records",
+        "title": "创作记录",
+        "icon": "menu-history",
+        "items": [
+          {
+            "path": "/ai/list",
+            "title": "对话消息记录"
+          },
+          {
+            "path": "/mj/draw",
+            "title": "图像生成记录"
+          },
+          {
+            "path": "/function/video-list",
+            "title": "视频生成任务"
+          }
+        ]
+      },
+      {
+        "key": "workspace",
+        "title": "项目与素材",
+        "icon": "sidebar-app",
+        "items": [
+          {
+            "path": "/canvas/canvas-list",
+            "title": "画布管理"
+          },
+          {
+            "path": "/canvas/team-list",
+            "title": "团队管理"
+          },
+          {
+            "path": "/canvas/template-list",
+            "title": "画布模板"
+          },
+          {
+            "path": "/canvas/showcase",
+            "title": "精选画布"
+          },
+          {
+            "path": "/app/application",
+            "title": "应用与角色"
+          },
+          {
+            "path": "/app/classify",
+            "title": "应用分类"
+          },
+          {
+            "path": "/mj/galleryConig",
+            "title": "画廊设置"
+          },
+          {
+            "path": "/mj/midjourney",
+            "title": "画廊推荐"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "用户与增长",
+    "groups": [
+      {
+        "key": "users",
+        "title": "用户与账户",
+        "icon": "sidebar-user",
+        "items": [
+          {
+            "path": "/user/list",
+            "title": "用户管理"
+          },
+          {
+            "path": "/user/account-log",
+            "title": "账户变动明细"
+          },
+          {
+            "path": "/user/consumption-log",
+            "title": "用量与消费记录"
+          }
+        ]
+      },
+      {
+        "key": "growth",
+        "title": "增长与分销",
+        "icon": "menu-distribution",
+        "items": [
+          {
+            "path": "/user/signIn",
+            "title": "签到奖励"
+          },
+          {
+            "path": "/sales/config",
+            "title": "分销规则"
+          },
+          {
+            "path": "/sales/salesUser",
+            "title": "佣金账户"
+          },
+          {
+            "path": "/sales/records",
+            "title": "佣金明细"
+          },
+          {
+            "path": "/sales/order",
+            "title": "提现工单"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "交易结算",
+    "groups": [
+      {
+        "key": "commerce",
+        "title": "订单与套餐",
+        "icon": "sidebar-order",
+        "items": [
+          {
+            "path": "/order/list",
+            "title": "订单管理"
+          },
+          {
+            "path": "/package/list",
+            "title": "套餐与定价"
+          },
+          {
+            "path": "/package/crami",
+            "title": "兑换卡密"
+          }
+        ]
+      },
+      {
+        "key": "payments",
+        "title": "支付渠道",
+        "icon": "sidebar-pay",
+        "items": [
+          {
+            "path": "/pay/wechat",
+            "title": "微信支付"
+          },
+          {
+            "path": "/pay/epay",
+            "title": "易支付"
+          },
+          {
+            "path": "/pay/mpay",
+            "title": "码支付"
+          },
+          {
+            "path": "/pay/hupi",
+            "title": "虎皮椒支付"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "站点与系统",
+    "groups": [
+      {
+        "key": "brand",
+        "title": "品牌与导航",
+        "icon": "sidebar-client",
+        "items": [
+          {
+            "path": "/client/base",
+            "title": "站点与品牌"
+          },
+          {
+            "path": "/client/menu",
+            "title": "前台导航菜单"
+          },
+          {
+            "path": "/client/menu-cate",
+            "title": "菜单分类"
+          },
+          {
+            "path": "/client/styleConfig",
+            "title": "主题与样式"
+          },
+          {
+            "path": "/client/downPcConfig",
+            "title": "客户端高级设置"
+          },
+          {
+            "path": "/system/copyright",
+            "title": "后台版权信息"
+          }
+        ]
+      },
+      {
+        "key": "access",
+        "title": "登录与授权",
+        "icon": "sidebar-keys",
+        "items": [
+          {
+            "path": "/user/register",
+            "title": "注册规则"
+          },
+          {
+            "path": "/login/email",
+            "title": "邮箱登录与邮件"
+          },
+          {
+            "path": "/login/ali-phone",
+            "title": "短信登录"
+          },
+          {
+            "path": "/user/visitor",
+            "title": "访客访问规则"
+          },
+          {
+            "path": "/user/activation-code",
+            "title": "内测激活码"
+          },
+          {
+            "path": "/openflower/proxy-sites",
+            "title": "站点授权与 SSO"
+          }
+        ]
+      },
+      {
+        "key": "publishing",
+        "title": "公告与协议",
+        "icon": "menu-notice",
+        "items": [
+          {
+            "path": "/client/notice",
+            "title": "全站公告"
+          },
+          {
+            "path": "/app/appNotice",
+            "title": "应用公告"
+          },
+          {
+            "path": "/package/packageNotice",
+            "title": "套餐公告"
+          },
+          {
+            "path": "/client/userAgreement",
+            "title": "用户协议"
+          },
+          {
+            "path": "/client/privacyAgreement",
+            "title": "隐私政策"
+          }
+        ]
+      },
+      {
+        "key": "safety",
+        "title": "内容安全",
+        "icon": "sidebar-secure",
+        "items": [
+          {
+            "path": "/secure/sensitive-violation",
+            "title": "违规检测记录"
+          },
+          {
+            "path": "/secure/sensitive-builtIn",
+            "title": "内置敏感词"
+          },
+          {
+            "path": "/secure/sensitive-custom",
+            "title": "自定义敏感词"
+          },
+          {
+            "path": "/secure/sensitive-baidu",
+            "title": "百度内容审核"
+          }
+        ]
+      },
+      {
+        "key": "system",
+        "title": "存储与维护",
+        "icon": "sidebar-system",
+        "items": [
+          {
+            "path": "/storage/storage",
+            "title": "文件存储"
+          },
+          {
+            "path": "/system/base",
+            "title": "访问统计配置"
+          },
+          {
+            "path": "/system/upgrade",
+            "title": "数据迁移助手"
+          }
+        ]
+      }
+    ]
+  }
+]

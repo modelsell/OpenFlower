@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+  <head>
+  <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; script-src-attr 'none'; script-src 'self' https://challenges.cloudflare.com">
+    <!-- OpenFlower Admin -->
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/brand.css" />
+    <link rel="stylesheet" href="/loading.css" />
+    <link rel="stylesheet" href="/browser_upgrade/index.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>%VITE_APP_TITLE%</title>
+  </head>
+  <body>
+    <div id="app">
+      <div class="openflower-admin-home" role="status" aria-live="polite" aria-busy="true">
+        <img class="openflower-logo-spinner" src="/logo.svg" width="80" height="80" alt="OpenFlower 正在加载" />
+        <div class="text">OpenFlower Admin</div>
+      </div>
+      <div id="browser-upgrade">
+        <div class="title">为了您的体验，推荐使用以下浏览器</div>
+        <div class="browsers">
+          <a
+            href="https://www.microsoft.com/edge"
+            target="_blank"
+            class="browser"
+          >
+            <img class="browser-icon" src="/browser_upgrade/edge.png" />
+            <div class="browser-name">Mircosoft Edge</div>
+          </a>
+          <a
+            href="https://www.google.cn/chrome/"
+            target="_blank"
+            class="browser"
+          >
+            <img class="browser-icon" src="/browser_upgrade/chrome.png" />
+            <div class="browser-name">Google Chrome</div>
+          </a>
+        </div>
+      </div>
+    </div>
+    <script src="%BASE_URL%browser_upgrade/detect.js" defer></script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

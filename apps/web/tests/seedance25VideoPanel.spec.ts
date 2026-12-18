@@ -1,0 +1,72 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { shallowMount } from '@vue/test-utils'
+import { ref } from 'vue'
+import VideoPanel from '../src/views/canvas/components/panels/VideoPanel.vue'
+import { seedance25VideoCapabilities } from '../src/views/video/genericVideoPanel'
+
+vi.mock('@/store', () => ({ useAuthStore: () => ({ globalConfig: {} }) }))
+vi.mock('@/locales', () => ({ t: (key: string) => key }))
+vi.mock('@/api/modelDisplayConfig', () => ({ fetchModelDisplayConfig: () => Promise.resolve([]) }))
+vi.mock('@/components/creation/ModelsellSupplierSelect.vue', () => ({ default: { template: '<div />' } }))
+vi.mock('@/views/canvas/composables/useFocusEdit', () => ({ useFocusEdit: () => ({ isPickingMode: ref(false), removeChip: vi.fn(), exitPickingMode: vi.fn() }) }))
+vi.mock('@/components/prompt/PromptPresetSelect.vue', () => ({ default: { template: '<div />' } }))
+vi.mock('@/views/canvas/components/prompt/FocusPromptInput.vue', () => ({ default: { template: '<div />' } }))
+vi.mock('@/views/video/components/GenericVideoPanel.vue', () => ({ default: { template: '<div />' } }))
+
+const wrappers: ReturnType<typeof shallowMount>[] = []
+afterEach(() => wrappers.splice(0).forEach(wrapper => wrapper.unmount()))
+function panel(overrides: Record<string, any> = {}) {
+  const wrapper = shallowMount(VideoPanel, {
+    props: {
+      activeId: 'video-node', pos: null, mode: 'seedance-2.5', prompt: 'Video', aspect: '16:9', seconds: 30, resolution: '1080p',
+      headImage: null, tailImage: null, refImages: [], refVideos: [], isLoading: false, embedded: true,
+      modelOptions: [{ label: 'Seedance 2.5', value: 'seedance-2.5', capabilities: seedance25VideoCapabilities }],
+      ...overrides,
+    },
+    global: { stubs: { SvgIcon: true } },
+  })
+  wrappers.push(wrapper)
+  return wrapper
+}
+
+describe('Seedance 2.5 canvas request', () => {
+  it('preserves all reference media and output controls on the canvas request path', () => {
+    const wrapper = panel({
+      refImages: Array.from({ length: 30 }, (_, n) => `https://example.com/${n}.png`),
+      refVideos: Array.from({ length: 10 }, (_, n) => `https://example.com/${n}.mp4`),
+      referenceAudioMetas: Array.from({ length: 10 }, (_, n) => ({ url: `https://example.com/${n}.mp3`, duration: 3 })),
+      seedanceOptions: { taskType: 'reference', outputFormat: 'mov', returnLastFrame: true, webSearch: true, watermark: true },
+    })
+    const request = (wrapper.vm as any).buildRequest()
+    expect(request.mode).toBe('seedanceModel')
+    expect(request.body).toMatchObject({ model: 'seedance-2.5', catalogModel: 'seedance-2.5', seconds: 30, resolution: '1080p', output_format: 'mov', return_last_frame: true, watermark: true, tools: [{ type: 'web_search' }] })
+    expect(request.body.images).toHaveLength(30)
+    expect(request.body.reference_video_urls).toHaveLength(10)
+    expect(request.body.reference_audio_urls).toHaveLength(10)
+    expect(request.body.reference_audio_metas).toHaveLength(10)
+  })
+
+  it('keeps frame roles separate and excludes stale multimodal references', () => {
+    const wrapper = panel({ videoInputType: 'head-tail', headImage: 'https://example.com/head.png', tailImage: 'https://example.com/tail.png', refImages: ['https://example.com/old.png'], refVideos: ['https://example.com/old.mp4'] })
+    const { body } = (wrapper.vm as any).buildRequest()
+    expect(body).toMatchObject({ head_image: 'https://example.com/head.png', tail_image: 'https://example.com/tail.png', aspect_ratio: 'adaptive' })
+    expect(body.images).toBeUndefined()
+    expect(body.reference_video_urls).toBeUndefined()
+    expect(body.omni_reference_task_type).toBeUndefined()
+  })
+
+  it('restores a draft switch and always submits a 480p draft', () => {
+    const wrapper = panel({ resolution: '1080p', seedanceOptions: { draft: true } })
+    expect((wrapper.vm as any).buildRequest().body).toMatchObject({ draft: true, resolution: '480p' })
+    expect(wrapper.emitted('update:resolution')?.flat()).toContain('480p')
+  })
+
+  it('allows audio-only generation and applies source-video edit constraints', () => {
+    const audio = panel({ prompt: '', referenceAudioMetas: [{ url: 'https://example.com/song.mp3', duration: 10 }] })
+    expect((audio.vm as any).buildRequest().body.reference_audio_urls).toEqual(['https://example.com/song.mp3'])
+    const edit = panel({ refVideos: ['https://example.com/source.mov'], seedanceOptions: { taskType: 'edit', outputFormat: 'mov', watermark: false, webSearch: false, returnLastFrame: false } })
+    expect((edit.vm as any).buildRequest().body).toMatchObject({ seconds: -1, aspect_ratio: 'adaptive', omni_reference_task_type: 'edit' })
+    const invalid = panel({ seedanceOptions: { taskType: 'edit' } })
+    expect((invalid.vm as any).buildRequest()).toBeNull()
+  })
+})

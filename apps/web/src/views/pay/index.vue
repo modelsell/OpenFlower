@@ -1,0 +1,623 @@
+<script lang="ts" setup>
+import { NSkeleton, NSpace, NTabPane, NTabs, useMessage } from 'naive-ui'
+import { computed, onMounted, ref } from 'vue'
+import payCard from './payCard.vue'
+import { TitleBar } from '@/components/base'
+import { useBasicLayout } from '@/hooks/useBasicLayout'
+import { fetchGetPackageAPI } from '@/api/crami'
+import { useWechatPackagePayment } from '@/views/pay/wechatPayment'
+import { SvgIcon } from '@/components/common'
+import type { ResData } from '@/api/types'
+import { useAppStore, useAuthStore, useGlobalStoreWithOut } from '@/store'
+
+
+
+const appStore = useAppStore()
+const theme = computed(() => appStore.theme)
+const authStore = useAuthStore()
+const { isMobile, isSmallLg } = useBasicLayout()
+const message = useMessage()
+const useGlobalStore = useGlobalStoreWithOut()
+const globalConfig = computed(() => authStore.globalConfig)
+
+
+interface Pkg {
+	id: number
+	name: string
+	coverImg: string
+	des: string
+	days: number
+	rechargeType: number
+	model3Count: number
+	model4Count: number
+	drawMjCount: number
+	expireDateCn: string
+	createdAt: Date
+	price: number
+}
+
+const payPlatform = computed(() => {
+	const { payHupiStatus, payEpayStatus, payMpayStatus, payWechatStatus } =
+		authStore.globalConfig
+
+	if (Number(payWechatStatus) === 1) return 'wechat'
+
+	if (Number(payMpayStatus) === 1) return 'mpay'
+
+	if (Number(payHupiStatus) === 1) return 'hupi'
+
+	if (Number(payEpayStatus) === 1) return 'epay'
+	return null
+})
+
+const payChannel = computed(() => {
+	const { payEpayChannel, payMpayChannel } = authStore.globalConfig
+	if (payPlatform.value === 'wechat') return ['wxpay']
+
+	if (payPlatform.value === 'epay')
+		return payEpayChannel ? JSON.parse(payEpayChannel) : []
+
+	if (payPlatform.value === 'mpay')
+		return payMpayChannel ? JSON.parse(payMpayChannel) : []
+
+	if (payPlatform.value === 'hupi') return ['wxpay']
+
+	return []
+})
+
+const packageList = ref<Pkg[]>([])
+const pkgType = ref(1)
+const loading = ref(false)
+
+async function queryPkg() {
+	try {
+		loading.value = true
+		const res: ResData = await fetchGetPackageAPI({
+			status: 1,
+			type: pkgType.value,
+			size: 30,
+		})
+		packageList.value = res.data.rows
+		loading.value = false
+	} catch (error) {
+		loading.value = false
+	}
+}
+
+const tips = computed(() => {
+	return isMobile.value
+		? '尽情探索，欢迎光临我们的在线商店！'
+		: '尽情探索，欢迎光临我们的在线商店、感谢您选择我们、让我们一同开启愉悦的购物之旅！'
+})
+
+function updateTabs(val: number) {
+	pkgType.value = val
+	queryPkg()
+}
+
+async function handlePayPkg(pkg: Pkg) {
+	if (!payChannel.value.length) message.warning('管理员还未开启支付！')
+	handleBuyGoods(pkg)
+}
+
+const tryWechatPayment = useWechatPackagePayment()
+async function handleBuyGoods(pkg: Pkg) {
+	if (await tryWechatPayment(pkg.id, payPlatform.value)) return
+
+	/* 其他场景打开支付窗口 */
+	useGlobalStore.updateOrderInfo({ pkgInfo: pkg })
+	useGlobalStore.updateGoodsDialog(false)
+	useGlobalStore.updatePayDialog(true)
+}
+
+
+onMounted(() => {
+	queryPkg()
+})
+</script>
+
+<template>
+	<div class="main bg-center bg-[#F7F7FA] dark:bg-[#353944] flex flex-col">
+		<div class="flex flex-col m-auto bg-[#fff] dark:bg-[#1C1E24]">
+			<!-- <TitleBar
+			title="会员商场"
+			:des="tips"
+			:class="[isMobile ? 'px-3' : 'px-24']"
+		/> -->
+			<div class="relative" :class="`${isMobile ? 'px-4' : isSmallLg ? 'px-12' : 'px-28'}`">
+				<div v-safe-html="globalConfig.packageNoticeInfo"></div>
+				<!-- <div
+				class="absolute left-[50%] translate-x-[-50%] translate-y-[-50%] top-[50%]"
+			>
+			</div> -->
+				<div
+					class="pt-[40px] px-[16px] text-[#282828] dark:text-[#eee] flex flex-col items-center text-center leading-[39px] space-y-[16px]">
+					<div class="flex items-center gap-[8px]"><svg width="19" height="36" viewBox="0 0 19 36" fill="none"
+							xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+							<g>
+								<path
+									d="M0 12.7533C0.0596745 12.4783 0.136528 12.207 0.173599 11.9293C0.207052 11.6795 0.345389 11.6373 0.549729 11.6876C2.66275 12.2052 4.86076 13.9044 5.21519 16.424C5.30561 17.0593 5.18264 17.7234 5.15642 18.4162C3.99186 18.3524 3.02351 18.0298 2.16004 17.4278C0.984629 16.6127 0.235986 15.5192 0.0804702 14.0715C0.0620191 14.0175 0.0348402 13.9668 0 13.9215L0 12.7533Z"
+									fill="currentcolor"></path>
+								<path
+									d="M19.0001 35.0002L18.152 36.0004C17.7759 35.6769 17.4196 35.3839 17.0787 35.0757C13.7686 32.087 10.8771 28.7686 8.82467 24.7815C7.2876 21.7884 6.35361 18.6316 6.28399 15.261C6.24149 13.1943 6.482 11.1482 7.2442 9.19649C7.27042 9.12819 7.3093 9.06439 7.36536 8.95117L8.41599 9.43551C8.15921 10.5255 7.86807 11.558 7.6782 12.6075C7.36626 14.331 7.44493 16.0662 7.73155 17.7852C8.46663 22.1882 10.5778 25.9308 13.3581 29.3499C14.9463 31.2905 16.7095 33.0828 18.6258 34.7046C18.737 34.8008 18.8572 34.8879 19.0001 35.0002Z"
+									fill="currentcolor"></path>
+								<path
+									d="M13.265 7.00879C14.2713 9.51674 13.4648 12.2727 10.8328 13.5685C10.4223 13.7715 9.96212 13.8749 9.53265 14.0429C9.10317 14.2109 8.94675 14.0312 8.85453 13.6368C8.55254 12.3428 8.71529 11.1207 9.3916 9.97502C10.275 8.47618 11.5733 7.51469 13.265 7.00879Z"
+									fill="currentcolor"></path>
+								<path
+									d="M12.6635 13.8984C14.3661 16.8305 12.9954 20.4258 9.42846 21.4465C7.70604 18.8101 9.68705 14.9893 12.6635 13.8984Z"
+									fill="currentcolor"></path>
+								<path
+									d="M14.9594 19.0654C15.8636 20.5463 16.2542 22.1008 15.6122 23.7875C15.0996 25.1354 14.1231 26.0726 12.8536 26.7384C12.4784 26.9352 12.2741 26.8723 12.0905 26.4868C11.1231 24.4524 11.52 22.5879 12.7994 20.8473C13.4404 19.9739 14.2307 19.3602 14.9594 19.0654Z"
+									fill="currentcolor"></path>
+								<path
+									d="M6.2605 31.3167C8.82741 29.9131 12.9911 30.5439 14.1628 33.7528C11.7053 35.5625 7.71891 35.0728 6.2605 31.3167Z"
+									fill="currentcolor"></path>
+								<path
+									d="M16.9141 24.165C19.9439 26.7026 19.2984 30.4965 16.7495 32.3889C14.1691 30.5567 14.5768 26.301 16.9141 24.165Z"
+									fill="currentcolor"></path>
+								<path
+									d="M9.65466 28.8445C7.15557 30.2517 3.11488 29.5329 2.12573 25.4964C4.47293 24.3867 8.89246 25.3715 9.65466 28.8445Z"
+									fill="currentcolor"></path>
+								<path
+									d="M8.25762 7.90126C6.13466 4.98265 7.23321 1.21668 10.4882 0C11.9421 2.34171 11.547 6.59741 8.25762 7.90126Z"
+									fill="currentcolor"></path>
+								<path
+									d="M5.05252 12.8007C2.09954 11.7395 0.452158 8.49561 2.25234 5.28407C2.41961 4.98574 2.57874 4.95339 2.8527 5.1367C4.50098 6.24645 5.58869 7.71024 5.84366 9.71948C5.95724 10.8074 5.67672 11.8999 5.05252 12.8007Z"
+									fill="currentcolor"></path>
+								<path
+									d="M6.86348 24.1164C3.39964 24.7544 0.328216 22.0155 0.723333 18.6647C3.02984 18.2505 7.19621 20.416 6.86348 24.1164Z"
+									fill="currentcolor"></path>
+							</g>
+						</svg><span class="text-[26px]  font-medium">超过10万人选择的AI创作工具</span><svg width="19" height="36"
+							viewBox="0 0 19 36" fill="none" xmlns="http://www.w3.org/2000/svg"
+							class="-scale-x-100 shrink-0">
+							<g>
+								<path
+									d="M0 12.7533C0.0596745 12.4783 0.136528 12.207 0.173599 11.9293C0.207052 11.6795 0.345389 11.6373 0.549729 11.6876C2.66275 12.2052 4.86076 13.9044 5.21519 16.424C5.30561 17.0593 5.18264 17.7234 5.15642 18.4162C3.99186 18.3524 3.02351 18.0298 2.16004 17.4278C0.984629 16.6127 0.235986 15.5192 0.0804702 14.0715C0.0620191 14.0175 0.0348402 13.9668 0 13.9215L0 12.7533Z"
+									fill="currentcolor"></path>
+								<path
+									d="M19.0001 35.0002L18.152 36.0004C17.7759 35.6769 17.4196 35.3839 17.0787 35.0757C13.7686 32.087 10.8771 28.7686 8.82467 24.7815C7.2876 21.7884 6.35361 18.6316 6.28399 15.261C6.24149 13.1943 6.482 11.1482 7.2442 9.19649C7.27042 9.12819 7.3093 9.06439 7.36536 8.95117L8.41599 9.43551C8.15921 10.5255 7.86807 11.558 7.6782 12.6075C7.36626 14.331 7.44493 16.0662 7.73155 17.7852C8.46663 22.1882 10.5778 25.9308 13.3581 29.3499C14.9463 31.2905 16.7095 33.0828 18.6258 34.7046C18.737 34.8008 18.8572 34.8879 19.0001 35.0002Z"
+									fill="currentcolor"></path>
+								<path
+									d="M13.265 7.00879C14.2713 9.51674 13.4648 12.2727 10.8328 13.5685C10.4223 13.7715 9.96212 13.8749 9.53265 14.0429C9.10317 14.2109 8.94675 14.0312 8.85453 13.6368C8.55254 12.3428 8.71529 11.1207 9.3916 9.97502C10.275 8.47618 11.5733 7.51469 13.265 7.00879Z"
+									fill="currentcolor"></path>
+								<path
+									d="M12.6635 13.8984C14.3661 16.8305 12.9954 20.4258 9.42846 21.4465C7.70604 18.8101 9.68705 14.9893 12.6635 13.8984Z"
+									fill="currentcolor"></path>
+								<path
+									d="M14.9594 19.0654C15.8636 20.5463 16.2542 22.1008 15.6122 23.7875C15.0996 25.1354 14.1231 26.0726 12.8536 26.7384C12.4784 26.9352 12.2741 26.8723 12.0905 26.4868C11.1231 24.4524 11.52 22.5879 12.7994 20.8473C13.4404 19.9739 14.2307 19.3602 14.9594 19.0654Z"
+									fill="currentcolor"></path>
+								<path
+									d="M6.2605 31.3167C8.82741 29.9131 12.9911 30.5439 14.1628 33.7528C11.7053 35.5625 7.71891 35.0728 6.2605 31.3167Z"
+									fill="currentcolor"></path>
+								<path
+									d="M16.9141 24.165C19.9439 26.7026 19.2984 30.4965 16.7495 32.3889C14.1691 30.5567 14.5768 26.301 16.9141 24.165Z"
+									fill="currentcolor"></path>
+								<path
+									d="M9.65466 28.8445C7.15557 30.2517 3.11488 29.5329 2.12573 25.4964C4.47293 24.3867 8.89246 25.3715 9.65466 28.8445Z"
+									fill="currentcolor"></path>
+								<path
+									d="M8.25762 7.90126C6.13466 4.98265 7.23321 1.21668 10.4882 0C11.9421 2.34171 11.547 6.59741 8.25762 7.90126Z"
+									fill="currentcolor"></path>
+								<path
+									d="M5.05252 12.8007C2.09954 11.7395 0.452158 8.49561 2.25234 5.28407C2.41961 4.98574 2.57874 4.95339 2.8527 5.1367C4.50098 6.24645 5.58869 7.71024 5.84366 9.71948C5.95724 10.8074 5.67672 11.8999 5.05252 12.8007Z"
+									fill="currentcolor"></path>
+								<path
+									d="M6.86348 24.1164C3.39964 24.7544 0.328216 22.0155 0.723333 18.6647C3.02984 18.2505 7.19621 20.416 6.86348 24.1164Z"
+									fill="currentcolor"></path>
+							</g>
+						</svg></div>
+					<div class="text-[52px] leading-[58px] text-4xl font-bold text-gradient">一站式畅享全球顶级AI服务</div>
+					<div class="text-[20px] max-w-[236px] sm:max-w-none text-left sm:text-center sm:space-x-[12px]">
+						<span class="font-light">支持</span>
+						<div class="inline-block sm:space-x-[12px]">
+							<div class="inline-block space-x-[4px]">
+								<svg t="1728870700707" class="inline align-middle" :fill="theme === 'dark' ? '#eee' : '#2c2c32'" viewBox="0 0 1072 1024" version="1.1"
+									xmlns="http://www.w3.org/2000/svg" p-id="2074" width="28" height="29">
+									<path
+										d="M984.359936 716.5952a25.6 25.6 0 1 1 3.072 51.0976L119.617536 819.2768l50.4576 83.8912a25.6 25.6 0 0 1-6.272 33.4592l-2.4832 1.6896a25.6 25.6 0 0 1-35.1232-8.7552l-65.7152-109.2352a33.28 33.28 0 0 1 26.5472-50.3808l897.3056-53.3504z"
+										p-id="2075"></path>
+									<path
+										d="M129.319936 890.7776c18.1504-0.384 33.664 6.656 50.2528 19.8144 4.1472 3.3024 8.2944 6.912 13.44 11.5968 1.9712 1.792 10.3168 9.5488 12.4928 11.52 22.656 20.6592 37.4528 29.056 56.4224 29.568 19.8656 0.5376 34.4576-6.656 59.9808-27.008 8.2432-6.6304 12.6464-10.1376 17.0496-13.44 21.1712-16.0256 38.5792-24.2432 59.904-24.704 21.0944-0.4352 38.656 6.656 59.4432 20.8128 2.9696 2.048 5.9904 4.1984 9.7792 6.9376l9.2672 6.8096c24.7296 17.9712 39.68 24.7552 60.3648 24.7552 20.4288 0 32.6912-6.1696 52.3264-23.3472 0.512-0.4352 8.2176-7.2704 10.5984-9.2928 20.4288-17.6128 36.736-26.1888 59.5968-26.6752 18.7136-0.384 35.0976 5.12 53.8112 16.0256 6.144 3.584 12.288 7.5264 23.5776 14.9248 25.3952 16.384 41.4976 22.8096 63.5136 22.8096 21.9648 0 35.7376-5.9904 56.6784-21.76l10.6752-8.064 3.072-2.304c19.328-14.1056 35.2256-21.1968 55.8848-21.632 36.864-0.768 81.4592 19.2 135.7056 58.6752a25.6 25.6 0 0 1-30.1056 41.3952c-46.0032-33.4848-81.5104-49.3568-104.4992-48.896-8.1152 0.1792-15.1296 3.328-26.7776 11.8272-2.7136 1.9712-13.1328 9.9072-13.1584 9.9328-29.0048 21.8112-52.48 32.0256-87.4752 32.0256-33.9456 0-58.3168-9.728-91.2384-30.976a505.6 505.6 0 0 0-21.6064-13.7216c-11.2896-6.5792-19.2-9.216-26.9824-9.0624-8.2688 0.1536-15.0272 3.712-27.264 14.2592-2.048 1.792-9.5744 8.448-10.3168 9.0624-28.0576 24.576-50.816 35.9936-86.016 35.9936-33.9968 0-57.7792-10.7776-90.4704-34.56l-9.3184-6.8096c-3.3792-2.4832-5.9904-4.352-8.448-6.016-12.8-8.7296-21.1968-12.1088-29.5424-11.9296-8.1408 0.1536-16.7424 4.224-30.1056 14.336-3.7888 2.8672-7.6032 5.888-16.0256 12.672-34.176 27.2128-58.1632 39.0912-93.2864 38.144-34.304-0.9472-58.5728-14.72-89.5232-42.9312L158.503936 960c-4.352-3.9936-7.68-6.8864-10.752-9.3184-8.0896-6.4-13.312-8.7808-17.3056-8.704-18.0992 0.384-48.3072 22.528-86.7072 68.352A25.6 25.6 0 0 1 4.494336 977.408c47.1808-56.32 87.5008-85.8624 124.8512-86.656zM778.715136 617.1648c-35.1488-103.68-69.4528-181.8624-102.5792-234.3168-36.4288-57.6512-100.4544-129.1264-191.9232-213.888a25.6 25.6 0 0 1 34.816-37.5552c94.4384 87.5008 161.1776 162.048 200.3968 224.1024 37.1456 58.8032 74.496 145.0752 112.4608 259.1744 20.096-0.9472 38.0928-0.768 54.016 0.5888l7.808 0.768c22.6304 2.6112 48.0256 8.2432 76.2112 16.896a25.6 25.6 0 1 1-15.0016 48.9472c-25.3952-7.7824-47.744-12.7488-67.0208-14.9504-14.848-1.7152-32.7168-2.0736-53.5296-1.1008a51.2 51.2 0 0 1-51.0464-34.9952l-4.608-13.6704z"
+										p-id="2076"></path>
+									<path
+										d="M479.092736 138.0352a25.6 25.6 0 0 1 34.688-10.368c139.008 74.9568 241.152 149.6832 306.4064 224.7168 65.1008 74.8544 120.448 173.568 166.2208 296.064a25.6 25.6 0 1 1-47.9744 17.92c-43.7504-117.0944-96.128-210.5344-156.8768-280.3712-60.6464-69.7088-158.0288-140.9792-292.096-213.248a25.6 25.6 0 0 1-10.368-34.7136zM392.999936 596.5312c81.1008 0 170.0864 15.2832 266.9824 45.7216a25.6 25.6 0 0 1-15.36 48.8448c-92.16-28.928-176.0512-43.3664-251.648-43.3664-73.9328 0-154.624 22.4256-242.1504 67.6864a25.6 25.6 0 1 1-23.5264-45.4656c94.3616-48.7936 182.912-73.4208 265.6768-73.4208z"
+										p-id="2077"></path>
+									<path
+										d="M121.281536 23.2704a25.6 25.6 0 0 1 34.7904 10.0352c70.144 127.1808 105.4976 244.6592 105.4976 352.4608 0 108.1856-33.792 215.1936-100.9152 320.6656a25.6 25.6 0 0 1-43.1872-27.4944c62.08-97.536 92.928-195.1488 92.928-293.1712 0-98.3552-32.896-207.616-99.1488-327.7056A25.6 25.6 0 0 1 121.281536 23.2704z"
+										p-id="2078"></path>
+									<path
+										d="M109.915136 36.096A25.6 25.6 0 0 1 143.220736 21.9392c132.6848 53.5296 249.3184 137.6512 349.6704 252.1344 65.7152 74.9568 118.0416 175.6416 155.52 282.4192 12.6464 35.968 22.4 69.888 27.0336 91.8272 1.024 4.8128 1.7408 8.8064 2.1248 11.9552 0.256 2.3296 0.4096 4.352 0.3072 6.5536-0.1024 2.6368-0.1024 2.6368-1.536 8.1408-3.9168 10.1376-3.9168 10.1376-25.6 17.28-15.5136-5.0432-15.5136-5.0432-18.816-9.5232-2.2016-2.9952-2.2016-2.9952-3.2256-4.864a49.152 49.152 0 0 1-2.5344-5.632c-1.28-3.3024-2.7392-7.7056-4.4032-13.2864a25.472 25.472 0 0 1-0.128-14.2848l0.1792-0.64-0.1024-0.5376a861.3632 861.3632 0 0 0-18.8928-62.208L600.103936 573.44c-35.5072-101.12-84.992-196.352-145.7152-265.6256-95.1552-108.544-205.184-187.904-330.3168-238.3872a25.6 25.6 0 0 1-14.1568-33.3312zM969.127936 722.816a25.6 25.6 0 1 1 33.536 38.656c-57.4464 49.8176-101.9136 84.5312-133.9392 104.448-10.2912 6.3744-22.7328 13.9776-37.376 22.784l-13.0304 7.808a12346.368 12346.368 0 0 1-100.608 59.4688 25.6 25.6 0 1 1-25.8816-44.1856c69.504-40.704 119.4752-70.5024 149.8624-89.3952 29.2352-18.1504 71.8592-51.4304 127.4368-99.584z"
+										p-id="2079"></path>
+								</svg>
+								<span class="font-medium align-middle">Midjourney</span>
+							</div>
+							<div class="inline-block space-x-[4px]">
+								<svg t="1728871253650" class="inline align-middle" :fill="theme === 'dark' ? '#eee' : '#2c2c32'"  viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="3132" width="28" height="28"><path d="M640 512h341.317818c0-164.957091-133.678545-426.682182-298.635636-426.682182-164.957091 0-298.682182 261.725091-298.682182 426.682182H42.682182c0 164.957091 133.678545 426.682182 298.635636 426.682182 164.957091 0 298.682182-261.725091 298.682182-426.682182z" p-id="3133"></path></svg>
+								<span class="font-medium align-middle">Suno</span>
+							</div>
+							<div class="inline-block space-x-[4px]">
+								<img  class="inline align-middle" width="28" src="https://cdn-luma.com/public/captures.lumalabs.ai/images/logo.svg" alt="">
+								<span class="font-medium align-middle">Luma</span>
+							</div>
+							<div class="inline-block space-x-[4px]"><svg xmlns="http://www.w3.org/2000/svg" width="23"
+									height="22" fill="none" class="inline align-middle">
+									<path fill="url(#o1_svg__a)"
+										d="M.5 11c0-6.075 4.925-11 11-11s11 4.925 11 11-4.925 11-11 11-11-4.925-11-11">
+									</path>
+									<g filter="url(#o1_svg__b)">
+										<path fill="#fff"
+											d="M18.559 9.503a4.1 4.1 0 0 0-.353-3.376 4.16 4.16 0 0 0-4.478-1.995 4.11 4.11 0 0 0-3.1-1.382 4.16 4.16 0 0 0-3.966 2.878 4.11 4.11 0 0 0-2.749 1.994 4.16 4.16 0 0 0 .512 4.875 4.1 4.1 0 0 0 .353 3.376 4.16 4.16 0 0 0 4.477 1.995 4.1 4.1 0 0 0 3.1 1.382 4.16 4.16 0 0 0 3.968-2.88 4.11 4.11 0 0 0 2.749-1.995 4.16 4.16 0 0 0-.513-4.872m-6.202 8.668a3.08 3.08 0 0 1-1.98-.715c.026-.014.07-.038.098-.055l3.286-1.898a.53.53 0 0 0 .27-.468v-4.632l1.388.802a.05.05 0 0 1 .027.038v3.836a3.096 3.096 0 0 1-3.089 3.092m-6.643-2.837a3.08 3.08 0 0 1-.369-2.072l.097.058 3.286 1.898a.54.54 0 0 0 .54 0l4.01-2.316v1.603a.05.05 0 0 1-.019.043l-3.32 1.918a3.096 3.096 0 0 1-4.225-1.132m-.865-7.172c.36-.627.93-1.106 1.61-1.356l-.002.114v3.795a.54.54 0 0 0 .27.468l4.01 2.315-1.388.802a.05.05 0 0 1-.047.004L5.98 12.385A3.096 3.096 0 0 1 4.85 8.162m11.409 2.655-4.011-2.316 1.388-.801a.05.05 0 0 1 .047-.005l3.322 1.918a3.093 3.093 0 0 1-.478 5.58v-3.909a.53.53 0 0 0-.268-.467m1.382-2.08-.098-.058-3.286-1.898a.54.54 0 0 0-.54 0l-4.01 2.316V7.494a.05.05 0 0 1 .02-.043l3.32-1.916a3.092 3.092 0 0 1 4.594 3.202m-8.69 2.858-1.388-.802a.05.05 0 0 1-.027-.038V6.92a3.093 3.093 0 0 1 5.071-2.375l-.097.056-3.286 1.897a.53.53 0 0 0-.27.467zm.755-1.626 1.787-1.032 1.786 1.031v2.063l-1.786 1.032-1.787-1.032z">
+										</path>
+									</g>
+									<defs>
+										<linearGradient id="o1_svg__a" x1="3.25" x2="19.75" y1="2.75" y2="19.25"
+											gradientUnits="userSpaceOnUse">
+											<stop offset="0.2" stop-color="#f9d914"></stop>
+											<stop offset="0.6" stop-color="#d8e0a2"></stop>
+											<stop offset="1" stop-color="#56a9cb"></stop>
+										</linearGradient>
+										<filter id="o1_svg__b" width="18.656" height="18.875" x="2.164" y="1.563"
+											color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+											<feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood>
+											<feColorMatrix in="SourceAlpha" result="hardAlpha"
+												values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"></feColorMatrix>
+											<feOffset></feOffset>
+											<feGaussianBlur stdDeviation="0.594"></feGaussianBlur>
+											<feComposite in2="hardAlpha" operator="out"></feComposite>
+											<feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.3 0">
+											</feColorMatrix>
+											<feBlend in2="BackgroundImageFix" result="effect1_dropShadow_46560_5437">
+											</feBlend>
+											<feBlend in="SourceGraphic" in2="effect1_dropShadow_46560_5437"
+												result="shape"></feBlend>
+										</filter>
+									</defs>
+								</svg><span class="font-medium align-middle">GPT-o1/4o</span></div>
+
+							<div class="inline-block space-x-[4px]"><svg width="28" height="29" viewBox="0 0 28 29"
+									fill="none" xmlns="http://www.w3.org/2000/svg" class="inline align-middle">
+									<path
+										d="M7.31646 18.1259L11.6441 15.6993L11.7165 15.4879L11.6441 15.371H11.4324L10.7084 15.3265L8.23544 15.2597L6.09114 15.1706L4.01367 15.0593L3.49013 14.948L3 14.3024L3.05013 13.9796L3.49013 13.6847L4.11949 13.7403L5.5119 13.8349L7.60051 13.9796L9.11544 14.0687L11.36 14.3024H11.7165L11.7666 14.1577L11.6441 14.0687L11.5494 13.9796L9.38835 12.5159L7.04911 10.9688L5.8238 10.0783L5.16101 9.6275L4.82684 9.20453L4.68203 8.28067L5.28354 7.61839L6.09114 7.67405L6.29722 7.7297L7.11595 8.35859L8.86481 9.71098L11.1484 11.3917L11.4825 11.67L11.6162 11.5754L11.6329 11.5086L11.4825 11.2582L10.2405 9.01531L8.91494 6.73349L8.32456 5.78738L8.16861 5.21971C8.11291 4.98596 8.07392 4.79117 8.07392 4.55186L8.75899 3.62244L9.13772 3.5L10.0511 3.62244L10.4354 3.95636L11.0035 5.2531L11.9225 7.2956L13.3484 10.0727L13.7661 10.8964L13.9889 11.6589L14.0724 11.8926H14.2172V11.759L14.3342 10.1952L14.5514 8.27511L14.763 5.80407L14.8354 5.1084L15.1808 4.27359L15.8658 3.82279L16.4005 4.0788L16.8405 4.70769L16.7792 5.11396L16.5175 6.81141L16.0051 9.47167L15.6709 11.2526H15.8658L16.0886 11.03L16.9909 9.83342L18.5058 7.94118L19.1742 7.18986L19.9539 6.36061L20.4552 5.96547H21.402L22.0982 7.00063L21.7863 8.06919L20.8116 9.30471L20.0041 10.351L18.8456 11.9093L18.1215 13.156L18.1884 13.2561L18.361 13.2394L20.9787 12.6829L22.3934 12.4269L24.081 12.1375L24.8441 12.4937L24.9276 12.8554L24.6268 13.5956L22.8223 14.0409L20.7058 14.4638L17.5534 15.2096L17.5144 15.2374L17.559 15.2931L18.9792 15.4266L19.5863 15.46H21.0734L23.8415 15.666L24.5656 16.1446L25 16.7289L24.9276 17.1742L23.8137 17.7418L22.3099 17.3857L18.801 16.5508L17.598 16.2503H17.4309V16.3505L18.4334 17.33L20.2714 18.9885L22.5716 21.1256L22.6886 21.6543L22.3934 22.0717L22.0815 22.0272L20.0597 20.5078L19.28 19.8233L17.5144 18.3373H17.3975V18.4932L17.8041 19.0887L19.9539 22.3166L20.0653 23.3072L19.9094 23.63L19.3524 23.8248L18.7397 23.7135L17.481 21.9493L16.1833 19.9624L15.1362 18.1815L15.0081 18.2539L14.3899 24.9045L14.1003 25.244L13.4319 25.5L12.8749 25.077L12.5797 24.3925L12.8749 23.0401L13.2314 21.2759L13.521 19.8734L13.7828 18.1314L13.9387 17.5526L13.9276 17.5137L13.7995 17.5304L12.4851 19.3335L10.4856 22.0328L8.9038 23.7246L8.52506 23.8749L7.86785 23.5354L7.92911 22.9288L8.29671 22.3889L10.4856 19.6062L11.8056 17.881L12.6577 16.8848L12.6522 16.7401H12.602L6.78734 20.5134L5.75139 20.647L5.30582 20.2296L5.36152 19.545L5.57316 19.3224L7.32203 18.1203L7.31646 18.1259Z"
+										fill="#C46E51"></path>
+								</svg><span class="font-medium align-middle">Claude 3.5</span></div>
+							<div class="inline-block space-x-[4px]"><svg width="28" height="29" viewBox="0 0 28 29"
+									fill="none" xmlns="http://www.w3.org/2000/svg" class="inline align-middle">
+									<path
+										d="M14 26.5C14 24.84 13.68 23.28 13.04 21.82C12.42 20.36 11.57 19.09 10.49 18.01C9.41 16.93 8.14 16.08 6.68 15.46C5.22 14.82 3.66 14.5 2 14.5C3.66 14.5 5.22 14.19 6.68 13.57C8.14 12.93 9.41 12.07 10.49 10.99C11.57 9.91 12.42 8.64 13.04 7.18C13.68 5.72 14 4.16 14 2.5C14 4.16 14.31 5.72 14.93 7.18C15.57 8.64 16.43 9.91 17.51 10.99C18.59 12.07 19.86 12.93 21.32 13.57C22.78 14.19 24.34 14.5 26 14.5C24.34 14.5 22.78 14.82 21.32 15.46C19.86 16.08 18.59 16.93 17.51 18.01C16.43 19.09 15.57 20.36 14.93 21.82C14.31 23.28 14 24.84 14 26.5Z"
+										fill="url(#paint0_radial_26829_5247)"></path>
+									<defs>
+										<radialGradient id="paint0_radial_26829_5247" cx="0" cy="0" r="1"
+											gradientUnits="userSpaceOnUse"
+											gradientTransform="translate(4.38179 12.2539) rotate(18.6832) scale(25.545 204.632)">
+											<stop offset="0.0671246" stop-color="#9168C0"></stop>
+											<stop offset="0.342551" stop-color="#5684D1"></stop>
+											<stop offset="0.672076" stop-color="#1BA1E3"></stop>
+										</radialGradient>
+									</defs>
+								</svg><span class="font-medium align-middle">Gemini</span></div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+			<div class="flex justify-center items-center relative" :style="{ height: isMobile ? '100px' : '120px' }">
+				<NTabs type="segment" :style="{ width: isMobile ? '90%' : '500px' }" @update:value="updateTabs">
+					<NTabPane :name="1" tab="会员套餐购买(最高优惠5折)" ><template #tab>会员套餐购买(最高优惠5折)</template></NTabPane>
+					<NTabPane :name="-1" tab="永久算力充值" ><template #tab>永久算力充值</template></NTabPane>
+				</NTabs>
+				 <span class="pl-10 mt-[-10px]"><a class="text-[--primaryColor]" href="/user-center?tab=wallet">卡密兑换</a></span>
+			</div>
+			<div class="flex-1 pb-10" :class="[isMobile ? 'px-3' : isSmallLg ? 'px-12' : 'px-28']">
+				<div v-if="!loading"
+					class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-x-6 gap-y-10 px-4">
+					<payCard :packageList="packageList" />
+				</div>
+				<div v-if="loading"
+					class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-x-6 gap-y-10 px-4">
+					<div v-for="item in 4" :key="item"
+						class="border dark:border-[#ffffff17] h-[580px] primaryRadius card-item flex flex-col">
+						<div class="w-full rounded-t-xl overflow-hidden" :style="{ height: '40%' }">
+							<NSkeleton height="100%" width="100%" />
+						</div>
+						<div class="p-5 text-lg h-[160px] border-b dark:border-[#ffffff17] overflow-ellipsis">
+							<NSpace vertical>
+								<NSkeleton text :repeat="4" width="100%" :sharp="false" />
+							</NSpace>
+						</div>
+						<div class="flex p-4 border-b dark:border-[#ffffff17] flex-col space-y-4">
+							<NSpace vertical>
+								<NSkeleton text :repeat="4" width="100%" :sharp="false" />
+							</NSpace>
+						</div>
+						<div class="px-4 flex-1 flex items-center justify-between">
+							<NSkeleton text :repeat="1" width="100%" :sharp="false" />
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="px-4 py-10 sm:px-6 lg:px-28 mx-auto">
+				<div class="max-w-2xl mx-auto text-center mb-10 lg:mb-14">
+						<h2 class="text-2xl font-bold md:text-4xl md:leading-tight dark:text-white">算力使用说明</h2>
+						<p class="mt-1 text-gray-600 dark:text-neutral-400 text-[15px]">下面列出了使用单一模型算力使用明细，以帮助你评估哪种套餐更合适。</p>
+				</div>
+				<n-table>
+					<thead>
+						<tr>
+						<th width="10%">创作工具</th>
+						<th width="10%">模型</th>
+						<th width="50%">介绍</th>
+						<th width="30%">算力消耗</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+						<td rowspan="2">专业绘图</td>
+						<td>Midjourney/Niji</td>
+						<td>目前全球最好用的AI绘图模型，擅长绘制艺术性图画，质感更好，可满足绝大多数绘图场景，想象画面、各种艺术风格、插画绘本、摄影风格、服装设计、场景设计、产品设计、LOGO设计等等各种应用场景的绘画，只要使用合适的关键词公式、参数和版本。</td>
+						<td>
+							<b>正常通道（出图速度3分钟左右）：</b>
+							<br>文生图/图生图/微调/放大/局部重绘等：1算力/次
+							<br>图生文/混图/换脸等：10算力/次
+							<br>
+							<b>快速通道（出图速度1分钟内）：</b>
+							<br>文生图/图生图/微调/放大/局部重绘等：50算力/次
+							<br>图生文/混图/换脸等：50算力/次
+						</td>
+						</tr>
+						<tr>
+						<td>Flux</td>
+						<td>Stable diffusion里最强绘图模型，部分场景超越Midjourney</td>
+						<td>1算力/次</td>
+						</tr>
+						<tr>
+						<td rowspan="5">图像处理</td>
+						<td>抠图</td>
+						<td>智能检测图像中的前景主体并识别轮廓，实现精细化背景分割抠图，一键抠出人像、商品、动物、图章等。</td>
+						<td>10算力/次</td>
+						</tr>
+						<tr>
+						<td>高清放大</td>
+						<td>AI智能识别模糊人像，将面部细节进行高清修复，多用于失焦、证件照模糊、老照片模糊变清晰等场景</td>
+						<td>10算力/次</td>
+						</tr>
+						<tr>
+						<td>虚拟试衣</td>
+						<td>仅需上传产品图片，AI模特即刻为您呈现服装的上身展示效果，让客户更真实地感受到商品的魅力，极大提升满意度</td>
+						<td>100算力/次</td>
+						</tr>
+						<tr>
+						<td>图像扩展</td>
+						<td>使用 AI 扩展图像背景，调整原始图像的宽高比或尺寸。</td>
+						<td>10算力/次</td>
+						</tr>
+						<tr>
+						<td>背景替换</td>
+						<td>基于用户输入的前景图像素材，AI生成图片背景信息，实现自然的光影融合效果与细腻的真实画面生成。</td>
+						<td>50算力/次</td>
+						</tr>
+						<tr>
+						<td>音乐</td>
+						<td>Suno</td>
+						<td>目前全球顶级文字生成音乐模型，支持灵感模式、歌词模式，也支持生成纯音乐。一次请求生成2首歌词一样风格不同的音乐，还会生成MV以及封面。</td>
+						<td>专业模型 / 灵感模式：100算力/次</td>
+						</tr>
+						<tr>
+						<td rowspan="4">视频</td>
+						<td>Luma</td>
+						<td>目前全球顶级视频模型，生成的视频的表现相当惊艳，无论是画质、美学表现、运动幅度、概念组合等等，绝对是电影级表现。支持续长可无限延长</td>
+						<td>文生视频 / 图生视频：300算力/次</td>
+						</tr>
+						<tr>
+						<td>Runway</td>
+						<td>支持最新视频生成模型Gen-3，该模型可以创建具有复杂场景变化、多种电影风格和详细艺术指导的高精细视频。</td>
+						<td>文生视频 / 图生视频：100算力/次</td>
+						</tr>
+						<tr>
+						<td>可灵</td>
+						<td>快手视频生成大模型“可灵”（Kling），自面世以来，凭借其无与伦比的视频生成效果，在全球范围内赢得了用户的热烈追捧与高度评价。</td>
+						<td>文生视频 / 图生视频：300算力/次</td>
+						</tr>
+						<tr>
+						<td>智谱清影</td>
+						<td>智谱清影是智谱AI最新推出的AI视频生成工具，清影基于CogVideoX模型，融合文本、时间、空间，提升视频连贯性和逻辑一致性。</td>
+						<td>文生视频 / 图生视频：100算力/次</td>
+						</tr>
+						<tr>
+						<td>PPT创作</td>
+						<td>AIPPT</td>
+						<td>一句话AI快速生成精美PPT。自定义主题，可选风格，多人协同，轻松制作出令人惊艳的演示文档。</td>
+						<td>100算力/次</td>
+						</tr>
+						<tr>
+						<td>3D建模</td>
+						<td>TRIPO3D</td>
+						<td>文本或图像在几秒钟内生成高质量且可立即使用的3D模型。这个平台为用户提供了一个快速、简便的方式来创建3D模型，无需复杂的建模技能或软件。</td>
+						<td>200算力/次</td>
+						</tr>
+						<tr>
+						<td>文案创作</td>
+						<td>通用模型</td>
+						<td>支持小红书/公众号/短视频/朋友圈/社群/日程办公等，根据要求输入提示词可一键调用全球大模型生成对应创作文案，方便快捷</td>
+						<td>可使用免费模型</td>
+						</tr>
+						<tr>
+						<td>论文创作</td>
+						<td>通用模型</td>
+						<td>能够辅助学生高效地完成毕业论文、期末作业、研究课题报告以及开题报告等学术写作任务。只需简单的三步流程（输入题目、编辑大纲、下载论文），即可轻松生成数万字的论文初稿，覆盖专科、本科及研究生级别的写作需求。</td>
+						<td>可使用免费模型</td>
+						</tr>
+						<tr>
+						<td>小说创作</td>
+						<td>通用模型</td>
+						<td>帮助创作者快速生成大纲、标题、故事情节、人物设定、角色对话等小说要素内容，也可以帮助作者润色、校对、翻译自己的作品，从而提高小说的质量等。</td>
+						<td>可使用免费模型</td>
+						</tr>
+						<tr>
+						<td rowspan="10">对话大模型</td>
+						<td>OpenAI系列</td>
+						<td>支持OpenAI最新发布的GPT-o1推理模型，GPT4o，等多款通用大模型，综合能力最强，具有全球最强文本能力，推理能力，也可以为文案、小说、论文创作提供服务。</td>
+						<td>GPT4o-mini：<n-tag type="error">限时免费 </n-tag> <br>
+							GPT通用模型：1算力/次 <br>
+							GPT4o（可画图）：2算力/次<br>
+							GPTo1：5算力/次<br>
+						</td>
+						</tr>
+						<tr>
+						<td>文心一言</td>
+						<td>百度推出的国产大语言模型，融合学习具备知识增强、检索增强和对话增强的技术特色。适合内容创作、对比判断类知识问答领域。</td>
+						<td>
+							文心一言3.5：<n-tag type="error">限时免费 </n-tag> <br>
+							文心一言4.0：1算力/次 <br>
+						</td>
+						</tr>
+						<tr>
+						<td>豆包系列</td>
+						<td>豆包是字节跳动抖音公司基于云雀模型开发的AI大模型，擅长创意写作、逻辑推理、知识问答等方向。</td>
+						<td>
+							Doubao-lite：<n-tag type="error">限时免费 </n-tag><br>
+							Doubao-Pro：1算力/次 <br>
+						</td>
+						</tr>
+						<tr>
+						<td>Claude系列</td>
+						<td>Anthropic发布的大型语言模型家族，拥有高级推理、视觉分析、代码生成、多语言处理、多模态等能力。更擅长写作。</td>
+						<td>Claude-3：1算力/次 <br>
+							Claude-3.5：2算力/次<br>
+						</td>
+						</tr>
+						<tr>
+						<td>Google系列</td>
+						<td>Google DeepMind（谷歌母公司Alphabet下设立的人工智能实验室）推出的人工智能模型（原名Bard），能够提供更复杂的语言理解和生成能力。</td>
+						<td>
+							Gemini-flash：1算力/次 <br>
+							Gemini-pro：2算力/次 <br>
+						</td>
+						</tr>
+						<tr>
+						<td>Llama系列</td>
+						<td>Meta公司发布的大型语言模型，虽然不太会说中文，但却是目前市场上最好的开源大模型。</td>
+						<td>
+							Llama3：1算力/次 <br>
+							Llama-3.1：1算力/次 <br>
+						</td>
+						</tr>
+
+						<tr>
+						<td>月之暗面</td>
+						<td>月之暗面（Moonshot AI）推出的人工智能助手Kimi使用的大模型，擅长20W字超长记忆，各种专业领域知识。</td>
+						<td>
+							Moonshot：1算力/次 <br>
+						</td>
+						</tr>
+						<tr>
+						<td>通义千问</td>
+						<td>阿里云自主研发的大语言模型，在不同领域、任务内为用户提供服务和帮助。以电商、法律垂类的知识库和翻译能力著称。</td>
+						<td>
+							qwen-turbo：1算力/次 <br>
+							qwen-max：1算力/次 <br>
+						</td>
+						</tr>
+
+						<tr>
+						<td>讯飞星火</td>
+						<td>科大讯飞推出大模型，拥有跨领域知识和语言理解能力，能够基于自然对话方式理解与执行任务。逻辑推理、翻译能力突出，擅长教育方向。</td>
+						<td>
+							SparkDesk：1算力/次 <br>
+						</td>
+						</tr>
+						<tr>
+						<td>智谱清言</td>
+						<td>清华大学联合北京智谱华章科技有限公司推出的生成式AI助手，可在工作、学习和日常生活中为用户解答各类问题，完成各种任务。擅长多模态场景，模型推理训练等。</td>
+						<td>
+							glm-3-turbo：1算力/次 <br>
+							glm-4：1算力/次 <br>
+						</td>
+						</tr>
+					</tbody>
+				</n-table>
+			</div>
+
+			<div class="w-[80%] px-4 mx-auto">
+				<!-- Title -->
+				<div class="max-w-2xl mx-auto text-center mb-10 lg:mb-14">
+					<h2 class="text-2xl font-bold md:text-4xl md:leading-tight dark:text-white">常见问题</h2>
+
+				</div>
+				<!-- End Title -->
+			<n-collapse arrow-placement="right" accordion>
+				<n-collapse-item title="什么是算力？" name="1" >
+				<div>「算力」是聚好用AI的内部流通单位。通过聚好用平台购买的算力可以享用全球最好的AI模型，不用每个平台充值，非常方便。算力可通过参加活动或者购买算力套餐获得。</div>
+				</n-collapse-item>
+				<n-collapse-item title="会员价为什么比官方便宜？" name="7">
+				<div>聚好用AI整合了全球顶级AI应用，直接接口对接，量大采购有折扣，所以价格是是最划算的，比如Midjourney官方30刀/月折合RMB为220元/月，Luma视频大模型30刀/月，各种算下来不如在聚好用AI平台充值体验所有大模型，只需要一次充值就可以。</div>
+				</n-collapse-item>
+				<n-collapse-item title="AI绘图Midjourney是正版吗？" name="2">
+				<div>我们是和Midjourney官方接口直连，生成图片和官方速度和质量完全一样，请放心使用。</div>
+				</n-collapse-item>
+				<n-collapse-item title="AI绘画中，什么是“快速模式”，什么是“常规模式”？" name="3">
+				<div>平台有两种图像生成模式:“快速模式”和“常规模式”，也就是对应MJ模型中，GPU运算的的Fast模式和Relax模式。快图模式将会立即为您提供 GPU运算，这是最高优先级的处理级别，会有点贵。常规模式会根据MJ模型当前使用总人数和绘画任务数，将您的任务排在其他人后面，正常情况下2-5分钟，高峰期会超过10分钟，下午3点半-5点半是高峰期，请注意错峰使用，高峰期建议使用快图模式。</div>
+				</n-collapse-item>
+				<n-collapse-item title="我的作品可以商用吗？" name="4">
+				<div>只要是您付费订阅后自己生成的作品，在创作过程中上传图片没有版权争议，生成作品版权归你所有，您可以以任何方式自由使用您的作品。</div>
+				</n-collapse-item>
+
+				<n-collapse-item title="我可以开发票吗？" name="5">
+				<div>是的，您可以联系平台客服注明你的注册手机号、开票订单和开票信息。我们会尽快为你处理。</div>
+				</n-collapse-item>
+				<n-collapse-item title="支持退款吗？" name="6">
+				<div>本服务是虚拟信息服务，一旦购买，系统将分配GPU算力资源，且不支持退款，请谨慎购买。本站承诺如因不可抗力因素无法提供服务，会将未使用的条数进行折算，通过支付原路退还给您，让你的风险为零，您仅需要对已使用的部分付费即可。
+				</div>
+				</n-collapse-item>
+			</n-collapse>
+			</div>
+
+
+
+			<div class="flex justify-center py-3">
+				<Copyright />
+			</div>
+		</div>
+	</div>
+
+</template>
+
+<style lang="less">
+.card-item {
+	transition: all 0.85s;
+	cursor: pointer;
+
+	&:hover {
+		.right-icon {
+			transform: scale(1.5);
+			color: #f50049;
+		}
+
+		.cover {
+			transform: scale(1.2);
+			filter: brightness(1);
+		}
+
+		.line {
+			flex: 1;
+		}
+	}
+
+	.cover {
+		transition: all 0.55s;
+		filter: brightness(0.8);
+	}
+
+	.right-icon {
+		transition: all 0.35s;
+	}
+
+	.line {
+		height: 2px;
+		margin-left: 50px;
+		width: 0;
+		transition: all 0.3s;
+	}
+}
+</style>

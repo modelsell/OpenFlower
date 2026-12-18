@@ -1,0 +1,62 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import MarkdownIt from 'markdown-it'
+import type { AgentAsset } from './types'
+const props = defineProps<{ asset: AgentAsset }>()
+defineEmits<{ (event: 'reference', asset: AgentAsset): void }>()
+const copied = ref(false),
+  copyError = ref('')
+const md = new MarkdownIt({ html: false, linkify: false, breaks: true })
+// Only actual tool artifacts can render media; generated Markdown cannot insert tracking images.
+md.renderer.rules.image = (tokens, index) => md.utils.escapeHtml(tokens[index].content || '图片')
+const content = computed(() => md.render(props.asset.text || ''))
+async function copyText() {
+  try {
+    await navigator.clipboard.writeText(props.asset.text || props.asset.url || '')
+    copied.value = true
+    setTimeout(() => (copied.value = false), 1800)
+  } catch {
+    copyError.value = '复制失败，请手动选择文本'
+  }
+}
+</script>
+<template>
+  <article class="ca-artifact" :class="`ca-artifact-${asset.kind}`">
+    <div v-if="asset.kind === 'text'" class="ca-markdown" v-html="content" />
+    <a v-else-if="asset.kind === 'image'" :href="asset.url" target="_blank" rel="noopener noreferrer"
+      ><img :src="asset.url" :alt="asset.name" loading="lazy"
+    /></a>
+    <video
+      v-else-if="asset.kind === 'video'"
+      :src="asset.url"
+      :poster="asset.cover"
+      controls
+      playsinline
+      preload="metadata"
+    />
+    <div v-else-if="asset.kind === 'audio'" class="ca-audio">
+      <img v-if="asset.cover" :src="asset.cover" alt="" loading="lazy" />
+      <div><span>音频作品</span><audio :src="asset.url" controls preload="metadata" /></div>
+    </div>
+    <div v-else class="ca-model3d">
+      <img v-if="asset.cover" :src="asset.cover" :alt="asset.name" loading="lazy" /><span v-else class="ca-cube"
+        >◇</span
+      >
+      <p>3D 模型已生成</p>
+    </div>
+    <footer>
+      <div>
+        <strong>{{ asset.name }}</strong
+        ><small>{{ asset.model }}</small>
+      </div>
+      <div class="ca-artifact-actions">
+        <button type="button" @click="$emit('reference', asset)">继续创作</button
+        ><button v-if="asset.kind === 'text'" type="button" @click="copyText">{{ copied ? '已复制' : '复制' }}</button
+        ><a v-else :href="asset.url" target="_blank" rel="noopener noreferrer">{{
+          asset.kind === 'model3d' ? '下载模型' : '打开原文件'
+        }}</a>
+      </div>
+    </footer>
+    <small v-if="copyError" role="status">{{ copyError }}</small>
+  </article>
+</template>

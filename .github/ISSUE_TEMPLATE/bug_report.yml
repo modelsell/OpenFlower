@@ -1,0 +1,17 @@
+name: Bug report
+description: Report reproducible OpenFlower behavior
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security reports, follow [SECURITY.md](https://github.com/modelsell/OpenFlower/blob/HEAD/SECURITY.md) privately.
+        Please remove API keys, cookies, signed URLs, account identifiers, and customer content from examples and screenshots.
+  - type: textarea
+    attributes: { label: Description }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Reproduction steps }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Validation environment }
+    validations: { required: true }

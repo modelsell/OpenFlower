@@ -1,0 +1,16 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Image pricing field identifiers"
+condition = "AND"
+paths = ['''(^|/)apps/admin/src/views/function/components/aiImage/aiImageConfig\.vue$''']
+regexTarget = "match"
+regexes = ['''^key:\s*'img(?:Wan2[567]|Flux2Klein|NanoBanana21)Price'$''']
+
+[[allowlists]]
+description = "Video pricing field identifier"
+condition = "AND"
+paths = ['''(^|/)apps/web/src/views/canvas/components/panels/VideoPanel\.vue$''']
+regexTarget = "match"
+regexes = ['''^keys:\s*wan25Price_5_480P\s*$''']

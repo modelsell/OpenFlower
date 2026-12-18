@@ -1,0 +1,75 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { h } from 'vue'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import DrawerPreview from '../src/views/image/components/drawerPriview.vue'
+
+vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
+vi.mock('naive-ui', async importOriginal => ({ ...await importOriginal<typeof import('naive-ui')>(), useMessage: () => ({ success: vi.fn() }) }))
+vi.mock('@/utils/format', () => ({ copyText: vi.fn() }))
+vi.mock('@/store', () => ({ useAuthStore: () => ({ globalConfig: {} }) }))
+vi.mock('@/utils/wishCommon', () => ({ downloadFileSimple: vi.fn(), removeImgUrl: (text: string) => text, removeSrefCref: (text: string) => text }))
+vi.mock('@/components/common/WishDrawCardLayout.vue', () => ({ default: { template: '<div><slot name="content" /></div>' } }))
+vi.mock('../src/views/image/common/drawDataDospe', () => ({
+  getSeedInfo: () => undefined,
+  getFileInfo: (item: any) => item.fileInfo,
+  getDrawImg: (file: any) => file?.cosUrl,
+  getPromptRender: () => '',
+  getPromptOptionsRender: () => ({}),
+}))
+
+const wrappers: ReturnType<typeof mount>[] = []
+afterEach(() => wrappers.splice(0).forEach(wrapper => wrapper.unmount()))
+
+function preview(item: any, list = [item]) {
+  const download = vi.fn()
+  const wrapper = mount(DrawerPreview, {
+    props: { show: true, item, list },
+    slots: { downloadClose: (scope: { currentImage: string; url: string }) => h('button', {
+      'data-testid': 'download', 'data-url': scope.url, onClick: () => download(scope.currentImage),
+    }, '下载') },
+    global: { stubs: {
+      NButton: { template: '<button><slot /></button>' },
+      NImage: { props: ['src'], template: '<img :src="src" />' },
+      SvgIcon: { props: ['icon'], template: '<span :data-icon="icon" />' },
+    } },
+  })
+  wrappers.push(wrapper)
+  return { wrapper, download }
+}
+
+describe('image preview download selection', () => {
+  it('downloads the displayed transparent layer URL and resets when selecting another task', async () => {
+    const urls = ['https://cdn.example.com/base.jpeg', 'https://cdn.example.com/layer-1.png?signature=A%2BB', 'https://cdn.example.com/layer-2.png']
+    const first = { id: 1, imageUrls: urls.map(url => ({ url })), fileInfo: { cosUrl: urls[0] } }
+    const other = { id: 2, imageUrls: [{ url: 'https://cdn.example.com/other.png' }] }
+    const { wrapper, download } = preview(first, [first, other])
+    for (const [index, url] of urls.entries()) {
+      if (index) await wrapper.findAll('button.pointer-events-auto')[1].trigger('click')
+      expect(wrapper.get('img').attributes('src')).toBe(url)
+      expect(wrapper.get('[data-testid="download"]').attributes('data-url')).toBe(url)
+      await wrapper.get('[data-testid="download"]').trigger('click')
+      expect(download).toHaveBeenLastCalledWith(url)
+    }
+    await wrapper.setProps({ item: other })
+    await wrapper.get('[data-testid="download"]').trigger('click')
+    expect(download).toHaveBeenLastCalledWith(other.imageUrls[0].url)
+    expect(wrapper.get('img').attributes('src')).toBe(other.imageUrls[0].url)
+  })
+
+  it('keeps historical single-image downloads working', async () => {
+    const url = 'https://cdn.example.com/legacy.jpeg'
+    const { wrapper, download } = preview({ id: 1, fileInfo: { cosUrl: url } })
+    await wrapper.get('[data-testid="download"]').trigger('click')
+    expect(download).toHaveBeenCalledWith(url)
+  })
+
+  it('binds detail downloads to the preview slot while list cards keep their primary thumbnail', () => {
+    const source = readFileSync(resolve(process.cwd(), 'src/views/image/components/drawShowCardNew.vue'), 'utf8')
+    expect(source).toContain('<template #downloadClose="{ currentImage }">')
+    expect(source).toContain('@click="downloadFileSimple(currentImage)"')
+    expect(source).not.toContain('@click="downloadFileSimple(fileImg)"')
+    expect(source).toContain(':img-src="primaryImg" :image-urls="imageUrls"')
+  })
+})

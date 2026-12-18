@@ -1,0 +1,60 @@
+const fs = require('fs')
+const path = require('path')
+
+const root = path.resolve(__dirname, '..')
+const menu = fs.readFileSync(path.join(root, 'src/views/canvas/components/overlays/CanvasContextMenus.vue'), 'utf8')
+const canvas = fs.readFileSync(path.join(root, 'src/views/canvas/index.vue'), 'utf8')
+
+if (!menu.includes("label: t('canvas.leftToolbar.audioNode'), icon: 'mdi:music-note-outline'")) {
+  throw new Error('audio node menu item must use a stable music-note icon')
+}
+
+if (!canvas.includes('const canvasUploadInputRef = ref<HTMLInputElement | null>(null)')) {
+  throw new Error('canvas upload must use a local hidden file input')
+}
+
+if (!canvas.includes('canvasUploadInputRef.value?.click()')) {
+  throw new Error('upload menu action must directly open the file picker')
+}
+
+if (!canvas.includes('async function onCanvasUploadFileFromMenu')) {
+  throw new Error('canvas upload must handle selected files directly')
+}
+
+if (!canvas.includes("const type = mime.startsWith('audio/') ? 'music' : mime.startsWith('video/') ? 'video' : 'image'")) {
+  throw new Error('canvas upload must map audio files to existing music nodes')
+}
+
+if (!canvas.includes('uploadBlobToAliOss(file, file.name ||')) {
+  throw new Error('canvas upload must upload the file without saving an asset')
+}
+
+if (!canvas.includes("startedCanvasId || 'unknown'")) {
+  throw new Error('canvas upload must upload under the canvas active when the action started')
+}
+
+if (!canvas.includes('const flowPos = screenToFlowCoordinate({ x: base.x, y: base.y })')) {
+  throw new Error('canvas upload must lock the menu position before awaiting upload')
+}
+
+if (!canvas.includes("if (String(currentCanvasId.value || '') !== startedCanvasId) return")) {
+  throw new Error('canvas upload must not save into a different canvas after async upload')
+}
+
+if (!canvas.includes('const nodeId = createNodeAt(type as any, { title, content: url }, { flowPos })')) {
+  throw new Error('canvas upload must create a node at the original menu position')
+}
+
+if (!canvas.includes('const patch: any = { title, content: url, isObjectUrl: false }')) {
+  throw new Error('canvas upload must persist a stable uploaded URL on the node')
+}
+
+if (!canvas.includes("if (type === 'music') patch.musicGenInfo = { musicUrl: url, musicUrls: [url], duration: audioDuration, size: file.size, mimeType: file.type, name: file.name, time: Date.now() }")) {
+  throw new Error('canvas upload must preserve music metadata for audio nodes')
+}
+
+if (!canvas.includes("safeSendCanvasCollabEvent('node_update', { id: nodeId, patch: { data: patch } })")) {
+  throw new Error('canvas upload must broadcast the stable node data to collaborators')
+}
+
+console.log('canvas context menu tests passed')
