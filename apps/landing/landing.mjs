@@ -1,6 +1,7 @@
-import { homeCopy, mountHome, renderHeader, renderHome, resolveHomeLanguage } from './home/index.mjs';
+import { pageMeta, mountHome, renderHeader, renderHome, resolveHomeLanguage } from './home-ui/index.mjs';
 
 const root = document.getElementById('openflower-home');
+const page = root.dataset.page;
 let language = 'zh-CN';
 let cleanup;
 try {
@@ -10,12 +11,13 @@ try {
 
 function initialize({ render = true } = {}) {
   cleanup?.();
-  if (render) root.innerHTML = renderHeader(language) + renderHome({ language });
+  if (render) root.innerHTML = renderHeader(language, page) + renderHome({ language, page });
+  const meta = pageMeta(language, page);
   document.documentElement.lang = language;
-  document.title = homeCopy[language].title;
-  document.querySelector('meta[name="description"]').content = homeCopy[language].description;
-  document.querySelector('meta[property="og:title"]').content = homeCopy[language].title;
-  document.querySelector('meta[property="og:description"]').content = homeCopy[language].description;
+  document.title = meta.title;
+  document.querySelector('meta[name="description"]').content = meta.description;
+  document.querySelector('meta[property="og:title"]').content = meta.title;
+  document.querySelector('meta[property="og:description"]').content = meta.description;
   cleanup = mountHome(root, {
     onLanguageChange() {
       language = language === 'zh-CN' ? 'en-US' : 'zh-CN';

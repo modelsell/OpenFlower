@@ -1,5 +1,7 @@
 export const ROUTE_PATHS = {
 	home: '/home',
+	homeStandard: '/home/standard',
+	homePro: '/home/pro',
 	chat: '/chat',
 	creativeChat: '/creative-chat',
 	image: '/image',
@@ -21,6 +23,11 @@ export const ROUTE_PATHS = {
 	imageEnhance: '/image/enhance',
 	imageInpaint: '/image/inpaint',
 } as const
+
+export function isHomePath(path: string) {
+	const pathname = path.replace(/\/+$/, '')
+	return pathname === ROUTE_PATHS.home || pathname === ROUTE_PATHS.homeStandard || pathname === ROUTE_PATHS.homePro
+}
 
 export const LEGACY_ROUTE_REDIRECTS: Readonly<Record<string, string>> = {
 	'/llmchat': ROUTE_PATHS.chat,

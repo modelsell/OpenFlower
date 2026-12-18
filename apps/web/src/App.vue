@@ -8,6 +8,7 @@ import { ss } from "./utils/storage"
 import { NaiveProvider } from "@/components/common"
 import { useTheme } from "@/hooks/useTheme"
 import { useLanguage } from "@/hooks/useLanguage"
+import { isHomePath } from "@/router/paths"
 import { resolveBaiduAnalyticsScript } from "@/utils/baiduAnalytics"
 import {
   useAuthStore,
@@ -49,8 +50,8 @@ function loadBaiduAnalytics() {
 }
 
 function setDocumentTitle() {
-  // The homepage owns its localized product title.
-  if (router.currentRoute.value.path === '/home') return
+  // The product pages own their localized titles.
+  if (isHomePath(route.path)) return
   document.title = authStore.globalConfig?.siteTitleName || "OpenFlower"
 }
 
@@ -60,8 +61,9 @@ function setDocumentTitle() {
 // })
 
 function goHome() {
-  // 刷新跳转到首页的罪魁祸首
   if (import.meta.env.MODE == "development") return
+  // Honor an explicitly configured start page at / while keeping product links intact.
+  if (isHomePath(route.path) && route.redirectedFrom?.path !== "/") return
   homePath.value && router.push(homePath.value)
 }
 

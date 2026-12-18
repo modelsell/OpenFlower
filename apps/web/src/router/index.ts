@@ -10,6 +10,8 @@ import { setupPageGuard } from './permission'
 import { LEGACY_ROUTE_REDIRECTS, ROUTE_PATHS } from './paths'
 import { Layout } from '@/layout'
 
+const loadHome = () => import('@/views/liblib/CanvasHome.vue')
+
 const legacyRedirectRoutes: RouteRecordRaw[] = Object.entries(LEGACY_ROUTE_REDIRECTS).map(([path, target]) => ({
 	path,
 	redirect: to => ({ path: target, query: to.query, hash: to.hash }),
@@ -30,7 +32,7 @@ const routes: RouteRecordRaw[] = [
 		path: '/',
 		name: 'Layout',
 		component: Layout,
-		redirect: '/home',
+		redirect: ROUTE_PATHS.home,
 		children: [
 			{
 				path: ROUTE_PATHS.creativeChat,
@@ -43,11 +45,24 @@ const routes: RouteRecordRaw[] = [
 				name: 'ConfiguredMenu',
 				component: () => import('@/views/menu/ConfiguredMenu.vue'),
 			},
-			// 首页
+			// 首页与公开的产品介绍
 			{
-				path: '/home',
+				path: ROUTE_PATHS.home,
 				name: 'Liblib',
-				component: () => import('@/views/liblib/CanvasHome.vue'),
+				component: loadHome,
+				props: { page: 'home' },
+			},
+			{
+				path: ROUTE_PATHS.homeStandard,
+				name: 'HomeStandard',
+				component: loadHome,
+				props: { page: 'standard' },
+			},
+			{
+				path: ROUTE_PATHS.homePro,
+				name: 'HomePro',
+				component: loadHome,
+				props: { page: 'pro' },
 			},
 			//文生图
 			{

@@ -377,6 +377,16 @@ function switchLanguage(lang: Language) {
     padding: 0 14px;
   }
 
+  .openflower-header__left {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 138px) {
+    .openflower-header__brand-name {
+      display: none;
+    }
+  }
+
   .openflower-header__actions {
     gap: 6px;
   }

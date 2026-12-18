@@ -90,8 +90,10 @@ describe('OpenFlower top navigation contract', () => {
     expect(layout).not.toContain("route.query.embed")
     for (const path of ['/', '/projects', '/canvas', '/canvas/preview', '/explore', '/pay'])
       expect(resolveLayoutHeaderMode(path)).toBe('navigation')
-    expect(resolveLayoutHeaderMode('/home')).toBe('navigation')
-    expect(resolveLayoutHeaderMode('/home/')).toBe('navigation')
+    for (const path of ['/home', '/home/standard', '/home/pro']) {
+      expect(resolveLayoutHeaderMode(path)).toBe('navigation')
+      expect(resolveLayoutHeaderMode(`${path}/`)).toBe('navigation')
+    }
   })
 
   it('keeps compact account controls for authorized iframe entry without the full navigation', () => {
@@ -99,7 +101,10 @@ describe('OpenFlower top navigation contract', () => {
     const userInfo = source('src/layout/components/UserInfo.vue')
 
     expect(resolveLayoutHeaderMode('/', true)).toBe('account')
-    expect(resolveLayoutHeaderMode('/home', true)).toBe('none')
+    for (const path of ['/home', '/home/standard', '/home/pro']) {
+      expect(resolveLayoutHeaderMode(path, true)).toBe('none')
+      expect(resolveLayoutHeaderMode(`${path}/`, true)).toBe('none')
+    }
     expect(resolveLayoutHeaderMode('/image', true)).toBe('account')
     expect(resolveLayoutHeaderMode('/canvas', true)).toBe('canvas')
     expect(resolveLayoutHeaderMode('/canvas/', true)).toBe('canvas')

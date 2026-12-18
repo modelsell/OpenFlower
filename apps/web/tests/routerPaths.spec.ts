@@ -1,13 +1,57 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
+import { router } from '@/router'
 import {
 	LEGACY_ROUTE_REDIRECTS,
 	ROUTE_PATHS,
+	isHomePath,
 	normalizeConfiguredRouteName,
 	normalizeMenuItems,
 	normalizeMenuPath,
 } from '@/router/paths'
 
+vi.mock('@/layout', () => ({ Layout: {} }))
+vi.mock('@/router/permission', () => ({ setupPageGuard: vi.fn() }))
+vi.mock('@/views/liblib/CanvasHome.vue', () => ({ default: {} }))
+
 describe('user-facing route contract', () => {
+	it('distinguishes the configured root entry from direct product links', async () => {
+		const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+		try {
+			await router.push('/')
+			expect(router.currentRoute.value.path).toBe('/home')
+			expect(router.currentRoute.value.redirectedFrom?.path).toBe('/')
+			for (const path of ['/home/pro/', '/home/standard', '/home']) {
+				await router.push(path)
+				expect(router.currentRoute.value.path).toBe(path)
+				expect(router.currentRoute.value.redirectedFrom).toBeUndefined()
+			}
+		} finally {
+			await flushPromises()
+			scroll.mockRestore()
+		}
+	})
+
+	it.each([
+		['/home', 'Liblib', 'home'],
+		['/home/standard', 'HomeStandard', 'standard'],
+		['/home/pro', 'HomePro', 'pro'],
+	])('resolves %s as a public product page with or without a trailing slash', (path, name, page) => {
+		expect(router.resolve({ name }).path).toBe(path)
+		for (const target of [path, `${path}/?lang=en-US`]) {
+			const route = router.resolve(target)
+			expect(route.name).toBe(name)
+			expect(route.meta.requiresAuth).not.toBe(true)
+			expect(route.matched.at(-1)?.props.default).toEqual({ page })
+			expect(isHomePath(route.path)).toBe(true)
+		}
+	})
+
+	it('keeps workspace and unrelated paths outside the product layout', () => {
+		for (const path of ['/home/progress', '/home/standard/extra', '/image', '/projects'])
+			expect(isHomePath(path)).toBe(false)
+	})
+
 	it('uses stable lowercase paths for creation surfaces', () => {
 		expect(ROUTE_PATHS.chat).toBe('/chat')
 		expect(ROUTE_PATHS.image).toBe('/image')

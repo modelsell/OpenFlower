@@ -17,6 +17,7 @@ import Loading from "@/components/base/Loading.vue";
 import UserInfo from "./components/UserInfo.vue";
 import Nav from "./components/Nav.vue";
 import { resolveLayoutHeaderMode } from "./headerVisibility";
+import { isHomePath } from "@/router/paths";
 
 const authStore = useAuthStore();
 const route = useRoute();
@@ -64,6 +65,7 @@ const getMobileLayoutClass = computed(() => {
   return ["dark:border-neutral-800"];
 });
 
+const isHome = computed(() => isHomePath(route.path));
 const hideSideNav = computed(() => {
   const path = route.path;
   return (
@@ -76,7 +78,7 @@ const hideSideNav = computed(() => {
     path === "/music" ||
     path === "/audio" ||
     path === "/modeling" ||
-    path === "/home" ||
+    isHome.value ||
     path === "/explore" ||
     path === "/projects"
   );
@@ -100,7 +102,9 @@ const showAccountControl = computed(() => headerMode.value === 'account');
         :class="getMobileLayoutClass"
       >
         <SiderBar v-if="!isMobile && !hideSideNav" />
+        <!-- Each product page starts at the top of this nested scroll container. -->
         <NLayoutContent
+          :key="isHome ? route.path : undefined"
           class="h-full"
           style="flex: 1"
           :class="getMobileMainClass"
